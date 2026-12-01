@@ -24,11 +24,11 @@
         "isbot": "^5.2.3",
       },
       "devDependencies": {
-        "@defjs/cli": "workspace:*",
-        "@defjs/core": "workspace:^",
-        "@defjs/opentelemetry-server": "workspace:*",
-        "@defjs/react": "workspace:*",
-        "@defjs/vue": "workspace:*",
+        "@ecospec/defjs-cli": "workspace:*",
+        "@ecospec/defjs": "workspace:^",
+        "@ecospec/defjs-otel-server": "workspace:*",
+        "@ecospec/defjs-react": "workspace:*",
+        "@ecospec/defjs-vue": "workspace:*",
         "@fuma-translate/react": "1.0.2",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/api-logs": "0.223.0",
@@ -55,7 +55,7 @@
       },
     },
     "packages/cli": {
-      "name": "@defjs/cli",
+      "name": "@ecospec/defjs-cli",
       "version": "0.1.0",
       "bin": {
         "defjs": "dist/index.js",
@@ -75,14 +75,14 @@
         "vitest": "^5.1.0",
       },
       "peerDependencies": {
-        "@defjs/core": "^0.9.0",
+        "@ecospec/defjs": "^0.9.0",
       },
       "optionalPeers": [
-        "@defjs/core",
+        "@ecospec/defjs",
       ],
     },
     "packages/core": {
-      "name": "@defjs/core",
+      "name": "@ecospec/defjs",
       "version": "0.9.0",
       "devDependencies": {
         "@hono/bun": "^1.0.1",
@@ -100,7 +100,7 @@
       },
     },
     "packages/opentelemetry-server": {
-      "name": "@defjs/opentelemetry-server",
+      "name": "@ecospec/defjs-otel-server",
       "version": "0.0.7",
       "dependencies": {
         "@opentelemetry/api-logs": "^0.223.0",
@@ -116,16 +116,16 @@
         "vitest": "^5.1.0",
       },
       "peerDependencies": {
-        "@defjs/core": "^0.9.0",
+        "@ecospec/defjs": "^0.9.0",
         "@opentelemetry/api": "^1.0.0",
         "@opentelemetry/core": "^2.0.0 || ^3.0.0",
       },
     },
     "packages/react": {
-      "name": "@defjs/react",
+      "name": "@ecospec/defjs-react",
       "version": "0.0.6",
       "devDependencies": {
-        "@defjs/core": "workspace:^",
+        "@ecospec/defjs": "workspace:^",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
         "@types/react": "catalog:",
@@ -141,15 +141,15 @@
         "vitest": "catalog:",
       },
       "peerDependencies": {
-        "@defjs/core": "^0.9.0",
+        "@ecospec/defjs": "^0.9.0",
         "react": ">=18.0.0",
       },
     },
     "packages/vue": {
-      "name": "@defjs/vue",
+      "name": "@ecospec/defjs-vue",
       "version": "0.0.6",
       "devDependencies": {
-        "@defjs/core": "workspace:^",
+        "@ecospec/defjs": "workspace:^",
         "@vitest/browser-playwright": "catalog:",
         "@vitest/coverage-istanbul": "catalog:",
         "playwright": "catalog:",
@@ -160,7 +160,7 @@
         "vue": "3.5.45",
       },
       "peerDependencies": {
-        "@defjs/core": "^0.9.0",
+        "@ecospec/defjs": "^0.9.0",
         "vue": ">=3.0.0",
       },
     },
@@ -233,15 +233,15 @@
 
     "@blazediff/core": ["@blazediff/core@1.10.0", "", {}, "sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ=="],
 
-    "@defjs/cli": ["@defjs/cli@workspace:packages/cli"],
+    "@ecospec/defjs-cli": ["@ecospec/defjs-cli@workspace:packages/cli"],
 
-    "@defjs/core": ["@defjs/core@workspace:packages/core"],
+    "@ecospec/defjs": ["@ecospec/defjs@workspace:packages/core"],
 
-    "@defjs/opentelemetry-server": ["@defjs/opentelemetry-server@workspace:packages/opentelemetry-server"],
+    "@ecospec/defjs-otel-server": ["@ecospec/defjs-otel-server@workspace:packages/opentelemetry-server"],
 
-    "@defjs/react": ["@defjs/react@workspace:packages/react"],
+    "@ecospec/defjs-react": ["@ecospec/defjs-react@workspace:packages/react"],
 
-    "@defjs/vue": ["@defjs/vue@workspace:packages/vue"],
+    "@ecospec/defjs-vue": ["@ecospec/defjs-vue@workspace:packages/vue"],
 
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.2", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A=="],
 

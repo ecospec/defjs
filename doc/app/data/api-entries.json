@@ -1,1766 +1,1766 @@
 [
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Balancer",
     "kind": "type",
     "slug": "core/balancer-type",
     "description": "Chooses one endpoint for a call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Client",
     "kind": "type",
     "slug": "core/client-type",
     "description": "Client value that operations accept."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientConfig",
     "kind": "type",
     "slug": "core/clientconfig-type",
     "description": "Resolved client configuration after option helpers have been applied."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientOption",
     "kind": "type",
     "slug": "core/clientoption-type",
     "description": "Function type of the option helpers accepted by createClient."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientOptions",
     "kind": "type",
     "slug": "core/clientoptions-type",
     "description": "Input-shaped client options, including SSE and WebSocket, that mirror what the option helpers configure."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientSSEConfig",
     "kind": "type",
     "slug": "core/clientsseconfig-type",
     "description": "Resolved SSE configuration with a required fetch handle."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientSSEOptions",
     "kind": "type",
     "slug": "core/clientsseoptions-type",
     "description": "Optional SSE settings applied when creating a client: fetch handle and invalid-event hook."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientWebSocketOptions",
     "kind": "type",
     "slug": "core/clientwebsocketoptions-type",
     "description": "Optional WebSocket settings applied when creating a client: constructor, beforeConnect hook, heartbeat, and protocols."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DerivableClient",
     "kind": "type",
     "slug": "core/derivableclient-type",
     "description": "Callable root client returned by createClient."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DoneInfo",
     "kind": "type",
     "slug": "core/doneinfo-type",
     "description": "Outcome of the attempt that used the selected endpoint."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_NO_CANDIDATE",
     "kind": "constant",
     "slug": "core/err-no-candidate",
     "description": "Sentinel for an empty candidate list."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FetchHandle",
     "kind": "type",
     "slug": "core/fetchhandle-type",
     "description": "Fetch-compatible function used as an HTTP or SSE handle."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRetryContext",
     "kind": "type",
     "slug": "core/httpretrycontext-type",
     "description": "What shouldRetry receives after a failed HTTP attempt."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OutlierDetectionOptions",
     "kind": "type",
     "slug": "core/outlierdetectionoptions-type",
     "description": "Failure counting that ejects an endpoint for a while, and an optional application-defined health check. The library does not know what healthy means. It counts classified failures, ejects an endpoint by time, and puts it back when the time is up (or admits one probe at a time when halfOpen is enabled); only isHealthy can say that an endpoint is unfit, and only the application supplies it. No timers, settlement grid, or slow start are used."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "P2cOptions",
     "kind": "type",
     "slug": "core/p2coptions-type",
     "description": "Options for p2cBalancer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickFaultCode",
     "kind": "type",
     "slug": "core/pickfaultcode-type",
     "description": "Neutral attempt outcome codes observed through end and done."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickFirstOptions",
     "kind": "type",
     "slug": "core/pickfirstoptions-type",
     "description": "Options for pickFirstBalancer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickInfo",
     "kind": "type",
     "slug": "core/pickinfo-type",
     "description": "What the runtime tells pick about this call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickOutcome",
     "kind": "type",
     "slug": "core/pickoutcome-type",
     "description": "Error-first result of Balancer.pick."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickResult",
     "kind": "type",
     "slug": "core/pickresult-type",
     "description": "Endpoint selected for one call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "QuerySerializer",
     "kind": "type",
     "slug": "core/queryserializer-type",
     "description": "Serializes an encoded query object into a query string."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestOptions",
     "kind": "type",
     "slug": "core/requestoptions-type",
     "description": "Flat per-call options. Each protocol reads the fields it understands and ignores the rest."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RetryContext",
     "kind": "type",
     "slug": "core/retrycontext-type",
     "description": "Failure description passed to shouldRetry. Narrow it with transport."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RetryOptions",
     "kind": "type",
     "slug": "core/retryoptions-type",
     "description": "Opt-in retry policy for HTTP, SSE, and WebSocket."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RoundRobinOptions",
     "kind": "type",
     "slug": "core/roundrobinoptions-type",
     "description": "Options for roundRobinBalancer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSERetryContext",
     "kind": "type",
     "slug": "core/sseretrycontext-type",
     "description": "What shouldRetry receives after an SSE handshake or stream failed."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandle",
     "kind": "type",
     "slug": "core/websockethandle-type",
     "description": "Minimal WebSocket instance surface used by the client transport."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandleConstructor",
     "kind": "type",
     "slug": "core/websockethandleconstructor-type",
     "description": "Constructor type accepted by withWebSocketHandle."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketRetryContext",
     "kind": "type",
     "slug": "core/websocketretrycontext-type",
     "description": "What shouldRetry receives after a WebSocket closed without session.close()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createClient",
     "kind": "function",
     "slug": "core/createclient",
     "description": "Creates a Defjs DerivableClient from option helpers."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isNoCandidateCause",
     "kind": "function",
     "slug": "core/isnocandidatecause",
     "description": "Whether cause is ERR_NO_CANDIDATE, including a copy from another Core build."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "outlierDetection",
     "kind": "function",
     "slug": "core/outlierdetection",
     "description": "Wraps a strategy with consecutive-failure ejection by time. Five attributed failures eject an endpoint by default. The penalty is the minimum penalty (1s by default) times the penalty level, so successive ejections last 1s, 2s, 3s and so on; uniform positive jitter of up to 0.5 times the base is added, and the total caps at 60s. By default (halfOpen: false), when the time is up the endpoint is selectable again for every caller; setting halfOpen: true admits only one trial request at a time after penalty expiry, restoring full traffic on success or immediately re-ejecting on failure. As in gRPC outlier detection (gRFC A50) a success never clears the penalty level: every ejection raises it by one and every ten seconds without one lowers it by one, evaluated when the endpoint is next used. An endpoint that accepts a connection and then drops it is therefore ejected for longer each time, as long as its failures return faster than one level decays. Every classified failure code fails by default, including NET_TIMEOUT and NET_BODY_INCOMPLETE, as Envoy's consecutive 5xx and gRPC outlier detection count timeouts and resets; isFailure replaces that rule. An attempted outcome without a code resets the streak; unattributed attempts leave it unchanged. The outcome of an attempt that began before an ejection, or while the endpoint was ejected, is ignored even if it arrives after the endpoint is selectable again, so late results do not eject it anew. The child receives the filtered candidates as endpoints and the unfiltered members, so ejection does not look like a membership change to it. isHealthy, when supplied, is the only health judgement and combines with ejection by AND: it can keep an endpoint out, and true cannot let an ejected endpoint in. If it rejects every endpoint that is not ejected, it is ignored for that pick. If every endpoint is ejected (or waiting on an in-flight half-open probe), the original current list is used (Finagle panic mode). maxEjectionPercent defaults to 100 (no quota); lowering it caps how many endpoints may be ejected simultaneously. All callbacks are synchronous; no timer is created. Configuration is captured at construction. History holds at least 256 endpoints, and at least the current list, shared across endpoint lists. LRU clean or expired states are evicted first, then partial failure sequences, then the oldest protected state only if every retained endpoint is ejected. Temporary candidate exclusion does not itself erase a penalty."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "p2cBalancer",
     "kind": "function",
     "slug": "core/p2cbalancer",
     "description": "Samples candidates without replacement and selects the least loaded draw."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "pickFirstBalancer",
     "kind": "function",
     "slug": "core/pickfirstbalancer",
     "description": "Sticky failover balancer. The default when a client sets no balancer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "roundRobinBalancer",
     "kind": "function",
     "slug": "core/roundrobinbalancer",
     "description": "Round-robin balancer, with nginx smooth weighting when weights is set."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withBalancer",
     "kind": "function",
     "slug": "core/withbalancer",
     "description": "Replaces the balancer that selects one candidate per call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withCredentials",
     "kind": "function",
     "slug": "core/withcredentials",
     "description": "Sets whether HTTP and SSE requests include credentials."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withEndpoint",
     "kind": "function",
     "slug": "core/withendpoint",
     "description": "Replaces the candidate base URLs prepended to relative request paths."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withHTTPHandle",
     "kind": "function",
     "slug": "core/withhttphandle",
     "description": "Replaces the Fetch-compatible function used for HTTP requests."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withHeaders",
     "kind": "function",
     "slug": "core/withheaders",
     "description": "Sets static default headers for HTTP and SSE requests built by this client."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withInterceptors",
     "kind": "function",
     "slug": "core/withinterceptors",
     "description": "Appends interceptors to the client interceptor chain."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withQuerySerializer",
     "kind": "function",
     "slug": "core/withqueryserializer",
     "description": "Replaces query encoding for HTTP, SSE, and WebSocket requests."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withRetry",
     "kind": "function",
     "slug": "core/withretry",
     "description": "Enables retries for HTTP, SSE, and WebSocket, with backoff and an optional policy function."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withSSEHandle",
     "kind": "function",
     "slug": "core/withssehandle",
     "description": "Replaces the Fetch-compatible function used to open SSE event streams."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withSSEOnInvalidEvent",
     "kind": "function",
     "slug": "core/withsseoninvalidevent",
     "description": "Observes SSE events that have no matching event struct or fail validation."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketBeforeConnect",
     "kind": "function",
     "slug": "core/withwebsocketbeforeconnect",
     "description": "Runs a hook before the initial WebSocket connect and before every reconnect."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketHandle",
     "kind": "function",
     "slug": "core/withwebsockethandle",
     "description": "Replaces the WebSocket constructor used for socket connections."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketHeartbeat",
     "kind": "function",
     "slug": "core/withwebsocketheartbeat",
     "description": "Enables WebSocket heartbeat messages with optional acknowledgement detection."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketProtocols",
     "kind": "function",
     "slug": "core/withwebsocketprotocols",
     "description": "Sets the WebSocket subprotocols offered during the handshake."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BuilderInput",
     "kind": "type",
     "slug": "core/builderinput-type",
     "description": "Parsed endpoint input that a request builder receives."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodedResponse",
     "kind": "type",
     "slug": "core/decodedresponse-type",
     "description": "Response metadata plus a body that decoded against a declared struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpAwaitResult",
     "kind": "type",
     "slug": "core/httpawaitresult-type",
     "description": "Await-result tuple for an HTTP call: success is [null, data, response], and failure is [err, undefined, undefined]."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpExecuteOptions",
     "kind": "type",
     "slug": "core/httpexecuteoptions-type",
     "description": "HTTP fields read from RequestOptions for one call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpMeta",
     "kind": "type",
     "slug": "core/httpmeta-type",
     "description": "Response metadata, available whenever a response reached the client."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpProgressEvent",
     "kind": "type",
     "slug": "core/httpprogressevent-type",
     "description": "Progress snapshot passed to upload and download callbacks."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpProgressFn",
     "kind": "type",
     "slug": "core/httpprogressfn-type",
     "description": "Callback invoked as request bytes are uploaded or response bytes are downloaded."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRequest",
     "kind": "type",
     "slug": "core/httprequest-type",
     "description": "Normalized outgoing HTTP request seen by transports, handlers, interceptors, and fetchHandler after the builder runs."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRequestShape",
     "kind": "type",
     "slug": "core/httprequestshape-type",
     "description": "Request shape an HTTP builder returns: path, query, headers, and body."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpResponse",
     "kind": "type",
     "slug": "core/httpresponse-type",
     "description": "Wire-shape HTTP response that transports produce and interceptors accept."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpResponseType",
     "kind": "type",
     "slug": "core/httpresponsetype-type",
     "description": "Representation used to read an HTTP body before struct validation."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "MakeResponseOptions",
     "kind": "type",
     "slug": "core/makeresponseoptions-type",
     "description": "Fields accepted by makeResponse when building a synthetic HttpResponse, for example in interceptors."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestDefinition",
     "kind": "type",
     "slug": "core/requestdefinition-type",
     "description": "Contract for an HTTP endpoint: method, path, optional input, and the structs that decode its bodies."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestEndpoint",
     "kind": "type",
     "slug": "core/requestendpoint-type",
     "description": "Operation returned by defineRequest."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestErrorData",
     "kind": "type",
     "slug": "core/requesterrordata-type",
     "description": "Decoded error body for the declared error struct, or undefined when none is declared."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestSuccessData",
     "kind": "type",
     "slug": "core/requestsuccessdata-type",
     "description": "Decoded success body for the declared output struct, or undefined when none is declared."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UseRequestConfig",
     "kind": "type",
     "slug": "core/userequestconfig-type",
     "description": "HTTP fields of RequestOptions: progress callbacks, retry, and signal."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createResolvedRequestUrl",
     "kind": "function",
     "slug": "core/createresolvedrequesturl",
     "description": "Resolves a relative definition path under the base endpoint's origin and directory into a URL."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineRequest",
     "kind": "function",
     "slug": "core/definerequest",
     "description": "Declares a typed HTTP request endpoint."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "fetchHandler",
     "kind": "function",
     "slug": "core/fetchhandler",
     "description": "Default HTTP transport: perform httpRequest with fetch and return an HttpResponse."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "makeResponse",
     "kind": "function",
     "slug": "core/makeresponse",
     "description": "Builds an HttpResponse without a network call, for interceptors that short-circuit next and for tests."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamCloseInfo",
     "kind": "type",
     "slug": "core/eventstreamcloseinfo-type",
     "description": "How an SSE stream ended: clean EOF, abort, or an error carrying its fault code."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamData",
     "kind": "type",
     "slug": "core/eventstreamdata-type",
     "description": "Union of parsed SSE events inferred from an EventStructs map."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamDefinition",
     "kind": "type",
     "slug": "core/eventstreamdefinition-type",
     "description": "Contract that describes an SSE endpoint for defineEventStream."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamEndpoint",
     "kind": "type",
     "slug": "core/eventstreamendpoint-type",
     "description": "Operation returned by defineEventStream."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamExecuteOptions",
     "kind": "type",
     "slug": "core/eventstreamexecuteoptions-type",
     "description": "SSE fields of RequestOptions. HTTP progress and WebSocket fields are ignored."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamFaultCode",
     "kind": "type",
     "slug": "core/eventstreamfaultcode-type",
     "description": "Fault codes an event stream can end with, drawn from the one shared FaultCode namespace."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamHandle",
     "kind": "type",
     "slug": "core/eventstreamhandle-type",
     "description": "Open SSE stream: iterate events, read open metadata, and close early."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamOpenInfo",
     "kind": "type",
     "slug": "core/eventstreamopeninfo-type",
     "description": "Metadata available once an SSE response has opened."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamRequestShape",
     "kind": "type",
     "slug": "core/eventstreamrequestshape-type",
     "description": "Request shape an SSE builder returns: the same fields as HttpRequestShape for method M and path P."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStructs",
     "kind": "type",
     "slug": "core/eventstructs-type",
     "description": "Map from SSE event names to the structs that decode their data."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StreamAwaitResult",
     "kind": "type",
     "slug": "core/streamawaitresult-type",
     "description": "Await-result tuple from opening an SSE stream."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineEventStream",
     "kind": "function",
     "slug": "core/defineeventstream",
     "description": "Declare a typed Server-Sent Events endpoint."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ManualSocketCloseReason",
     "kind": "type",
     "slug": "core/manualsocketclosereason-type",
     "description": "Close code and reason recorded when a session is closed with session.close."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SocketAwaitResult",
     "kind": "type",
     "slug": "core/socketawaitresult-type",
     "description": "Await-result tuple from opening a WebSocket."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SocketLifecycleOutcome",
     "kind": "type",
     "slug": "core/socketlifecycleoutcome-type",
     "description": "The outcome of a single connect attempt, not the final result of the session."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UseWebSocketConfig",
     "kind": "type",
     "slug": "core/usewebsocketconfig-type",
     "description": "WebSocket fields of RequestOptions, plus signal."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketCloseInfo",
     "kind": "type",
     "slug": "core/websocketcloseinfo-type",
     "description": "Logical terminal outcome of a WebSocket session."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketConnectionInfo",
     "kind": "type",
     "slug": "core/websocketconnectioninfo-type",
     "description": "Connection metadata for the current WebSocket generation."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketDefinition",
     "kind": "type",
     "slug": "core/websocketdefinition-type",
     "description": "Contract object passed to defineWebSocket."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketEndpoint",
     "kind": "type",
     "slug": "core/websocketendpoint-type",
     "description": "Operation returned by defineWebSocket."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketExecuteOptions",
     "kind": "type",
     "slug": "core/websocketexecuteoptions-type",
     "description": "WebSocket fields read from RequestOptions for one call."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHeartbeatConfig",
     "kind": "type",
     "slug": "core/websocketheartbeatconfig-type",
     "description": "Heartbeat settings for a live WebSocket session: what to send, how often, and how to recognize the answer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketIncomingData",
     "kind": "type",
     "slug": "core/websocketincomingdata-type",
     "description": "Decoded type of a received WebSocket message."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketOutgoingData",
     "kind": "type",
     "slug": "core/websocketoutgoingdata-type",
     "description": "Type accepted by WebSocket session send."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketRequestShape",
     "kind": "type",
     "slug": "core/websocketrequestshape-type",
     "description": "Request shape the builder of a WebSocketDefinition may return, where P is the endpoint path."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketSession",
     "kind": "type",
     "slug": "core/websocketsession-type",
     "description": "Typed WebSocket session: send and receive messages, observe state, and close."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketState",
     "kind": "type",
     "slug": "core/websocketstate-type",
     "description": "Lifecycle state of a managed WebSocket session."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineWebSocket",
     "kind": "function",
     "slug": "core/definewebsocket",
     "description": "Declare a typed WebSocket endpoint."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "AnyFault",
     "kind": "type",
     "slug": "core/anyfault-type",
     "description": "Any fault at all, whatever its decoded error-body type."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodeFault",
     "kind": "type",
     "slug": "core/decodefault-type",
     "description": "A response arrived but could not be read as declared."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodeFaultCode",
     "kind": "type",
     "slug": "core/decodefaultcode-type",
     "description": "Codes whose fault carries response metadata but no body."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_ABORTED",
     "kind": "constant",
     "slug": "core/err-aborted-type",
     "description": "Shared Error sentinel that marks a request as aborted."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_TIMEOUT",
     "kind": "constant",
     "slug": "core/err-timeout-type",
     "description": "Shared Error sentinel that marks a request as timed out."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Fault",
     "kind": "type",
     "slug": "core/fault-type",
     "description": "Union of every failure an operation can return, discriminated by code."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultClass",
     "kind": "type",
     "slug": "core/faultclass-type",
     "description": "Extracts the class prefix from a fault code: the segment before its first _."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultCode",
     "kind": "type",
     "slug": "core/faultcode-type",
     "description": "Every failure Defjs reports, as one closed set of codes."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultOf",
     "kind": "type",
     "slug": "core/faultof-type",
     "description": "Any failure returned by an operation, expressed by its decoded error-body type."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpStatusFault",
     "kind": "type",
     "slug": "core/httpstatusfault-type",
     "description": "Fault for a non-2xx response, typed by the declared error struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpStatusFaultOf",
     "kind": "type",
     "slug": "core/httpstatusfaultof-type",
     "description": "Non-2xx fault expressed by its decoded body type instead of the struct that produced it."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreflightFault",
     "kind": "type",
     "slug": "core/preflightfault-type",
     "description": "A failure that may have happened before any response existed."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreflightFaultCode",
     "kind": "type",
     "slug": "core/preflightfaultcode-type",
     "description": "Codes whose fault may never have reached a response."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createDecodeFault",
     "kind": "function",
     "slug": "core/createdecodefault",
     "description": "Builds a decode fault for a response that arrived but could not be read as declared."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createHttpStatusFault",
     "kind": "function",
     "slug": "core/createhttpstatusfault",
     "description": "Builds an HTTP_STATUS fault for a non-2xx response whose body decoded against the declared error struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createNetworkFault",
     "kind": "function",
     "slug": "core/createnetworkfault",
     "description": "Builds a NET_* PreflightFault, choosing the code from the shape of cause."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createPreflightFault",
     "kind": "function",
     "slug": "core/createpreflightfault",
     "description": "Builds a fault for a failure that may have happened before any response existed."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createUndecodedHttpStatusFault",
     "kind": "function",
     "slug": "core/createundecodedhttpstatusfault",
     "description": "Builds an HTTP_STATUS fault for a non-2xx response that was never decoded, because the endpoint declared no error struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isAbortCause",
     "kind": "function",
     "slug": "core/isabortcause",
     "description": "Whether cause is caller cancellation, across Core copies and platform abort errors."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isTimeoutCause",
     "kind": "function",
     "slug": "core/istimeoutcause",
     "description": "Whether cause is a timeout, across Core copies and platform timeout errors."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BasicAuthInterceptorOptions",
     "kind": "type",
     "slug": "core/basicauthinterceptoroptions-type",
     "description": "Options for basic-auth interceptors, including a custom credential encoder."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BulkheadOverflowError",
     "kind": "type",
     "slug": "core/bulkheadoverflowerror-type",
     "description": "Cause attached to EXT_INTERCEPTOR_FAILED when concurrencyLimitHttpInterceptor rejects a request because its queue is full (maxQueue reached)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ConcurrencyLimitInterceptorOptions",
     "kind": "type",
     "slug": "core/concurrencylimitinterceptoroptions-type",
     "description": "Options for concurrencyLimitHttpInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpInterceptor",
     "kind": "type",
     "slug": "core/httpinterceptor-type",
     "description": "Tagged HTTP interceptor accepted by client interceptor options."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpInterceptorNext",
     "kind": "type",
     "slug": "core/httpinterceptornext-type",
     "description": "Continuation that runs the rest of the HTTP interceptor chain, or the handler."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "IdempotencyKeyInterceptorOptions",
     "kind": "type",
     "slug": "core/idempotencykeyinterceptoroptions-type",
     "description": "Options for idempotencyKeyHttpInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Interceptor",
     "kind": "type",
     "slug": "core/interceptor-type",
     "description": "Any tagged interceptor accepted by client interceptor options."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "InterceptorFn",
     "kind": "type",
     "slug": "core/interceptorfn-type",
     "description": "HTTP interceptor function: may inspect or modify the request, then call next."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationCall",
     "kind": "type",
     "slug": "core/operationcall-type",
     "description": "The operation call an operation interceptor wraps, described by its definition."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationInterceptor",
     "kind": "type",
     "slug": "core/operationinterceptor-type",
     "description": "Tagged operation interceptor accepted by client interceptor options."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationInterceptorFn",
     "kind": "type",
     "slug": "core/operationinterceptorfn-type",
     "description": "Operation interceptor function: observes one operation call from its start to the tuple it resolves with."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationResult",
     "kind": "type",
     "slug": "core/operationresult-type",
     "description": "The error-first tuple any operation resolves with, as an operation interceptor reads it."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEHandler",
     "kind": "type",
     "slug": "core/ssehandler-type",
     "description": "Terminal next function an SSE interceptor receives; it opens an event stream for the request."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEInterceptor",
     "kind": "type",
     "slug": "core/sseinterceptor-type",
     "description": "Tagged SSE interceptor for client option lists, accepted by withInterceptors."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEInterceptorFn",
     "kind": "type",
     "slug": "core/sseinterceptorfn-type",
     "description": "SSE interceptor function: may inspect, modify, or replace the request, then call next."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandler",
     "kind": "type",
     "slug": "core/websockethandler-type",
     "description": "Terminal next function a WebSocket interceptor receives; it opens a session for the request."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketInterceptor",
     "kind": "type",
     "slug": "core/websocketinterceptor-type",
     "description": "Tagged WebSocket interceptor for client option lists, accepted by withInterceptors."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketInterceptorFn",
     "kind": "type",
     "slug": "core/websocketinterceptorfn-type",
     "description": "WebSocket interceptor function: may inspect, modify, or replace the request, then call next."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketSessionLike",
     "kind": "type",
     "slug": "core/websocketsessionlike-type",
     "description": "WebSocket session surface that interceptors see: a WebSocketSession whose messages are typed unknown."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "basicAuthHttpInterceptor",
     "kind": "function",
     "slug": "core/basicauthhttpinterceptor",
     "description": "HTTP interceptor that sets an Authorization: Basic … header from credentials."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "basicAuthSSEInterceptor",
     "kind": "function",
     "slug": "core/basicauthsseinterceptor",
     "description": "SSE interceptor that sets an Authorization: Basic … header from credentials."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "concurrencyLimitHttpInterceptor",
     "kind": "function",
     "slug": "core/concurrencylimithttpinterceptor",
     "description": "HTTP interceptor that caps concurrent in-flight HTTP attempts per bucket."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createHttpInterceptor",
     "kind": "function",
     "slug": "core/createhttpinterceptor",
     "description": "Wraps an InterceptorFn as a tagged HttpInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createOperationInterceptor",
     "kind": "function",
     "slug": "core/createoperationinterceptor",
     "description": "Wraps an OperationInterceptorFn as a tagged OperationInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createSSEInterceptor",
     "kind": "function",
     "slug": "core/createsseinterceptor",
     "description": "Wraps an SSEInterceptorFn as a tagged SSEInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createWebSocketInterceptor",
     "kind": "function",
     "slug": "core/createwebsocketinterceptor",
     "description": "Wraps a WebSocketInterceptorFn as a tagged WebSocketInterceptor."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "idempotencyKeyHttpInterceptor",
     "kind": "function",
     "slug": "core/idempotencykeyhttpinterceptor",
     "description": "HTTP interceptor that attaches an idempotency key header to mutating requests."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "AnyStruct",
     "kind": "type",
     "slug": "core/anystruct-type",
     "description": "Broad struct constraint that accepts any struct, for endpoint and client generics."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ArrayStruct",
     "kind": "type",
     "slug": "core/arraystruct-type",
     "description": "Array struct type produced by struct.array(item)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DiscriminatedUnionStruct",
     "kind": "type",
     "slug": "core/discriminatedunionstruct-type",
     "description": "Discriminated-union struct type produced by struct.discriminatedUnion(tag, options)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ErrorMap",
     "kind": "type",
     "slug": "core/errormap-type",
     "description": "Optional callback that rewrites a StructIssue message before it is stored."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FlattenedStructError",
     "kind": "type",
     "slug": "core/flattenedstructerror-type",
     "description": "Flat field and form error bags returned by StructError.flatten()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FormattedStructError",
     "kind": "type",
     "slug": "core/formattedstructerror-type",
     "description": "Nested error tree returned by StructError.format()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Infer",
     "kind": "type",
     "slug": "core/infer-type",
     "description": "Infers the parsed output type of a struct, as an alias of the internal output brand."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "IntersectionStruct",
     "kind": "type",
     "slug": "core/intersectionstruct-type",
     "description": "Intersection struct type produced by struct.intersection(...structs) for two or more structs."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "NumberStruct",
     "kind": "type",
     "slug": "core/numberstruct-type",
     "description": "Number struct type produced by struct.number()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ObjectStruct",
     "kind": "type",
     "slug": "core/objectstruct-type",
     "description": "Object-shaped struct type produced by struct.object(shape)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ParseResult",
     "kind": "type",
     "slug": "core/parseresult-type",
     "description": "Error-first tuple returned by struct.parse."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreservedStruct",
     "kind": "type",
     "slug": "core/preservedstruct-type",
     "description": "Struct a modifier of a composite struct returns."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RecordStruct",
     "kind": "type",
     "slug": "core/recordstruct-type",
     "description": "Record struct type produced by struct.record(value)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "STRUCT",
     "kind": "type",
     "slug": "core/struct-symbol-type",
     "description": "Type-only export of the internal enumerable tag key on objects produced while parsing endpoint input, used by the outbound encoder."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StringStruct",
     "kind": "type",
     "slug": "core/stringstruct-type",
     "description": "String struct type produced by struct.string()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Struct",
     "kind": "type",
     "slug": "core/struct-type",
     "description": "Public struct contract: input and output types, modifier methods, and the _struct type brand."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructError",
     "kind": "type",
     "slug": "core/structerror-type",
     "description": "Error returned by a failed struct parse, aggregating one or more StructIssues and their formatters."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructInput",
     "kind": "type",
     "slug": "core/structinput-type",
     "description": "Type helper that extracts the accepted input type of a struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructIssue",
     "kind": "type",
     "slug": "core/structissue-type",
     "description": "A single validation failure produced while parsing a struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructLike",
     "kind": "type",
     "slug": "core/structlike-type",
     "description": "Minimal structural brand carried by every struct instance."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructMethods",
     "kind": "type",
     "slug": "core/structmethods-type",
     "description": "Chainable modifiers available on every Struct instance."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "TupleStruct",
     "kind": "type",
     "slug": "core/tuplestruct-type",
     "description": "Tuple struct type produced by struct.tuple(items)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UnionStruct",
     "kind": "type",
     "slug": "core/unionstruct-type",
     "description": "Union struct type produced by struct.or(...options)."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UnknownStruct",
     "kind": "type",
     "slug": "core/unknownstruct-type",
     "description": "Unknown struct type produced by struct.unknown()."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct",
     "kind": "constant",
     "slug": "core/struct",
     "description": "Facade object for building protocol-boundary structs and parsing values with its constructors and struct.parse."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.any",
     "kind": "function",
     "slug": "core/struct-any",
     "description": "Struct that accepts any value except null and undefined, without validation."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.array",
     "kind": "function",
     "slug": "core/struct-array",
     "description": "Struct that parses an array with one item struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.arrayBuffer",
     "kind": "function",
     "slug": "core/struct-arraybuffer",
     "description": "Struct that accepts an ArrayBuffer."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.bigint",
     "kind": "function",
     "slug": "core/struct-bigint",
     "description": "Struct that accepts a bigint or a bigint string and outputs a bigint."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.blob",
     "kind": "function",
     "slug": "core/struct-blob",
     "description": "Struct that accepts a Blob."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.boolean",
     "kind": "function",
     "slug": "core/struct-boolean",
     "description": "Struct that accepts boolean values."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.date",
     "kind": "function",
     "slug": "core/struct-date",
     "description": "Struct that accepts a Date, timestamp, or date string and outputs a Date."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.discriminatedUnion",
     "kind": "function",
     "slug": "core/struct-discriminatedunion",
     "description": "Struct that picks one object struct by the value of a tag field."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.enum",
     "kind": "function",
     "slug": "core/struct-enum",
     "description": "Struct that accepts one value from a list of strings or from the values of an object."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.file",
     "kind": "function",
     "slug": "core/struct-file",
     "description": "Struct that accepts a File."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.formData",
     "kind": "function",
     "slug": "core/struct-formdata",
     "description": "Object struct that is encoded as multipart FormData when it is the request body."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.intersection",
     "kind": "function",
     "slug": "core/struct-intersection",
     "description": "Struct that requires a value to satisfy every given struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.literal",
     "kind": "function",
     "slug": "core/struct-literal",
     "description": "Struct that accepts exactly one boolean, null, number, or string value."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.null",
     "kind": "function",
     "slug": "core/struct-null",
     "description": "Struct that accepts only null."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.number",
     "kind": "function",
     "slug": "core/struct-number",
     "description": "Struct that accepts number values except NaN."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.object",
     "kind": "function",
     "slug": "core/struct-object",
     "description": "Struct that parses a plain object with a fixed set of fields."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.or",
     "kind": "function",
     "slug": "core/struct-or",
     "description": "Struct that accepts a value matching any one of several structs."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.parse",
     "kind": "function",
     "slug": "core/struct-parse",
     "description": "Parses an unknown value with a struct and returns an error-first tuple."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.record",
     "kind": "function",
     "slug": "core/struct-record",
     "description": "Struct that parses an object with string keys and one value struct."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.string",
     "kind": "function",
     "slug": "core/struct-string",
     "description": "Struct that accepts string values."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.tuple",
     "kind": "function",
     "slug": "core/struct-tuple",
     "description": "Struct that parses a fixed-length array with one struct per position."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.unknown",
     "kind": "function",
     "slug": "core/struct-unknown",
     "description": "Struct that accepts any value except null and undefined, typed as unknown."
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.urlencoded",
     "kind": "function",
     "slug": "core/struct-urlencoded",
     "description": "Object struct that is encoded as an URL-encoded form when it is the request body."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrencyOptions",
     "kind": "type",
     "slug": "core/concurrent/concurrencyoptions-type",
-    "description": "Execution bounds and cancellation options shared by helpers in @defjs/core/concurrent."
+    "description": "Execution bounds and cancellation options shared by helpers in @ecospec/defjs/concurrent."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrentTask",
     "kind": "type",
     "slug": "core/concurrent/concurrenttask-type",
     "description": "Thunk passed to concurrentAll or concurrentAllSettled."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrentTaskRecord",
     "kind": "type",
     "slug": "core/concurrent/concurrenttaskrecord-type",
     "description": "Keyed dictionary of heterogeneous ConcurrentTask functions passed to concurrentAll or concurrentAllSettled."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentAll",
     "kind": "function",
     "slug": "core/concurrent/concurrentall",
     "description": "Runs a tuple of heterogeneous Defjs tasks concurrently, failing fast on the first fault."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentAllSettled",
     "kind": "function",
     "slug": "core/concurrent/concurrentallsettled",
     "description": "Runs a tuple of heterogeneous Defjs tasks concurrently and returns each task's own error-first tuple."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentMap",
     "kind": "function",
     "slug": "core/concurrent/concurrentmap",
     "description": "Runs one operation over many inputs concurrently, failing fast on the first fault."
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentMapSettled",
     "kind": "function",
     "slug": "core/concurrent/concurrentmapsettled",
     "description": "Runs one operation over many inputs concurrently and collects every error-first result tuple."
   },
   {
-    "package": "@defjs/core/xsrf",
+    "package": "@ecospec/defjs/xsrf",
     "name": "XSRFOptions",
     "kind": "type",
     "slug": "core/xsrf/xsrfoptions-type",
     "description": "Cookie and header names for withXSRF."
   },
   {
-    "package": "@defjs/core/xsrf",
+    "package": "@ecospec/defjs/xsrf",
     "name": "withXSRF",
     "kind": "function",
     "slug": "core/withxsrf",
     "description": "Enables XSRF cookie-to-header forwarding for browser HTTP requests."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortClientOptions",
     "kind": "type",
     "slug": "core/port/portclientoptions-type",
     "description": "Options shared by withPortTransport, createPortHTTPHandle, createPortSSEHandle, and createPortWebSocketHandle."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortDisconnectListener",
     "kind": "type",
     "slug": "core/port/portdisconnectlistener-type",
     "description": "Listener invoked when the underlying port disconnects."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortEndpoint",
     "kind": "type",
     "slug": "core/port/portendpoint-type",
     "description": "Custom bidirectional port abstraction accepted by withPortTransport and attachPortHost alongside native MessagePort."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortHostHandle",
     "kind": "type",
     "slug": "core/port/porthosthandle-type",
     "description": "Handle returned by attachPortHost to tear down active channels and detach listeners."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortHostOptions",
     "kind": "type",
     "slug": "core/port/porthostoptions-type",
     "description": "Configuration passed to attachPortHost."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortLike",
     "kind": "type",
     "slug": "core/port/portlike-type",
-    "description": "Native MessagePort or custom PortEndpoint accepted by @defjs/core/port."
+    "description": "Native MessagePort or custom PortEndpoint accepted by @ecospec/defjs/port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortMessageListener",
     "kind": "type",
     "slug": "core/port/portmessagelistener-type",
     "description": "Listener invoked when an incoming wire frame arrives from the peer port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortRequestCheckContext",
     "kind": "type",
     "slug": "core/port/portrequestcheckcontext-type",
     "description": "Normalized outgoing request context passed to PortHostOptions.allowRequest."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketConstructor",
     "kind": "type",
     "slug": "core/port/portwebsocketconstructor-type",
     "description": "Constructor signature accepted by PortHostOptions.WebSocket."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketHandle",
     "kind": "type",
     "slug": "core/port/portwebsockethandle-type",
     "description": "WebSocket instance handle returned by createPortWebSocketHandle, exposing mutable binaryType."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketHandleConstructor",
     "kind": "type",
     "slug": "core/port/portwebsockethandleconstructor-type",
-    "description": "Constructor returned by createPortWebSocketHandle, directly constructable and assignable to @defjs/core's WebSocketHandleConstructor."
+    "description": "Constructor returned by createPortWebSocketHandle, directly constructable and assignable to @ecospec/defjs's WebSocketHandleConstructor."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWireMode",
     "kind": "type",
     "slug": "core/port/portwiremode-type",
     "description": "Encoding mode used for binary payloads over a multiplexed port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "attachPortHost",
     "kind": "function",
     "slug": "core/port/attachporthost",
-    "description": "Attaches the network-capable host side of a multiplexed @defjs/core/port channel."
+    "description": "Attaches the network-capable host side of a multiplexed @ecospec/defjs/port channel."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortHTTPHandle",
     "kind": "function",
     "slug": "core/port/createporthttphandle",
     "description": "Builds a FetchHandle that proxies HTTP requests across port using the shared multiplexer for that port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortSSEHandle",
     "kind": "function",
     "slug": "core/port/createportssehandle",
     "description": "Builds a FetchHandle that proxies Server-Sent Events handshakes and chunked streams across port using the shared multiplexer for that port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortWebSocketHandle",
     "kind": "function",
     "slug": "core/port/createportwebsockethandle",
     "description": "Builds a WebSocketHandleConstructor that proxies WebSocket sessions across port using the shared multiplexer for that port."
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "withPortTransport",
     "kind": "function",
     "slug": "core/port/withporttransport",
-    "description": "Configures an application-owned @defjs/core client to route HTTP, SSE, and WebSocket operations over a multiplexed port."
+    "description": "Configures an application-owned @ecospec/defjs client to route HTTP, SSE, and WebSocket operations over a multiplexed port."
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtEvent",
     "kind": "type",
     "slug": "core/port/webext/webextevent-type",
     "description": "Minimal event subscription surface compatible with WebExtension runtime.Port.onMessage and runtime.Port.onDisconnect."
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtPort",
     "kind": "type",
     "slug": "core/port/webext/webextport-type",
     "description": "Minimal WebExtension runtime.Port structural interface accepted by fromWebExtPort."
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtPortOptions",
     "kind": "type",
     "slug": "core/port/webext/webextportoptions-type",
     "description": "Options accepted by fromWebExtPort."
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "fromWebExtPort",
     "kind": "function",
     "slug": "core/port/webext/fromwebextport",
     "description": "Adapts a WebExtension runtime.Port instance or lazy connector callback into a PortEndpoint."
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "ClientProvider",
     "kind": "function",
     "slug": "react/clientprovider-type",
     "description": "Provide a Defjs client to React descendants via context."
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "ClientProviderProps",
     "kind": "type",
     "slug": "react/clientproviderprops-type",
     "description": "Props of ClientProvider: the required client and optional children."
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "useClient",
     "kind": "function",
     "slug": "react/useclient",
     "description": "React Hook that returns an explicit Defjs client or the nearest ClientProvider."
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "HTTP_CLIENT",
     "kind": "constant",
     "slug": "vue/http-client",
     "description": "Vue injection key for the Defjs DerivableClient provided by createClientPlugin."
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "createClientPlugin",
     "kind": "function",
     "slug": "vue/createclientplugin",
     "description": "Create a Vue plugin that provides an existing Defjs client via HTTP_CLIENT."
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "injectClient",
     "kind": "function",
     "slug": "vue/injectclient",
     "description": "Vue composable that injects the Defjs client for a key, defaulting to HTTP_CLIENT."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerHttpOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserverhttpoptions-type",
     "description": "Options for the HTTP transport — the shared options with an HttpResponse in responseHook."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserveroptions-type",
     "description": "Options for withOpenTelemetryServer: tracer, meter, logger, propagator, and per-transport settings."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerSSEOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserversseoptions-type",
     "description": "Options for the SSE transport — the shared options with the stream handle in responseHook."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerTransportOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryservertransportoptions-type",
     "description": "Shared per-transport OpenTelemetry client options: whether the transport is enabled and its span hooks, generic over the response type."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerWebSocketOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserverwebsocketoptions-type",
     "description": "Options for the WebSocket transport — the shared options plus queryPropagation."
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "withOpenTelemetryServer",
     "kind": "function",
     "slug": "opentelemetry-server/withopentelemetryserver",
     "description": "Client option that installs outbound OpenTelemetry interceptors for every operation call and for HTTP, SSE, and WebSocket."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliDiagnostic",
     "kind": "type",
     "slug": "cli/clidiagnostic-type",
     "description": "Structured diagnostic emitted during CLI parsing, lowering, or generation."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliDiagnosticSeverity",
     "kind": "type",
     "slug": "cli/clidiagnosticseverity-type",
     "description": "Severity level attached to a CLI diagnostic."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliIo",
     "kind": "type",
     "slug": "cli/cliio-type",
     "description": "Output streams injected into runCli."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "DefjsConfig",
     "kind": "type",
     "slug": "cli/defjsconfig-type",
     "description": "Root configuration accepted by defineConfig in defjs.config.ts."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "GenerateOpenApiOptions",
     "kind": "type",
     "slug": "cli/generateopenapioptions-type",
     "description": "Programmatic options passed to generateOpenApi."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiDocumentObject",
     "kind": "type",
     "slug": "cli/openapidocumentobject-type",
     "description": "Plain OpenAPI document object, such as an imported JSON or TypeScript specification module."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiErrorStrategy",
     "kind": "type",
     "slug": "cli/openapierrorstrategy-type",
     "description": "Strategy for emitting error structs on HTTP operations."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiGenerateResult",
     "kind": "type",
     "slug": "cli/openapigenerateresult-type",
     "description": "Summary returned by generateOpenApi."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiGenerationMode",
     "kind": "type",
     "slug": "cli/openapigenerationmode-type",
     "description": "File synchronization strategy for OpenAPI code generation."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiInput",
     "kind": "type",
     "slug": "cli/openapiinput-type",
     "description": "Accepted OpenAPI source for OpenApiTargetConfig."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiMixed2xxStrategy",
     "kind": "type",
     "slug": "cli/openapimixed2xxstrategy-type",
     "description": "Strategy when an operation declares both body-bearing 2xx responses (such as 200 JSON) and empty 2xx responses (such as 204 No Content)."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiOutputConfig",
     "kind": "type",
     "slug": "cli/openapioutputconfig-type",
     "description": "Output directory and formatting options for a generated Defjs API target."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiOutputFormat",
     "kind": "type",
     "slug": "cli/openapioutputformat-type",
     "description": "Supported output module formats for generated Defjs definitions."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiTargetConfig",
     "kind": "type",
     "slug": "cli/openapitargetconfig-type",
     "description": "Single OpenAPI generation target configured in defjs.config.ts or passed to generateOpenApi."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "defineConfig",
     "kind": "function",
     "slug": "cli/defineconfig",
     "description": "Identity configuration helper that provides type safety for defjs.config.ts."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "generateOpenApi",
     "kind": "function",
     "slug": "cli/generateopenapi",
     "description": "Generates Defjs request, event-stream, and schema modules from a single OpenAPI target."
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "runCli",
     "kind": "function",
     "slug": "cli/runcli",
-    "description": "Executes the @defjs/cli command router with explicit arguments and I/O streams."
+    "description": "Executes the @ecospec/defjs-cli command router with explicit arguments and I/O streams."
   }
 ]

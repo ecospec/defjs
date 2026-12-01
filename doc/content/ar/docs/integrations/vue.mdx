@@ -5,15 +5,15 @@ description: استهلك حزمة SDK مستقلة عن أطر العمل با�
 
 # Vue
 
-تربط حزمة `@defjs/vue` عميل `@defjs/core` المملوك للتطبيق بتطبيق Vue 3 أو أحدث عبر `createClientPlugin(client)` والرمز `HTTP_CLIENT` ودالة `injectClient()`. تبقى تعريفات SDK لديك وحدات `@defjs/core` نقية دون أي اعتمادية على Vue. تحتاج الحزمة نفسها إلى `provide` / `inject` فقط؛ أما الأمثلة أدناه فتستخدم `<script setup>` و`onScopeDispose` اللذين يتطلبان Vue 3.2 أو أحدث.
+تربط حزمة `@ecospec/defjs-vue` عميل `@ecospec/defjs` المملوك للتطبيق بتطبيق Vue 3 أو أحدث عبر `createClientPlugin(client)` والرمز `HTTP_CLIENT` ودالة `injectClient()`. تبقى تعريفات SDK لديك وحدات `@ecospec/defjs` نقية دون أي اعتمادية على Vue. تحتاج الحزمة نفسها إلى `provide` / `inject` فقط؛ أما الأمثلة أدناه فتستخدم `<script setup>` و`onScopeDispose` اللذين يتطلبان Vue 3.2 أو أحدث.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## ما توفره `@defjs/vue` مقابل ما يملكه تطبيقك
+## ما توفره `@ecospec/defjs-vue` مقابل ما يملكه تطبيقك
 
-- **ما توفره `@defjs/vue`**: الدالة `createClientPlugin(client)`، والرمز `HTTP_CLIENT` (من نوع `InjectionKey<DerivableClient>`)، ودالة `injectClient(key?)`.
+- **ما توفره `@ecospec/defjs-vue`**: الدالة `createClientPlugin(client)`، والرمز `HTTP_CLIENT` (من نوع `InjectionKey<DerivableClient>`)، ودالة `injectClient(key?)`.
 - **ما يملكه تطبيقك**: إنشاء عميل [`DerivableClient`](/ar/api/core/derivableclient-type)، وإلغاء العمل الجاري في المراقبين عبر (`onCleanup`) أو في دوال Composables عبر (`onScopeDispose`)، وإغلاق مقابض SSE/WebSocket، ودمج مكتبات الاستعلام (مثل Vue Query).
 - **تنبيه هام**: تُرجع `injectClient()` كائن-دالة `DerivableClient`. استدعِ `client({ signal })` حيث تُشغّل العملية (`getOrder(client({ signal }), input)`). ولا تمرر `client` أبداً كمعامل أول لـ `watch(client, ...)` أو `computed(client)` لأن Vue يعامل وسيط الدالة كدالة جلب تفاعلية (reactive getter).
 

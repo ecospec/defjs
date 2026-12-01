@@ -53,7 +53,7 @@ function readCookie(name: string): string | undefined {
 /**
  * Enables XSRF cookie-to-header forwarding for browser HTTP requests.
  *
- * Import this from `@defjs/core/xsrf`. Calling it checks `globalThis` immediately and
+ * Import this from `@ecospec/defjs/xsrf`. Calling it checks `globalThis` immediately and
  * throws when `location` or `document` is missing, including in a Worker. Isomorphic
  * code adds this option only in the browser. It sets `config.finalizeHeaders`, which the
  * HTTP transport calls once per attempt. The hook receives the outgoing headers after

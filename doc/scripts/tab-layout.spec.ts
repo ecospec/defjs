@@ -56,7 +56,7 @@ import './view.jsx';
       return Promise.resolve("export const health = true;");
     if (reference === "app")
       return Promise.resolve(
-        'import "../sdk/health.ts"; import "@defjs/core";',
+        'import "../sdk/health.ts"; import "@ecospec/defjs";',
       );
     expect(reference).toBe("empty");
     return Promise.resolve("");

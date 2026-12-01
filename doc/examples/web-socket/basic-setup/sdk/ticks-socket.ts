@@ -1,5 +1,5 @@
 // #region example
-import { defineWebSocket, struct } from "@defjs/core";
+import { defineWebSocket, struct } from "@ecospec/defjs";
 
 export const TickFrame = struct.discriminatedUnion("type", [
   struct.object({

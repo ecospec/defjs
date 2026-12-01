@@ -3,7 +3,7 @@ import {
   createHttpInterceptor,
   type HttpRequest,
   type HttpResponse,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 function isReplayable(request: HttpRequest): boolean {
   return (

@@ -1,5 +1,5 @@
 // #region example
-import { createNetworkFault, ERR_ABORTED, type AnyFault } from "@defjs/core";
+import { createNetworkFault, ERR_ABORTED, type AnyFault } from "@ecospec/defjs";
 
 function triage(fault: AnyFault): string {
   switch (fault.code) {

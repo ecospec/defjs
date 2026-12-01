@@ -5,9 +5,9 @@ description: Instrumentez les appels du SDK sur le client applicatif serveur tou
 
 # Serveur OpenTelemetry
 
-`@defjs/opentelemetry-server` instrumente les opérations sortantes HTTP, SSE et WebSocket sur le client d'une application serveur tout en gardant vos définitions de SDK totalement indépendantes d'OpenTelemetry.
+`@ecospec/defjs-otel-server` instrumente les opérations sortantes HTTP, SSE et WebSocket sur le client d'une application serveur tout en gardant vos définitions de SDK totalement indépendantes d'OpenTelemetry.
 
-`withOpenTelemetryServer(options)` renvoie une [`ClientOption`](/fr-FR/api/core/clientoption-type) de `@defjs/core` qui ajoute un [intercepteur d'opération](/fr-FR/docs/interceptors#operation-interceptors) et un intercepteur par transport activé (HTTP, SSE, WebSocket). Il n'**initialise pas** le SDK OpenTelemetry et n'**instrumente pas** les requêtes serveur entrantes.
+`withOpenTelemetryServer(options)` renvoie une [`ClientOption`](/fr-FR/api/core/clientoption-type) de `@ecospec/defjs` qui ajoute un [intercepteur d'opération](/fr-FR/docs/interceptors#operation-interceptors) et un intercepteur par transport activé (HTTP, SSE, WebSocket). Il n'**initialise pas** le SDK OpenTelemetry et n'**instrumente pas** les requêtes serveur entrantes.
 
 Appliquez-le une fois, au client par lequel passe chaque appel. Chaque appel comme `getOrder(client, input)` est alors observé depuis le moment où il est appelé jusqu'à la résolution de son tuple, validation de l'entrée et décodage de la réponse compris : les sites d'appel n'ont donc pas à journaliser eux-mêmes les échecs.
 

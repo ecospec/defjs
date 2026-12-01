@@ -51,7 +51,7 @@ export const getOrder = defineRequest({
 `schema/*.ts` では、実行時の `struct` スキーマと、そこから推論される TypeScript の型を**同じ識別子**で export します。TypeScript は同一スコープ内の値宣言と型宣言を自動的にマージするため、呼び出し側は 1 つのシンボルを import するだけで実行時バリデーションと静的な型注釈の両方に利用できます。
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

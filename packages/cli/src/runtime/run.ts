@@ -6,7 +6,7 @@ const DEFAULT_IO: CliIo = {
 };
 
 /**
- * Executes the `@defjs/cli` command router with explicit arguments and I/O streams.
+ * Executes the `@ecospec/defjs-cli` command router with explicit arguments and I/O streams.
  *
  * Calling with no arguments prints top-level help and exits with code `0`.
  *

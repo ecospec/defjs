@@ -5,15 +5,15 @@ description: Consommez un SDK indépendant de tout framework avec un client four
 
 # React
 
-`@defjs/react` relie un client `@defjs/core` possédé par l'application dans un arbre de composants React 18+ via React Context et `useClient()`. Vos définitions de SDK restent de purs modules `@defjs/core` sans la moindre dépendance à React.
+`@ecospec/defjs-react` relie un client `@ecospec/defjs` possédé par l'application dans un arbre de composants React 18+ via React Context et `useClient()`. Vos définitions de SDK restent de purs modules `@ecospec/defjs` sans la moindre dépendance à React.
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## Ce que `@defjs/react` possède vs ce que vous possédez
+## Ce que `@ecospec/defjs-react` possède vs ce que vous possédez
 
-- **Fourni par `@defjs/react`** : `ClientProvider` et `useClient(overrideClient?)`.
+- **Fourni par `@ecospec/defjs-react`** : `ClientProvider` et `useClient(overrideClient?)`.
 - **Possédé par votre application** : création du [`DerivableClient`](/fr-FR/api/core/derivableclient-type), annulation des requêtes en cours lors du démontage ou du changement de dépendance (`AbortController`), fermeture des handles SSE/WebSocket et intégration de caches de requêtes tels que TanStack Query.
 - **Important** : `useClient()` renvoie l'objet-fonction `DerivableClient`. Appelez `client({ signal })` là où s'exécute l'opération (`getOrder(client({ signal }), input)`). Ne passez jamais directement `client` à `setState(client)`, car React interprète un argument fonctionnel transmis à un setter d'état comme un updater.
 
@@ -55,7 +55,7 @@ Créez le client à la frontière de l'application, enveloppez votre arbre dans 
 
 ## 3. Intégrer avec TanStack Query
 
-`@defjs/react` assure uniquement l'injection de dépendances et ne fournit **pas** de hook `useRequest`. Lors de l'utilisation d'une bibliothèque de gestion de requêtes comme TanStack Query, transmettez le `signal` de la fonction de requête via `client({ signal })` et convertissez le tuple error-first dans l'adaptateur de requête :
+`@ecospec/defjs-react` assure uniquement l'injection de dépendances et ne fournit **pas** de hook `useRequest`. Lors de l'utilisation d'une bibliothèque de gestion de requêtes comme TanStack Query, transmettez le `signal` de la fonction de requête via `client({ signal })` et convertissez le tuple error-first dans l'adaptateur de requête :
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

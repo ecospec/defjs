@@ -5,7 +5,7 @@ description: Erweitere einen anwendungseigenen Defjs-Client mit Framework-Injekt
 
 # Übersicht der Integrationen
 
-Eine Integration erweitert den `Client` der Anwendung an einem klar definierten Erweiterungspunkt, ohne `@defjs/core` zu verändern oder eine SDK-Definition an ein Framework oder einen Telemetrie-Stack zu koppeln. Deine SDK-Definitionen bleiben reine `@defjs/core`-Module; die konsumierende Anwendung entscheidet selbst, welche Integrationen installiert werden.
+Eine Integration erweitert den `Client` der Anwendung an einem klar definierten Erweiterungspunkt, ohne `@ecospec/defjs` zu verändern oder eine SDK-Definition an ein Framework oder einen Telemetrie-Stack zu koppeln. Deine SDK-Definitionen bleiben reine `@ecospec/defjs`-Module; die konsumierende Anwendung entscheidet selbst, welche Integrationen installiert werden.
 
 Jedes Defjs-Plugin folgt dem **Thin-Plugin-Vertrag**:
 
@@ -17,19 +17,19 @@ Jedes Defjs-Plugin folgt dem **Thin-Plugin-Vertrag**:
 
 ## Veröffentlichte Integrationen & Tools
 
-| Bereich                                                               | Paket / Ressource                 | Kategorie         | Was es bereitstellt                                                                                             | Was in der Anwendung verbleibt                                                                   |
-| --------------------------------------------------------------------- | --------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [CLI](/de-DE/docs/integrations/cli)                                   | `@defjs/cli`                      | Entwicklungs-CLI  | `defjs openapi generate` und `defineConfig` zum Generieren zustandsloser ESM-`@defjs/core`-Module über Scalar   | Endpunkte, Zugangsdaten, Interceptors und Ausführungs-Wiring in der App                          |
-| [React](/de-DE/docs/integrations/react)                               | `@defjs/react`                    | Framework-Plugin  | `ClientProvider` und `useClient(overrideClient?)` für React 18+                                                 | Client-Erstellung, `AbortController`-Cleanup, Query-Caching (z. B. TanStack Query)               |
-| [Vue](/de-DE/docs/integrations/vue)                                   | `@defjs/vue`                      | Framework-Plugin  | `createClientPlugin`, `HTTP_CLIENT` und `injectClient(key?)` für Vue 3 oder neuer                               | Client-Erstellung, `onCleanup`- / `onScopeDispose`-Abbruch, Query-State                          |
-| [OpenTelemetry Server](/de-DE/docs/integrations/opentelemetry-server) | `@defjs/opentelemetry-server`     | Middleware-Plugin | `withOpenTelemetryServer(...)`-`ClientOption` für ausgehende HTTP-, SSE- und WebSocket-Spans, Metriken und Logs | Initialisierung des OpenTelemetry-SDKs, Exporter, Sampling, Schwärzung sensibler Daten und Flush |
-| [KI-Skill](/de-DE/docs/ai) & [llms.txt](/de-DE/docs/ai-api)           | `defjs/defjs`-Skill & `/llms.txt` | KI-Werkzeuge      | Agent-Skill (`SKILL.md`) und maschinenlesbare Markdown-Dokumentation                                            | Verifikation gegen die installierte `@defjs/core`-Version des Projekts und die Test-Suite        |
+| Bereich                                                               | Paket / Ressource                   | Kategorie         | Was es bereitstellt                                                                                              | Was in der Anwendung verbleibt                                                                   |
+| --------------------------------------------------------------------- | ----------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [CLI](/de-DE/docs/integrations/cli)                                   | `@ecospec/defjs-cli`                | Entwicklungs-CLI  | `defjs openapi generate` und `defineConfig` zum Generieren zustandsloser ESM-`@ecospec/defjs`-Module über Scalar | Endpunkte, Zugangsdaten, Interceptors und Ausführungs-Wiring in der App                          |
+| [React](/de-DE/docs/integrations/react)                               | `@ecospec/defjs-react`              | Framework-Plugin  | `ClientProvider` und `useClient(overrideClient?)` für React 18+                                                  | Client-Erstellung, `AbortController`-Cleanup, Query-Caching (z. B. TanStack Query)               |
+| [Vue](/de-DE/docs/integrations/vue)                                   | `@ecospec/defjs-vue`                | Framework-Plugin  | `createClientPlugin`, `HTTP_CLIENT` und `injectClient(key?)` für Vue 3 oder neuer                                | Client-Erstellung, `onCleanup`- / `onScopeDispose`-Abbruch, Query-State                          |
+| [OpenTelemetry Server](/de-DE/docs/integrations/opentelemetry-server) | `@ecospec/defjs-otel-server`        | Middleware-Plugin | `withOpenTelemetryServer(...)`-`ClientOption` für ausgehende HTTP-, SSE- und WebSocket-Spans, Metriken und Logs  | Initialisierung des OpenTelemetry-SDKs, Exporter, Sampling, Schwärzung sensibler Daten und Flush |
+| [KI-Skill](/de-DE/docs/ai) & [llms.txt](/de-DE/docs/ai-api)           | `ecospec/defjs`-Skill & `/llms.txt` | KI-Werkzeuge      | Agent-Skill (`SKILL.md`) und maschinenlesbare Markdown-Dokumentation                                             | Verifikation gegen die installierte `@ecospec/defjs`-Version des Projekts und die Test-Suite     |
 
 ---
 
 ## Zwei Plugin-Architekturen
 
-### 1. Framework-Plugins (`@defjs/react`, `@defjs/vue`)
+### 1. Framework-Plugins (`@ecospec/defjs-react`, `@ecospec/defjs-vue`)
 
 Ein Framework-Plugin reicht einen bestehenden [`DerivableClient`](/de-DE/api/core/derivableclient-type) über native Dependency-Injection (React Context oder Vue `provide` / `inject`) im Komponentenbaum nach unten:
 
@@ -54,7 +54,7 @@ Ein Framework-Plugin reicht einen bestehenden [`DerivableClient`](/de-DE/api/cor
   </Tab>
 </Tabs>
 
-### 2. Middleware-Plugins (`@defjs/opentelemetry-server`)
+### 2. Middleware-Plugins (`@ecospec/defjs-otel-server`)
 
 Ein Middleware-Plugin ist eine Factory, die eine [`ClientOption`](/de-DE/api/core/clientoption-type) zurückgibt. Wird diese an `createClient(...)` übergeben, hängt sie Operations-, HTTP-, SSE- und/oder WebSocket-Interceptors über `withInterceptors` an:
 

@@ -13,12 +13,12 @@ description: صمّم وانشر حزمة TypeScript SDK خالية من الع�
 
 ## 1. لماذا تستفيد حزم SDK العامة من الفصل في Defjs
 
-تحزم أدوات SDK التقليدية صنف عميل ثقيل (`new S3Client({ region, credentials })`) مرتبطاً بإحكام بأصناف الأوامر أو أصناف الخدمات الثابتة. إن بناء حزمة SDK العامة باستخدام `@defjs/core` يحل أربع مشكلات متكررة لمستخدميك الخارجيين:
+تحزم أدوات SDK التقليدية صنف عميل ثقيل (`new S3Client({ region, credentials })`) مرتبطاً بإحكام بأصناف الأوامر أو أصناف الخدمات الثابتة. إن بناء حزمة SDK العامة باستخدام `@ecospec/defjs` يحل أربع مشكلات متكررة لمستخدميك الخارجيين:
 
 1. **مرونة تعدد البيئات وصناديق الاختبار (Sandboxes)**: لأن `@company/s3-sdk` لا يربط أي نقطة نهاية أو عميل، يمكن للعميل توجيه تعريفات العمليات ذاتها إلى بيئة الإنتاج (`https://s3.us-east-1.amazonaws.com`)، أو بيئة الاختبار المرحلي، أو Cloudflare R2، أو حاوية MinIO محلية أثناء اختبارات التكامل المستمر (CI).
 2. **تقليم شجري (Tree-shaking) بنسبة 100% في أدوات الحزم**: يضمن تصدير دوال نقية مستقلة (`listBuckets` و`listObjectsV2` و`getObject` و`putObject` و`deleteObject`) مع `"sideEffects": false` أن حزمة المتصفح التي تستدعي `getObject` و`putObject` فقط تستبعد كل نقطة نهاية ونموذج آخر.
 3. **تحقق وقت التشغيل + أنواع ثابتة من مصدر واحد**: يحصل المستهلكون الخارجيون على كلٍّ من أنواع TypeScript وقت الترجمة (`Infer<typeof ...>`) والتحقق من الاستجابات والأخطاء وقت التشغيل (`struct`)، مما يحميهم من حمولات الشبكة غير المتوقعة ويحوّل حقول `snake_case` أو سلاسل تواريخ ISO تلقائياً.
-4. **تحكم كامل في المصادقة وإعادة المحاولة والقياسات عن بُعد**: يربط العملاء معترضات تدوير بيانات الاعتماد الخاصة بهم، أو سياسات `withRetry(...)`، أو موزّعات الحمل متعددة المناطق (`withBalancer(...)`)، أو تتبّع OpenTelemetry على الخادم (`@defjs/opentelemetry-server`) على نسخة `Client` الخاصة بهم.
+4. **تحكم كامل في المصادقة وإعادة المحاولة والقياسات عن بُعد**: يربط العملاء معترضات تدوير بيانات الاعتماد الخاصة بهم، أو سياسات `withRetry(...)`، أو موزّعات الحمل متعددة المناطق (`withBalancer(...)`)، أو تتبّع OpenTelemetry على الخادم (`@ecospec/defjs-otel-server`) على نسخة `Client` الخاصة بهم.
 
 ---
 
@@ -37,7 +37,7 @@ description: صمّم وانشر حزمة TypeScript SDK خالية من الع�
 │   │   ├── buckets.ts          #    BucketInput, listBuckets, headBucket, deleteBucket
 │   │   └── objects.ts          #    listObjectsV2, headObject, getObject, putObject, deleteObject
 │   └── index.ts                # 3. تصديرات مجمّعة للاستيراد الجذري والقابل للتقليم الشجري
-├── package.json                # sideEffects: false, peerDependencies: { "@defjs/core": "^0.9.0" }
+├── package.json                # sideEffects: false, peerDependencies: { "@ecospec/defjs": "^0.9.0" }
 └── tsconfig.json
 ```
 
@@ -100,10 +100,10 @@ description: صمّم وانشر حزمة TypeScript SDK خالية من الع�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -139,7 +139,7 @@ description: صمّم وانشر حزمة TypeScript SDK خالية من الع�
 
 ## 4. كيف يستهلك المطورون الخارجيون حزمة SDK الخاصة بك
 
-تثبّت التطبيقات الخارجية `@company/s3-sdk` إلى جانب `@defjs/core`، وتضبط `Client` الخاص بها مع نقطة النهاية ومعترض التوقيع، وتستدعي العمليات المصدَّرة مباشرةً كدوال نقية. يتبع المثال معالجة الأخطاء بأسلوب Go: تجري `syncReport` ثلاثة استدعاءات، لذلك تسمي كل خطأ باسم خطوته (`putErr` و`listErr` و`getErr`)، وتُرجع مصفوفة يكون الخطأ في أولها، وتغلّف الخطوة الفاشلة بـ `new Error("put object", { cause: putErr })`، على غرار `fmt.Errorf("put object: %w", err)` في Go. أما `main`، وهي أعلى البرنامج، فهي وحدها من تعالج الخطأ بتسجيله:
+تثبّت التطبيقات الخارجية `@company/s3-sdk` إلى جانب `@ecospec/defjs`، وتضبط `Client` الخاص بها مع نقطة النهاية ومعترض التوقيع، وتستدعي العمليات المصدَّرة مباشرةً كدوال نقية. يتبع المثال معالجة الأخطاء بأسلوب Go: تجري `syncReport` ثلاثة استدعاءات، لذلك تسمي كل خطأ باسم خطوته (`putErr` و`listErr` و`getErr`)، وتُرجع مصفوفة يكون الخطأ في أولها، وتغلّف الخطوة الفاشلة بـ `new Error("put object", { cause: putErr })`، على غرار `fmt.Errorf("put object: %w", err)` في Go. أما `main`، وهي أعلى البرنامج، فهي وحدها من تعالج الخطأ بتسجيله:
 
 <include cwd meta='title="app.ts"'>
   examples/recipes/publish-http-sdk/app.ts#example

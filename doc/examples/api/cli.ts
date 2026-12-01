@@ -1,5 +1,5 @@
 // #region example
-import { defineConfig, generateOpenApi } from "@defjs/cli";
+import { defineConfig, generateOpenApi } from "@ecospec/defjs-cli";
 
 export const config = defineConfig({
   openapi: {

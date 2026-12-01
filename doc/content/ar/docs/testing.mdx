@@ -5,7 +5,7 @@ description: كيفية كتابة حالات الاختبار داخل مشرو
 
 # الاختبارات
 
-تختبر مكتبة `@defjs/core` محرك النقل والترميز الخاص بها بالفعل. عند استخدام Defjs في تطبيقك أو حزمة SDK الخاصة بك، فإن اختباراتك تتحقق من **الشيفرة التي كتبتها أنت**: مواضع `builder` ومفاتيح `.alias()` وفك ترميز `struct` ومعترضات المصادقة وتحويل أخطاء الأعمال وإلغاء الطلبات عند تفكيك المكونات.
+تختبر مكتبة `@ecospec/defjs` محرك النقل والترميز الخاص بها بالفعل. عند استخدام Defjs في تطبيقك أو حزمة SDK الخاصة بك، فإن اختباراتك تتحقق من **الشيفرة التي كتبتها أنت**: مواضع `builder` ومفاتيح `.alias()` وفك ترميز `struct` ومعترضات المصادقة وتحويل أخطاء الأعمال وإلغاء الطلبات عند تفكيك المكونات.
 
 ## ما الذي تختبره في مشروعك — ولماذا تتجنب `vi.mock`
 
@@ -55,7 +55,7 @@ description: كيفية كتابة حالات الاختبار داخل مشرو
   - **فشل الشبكة (`NET_UNREACHABLE`)**: **لا** تعد `Response.error()`. أي `Response` مُعاد (حتى بالحالة `0`) يمر عبر معالجة حالة HTTP وينتج `HTTP_STATUS`. ارفض الوعد بدلاً من ذلك — مثل `Promise.reject(new TypeError("fetch failed"))` — لتفعيل `NET_UNREACHABLE`:
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { createOrder } from "./sdk/orders.ts";
 
@@ -109,7 +109,7 @@ import {
   withHTTPHandle,
   withInterceptors,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { submitOrder } from "./src/checkout.ts";
 
@@ -216,8 +216,8 @@ test("يجدد الرمز عند 401 ويعيد استدعاء next() داخل �
 <Tab>
 
 ```tsx
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { OrderCard } from "./OrderCard.tsx";
@@ -243,8 +243,8 @@ test("يحقن testClient عبر ClientProvider", async () => {
 <Tab>
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { expect, test } from "vitest";
 import OrderView from "./OrderView.vue";

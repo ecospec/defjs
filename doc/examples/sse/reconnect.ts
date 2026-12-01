@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint, withRetry } from "@defjs/core";
+import { createClient, withEndpoint, withRetry } from "@ecospec/defjs";
 
 const client = createClient(
   withEndpoint("https://api.example.com"),

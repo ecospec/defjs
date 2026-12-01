@@ -1,16 +1,16 @@
 ---
 title: CLI и генератор OpenAPI
-description: Генерируйте stateless ESM-определения @defjs/core и схемы struct из спецификаций Swagger 2.0 и OpenAPI 3.0–3.2 с помощью @defjs/cli.
+description: Генерируйте stateless ESM-определения @ecospec/defjs и схемы struct из спецификаций Swagger 2.0 и OpenAPI 3.0–3.2 с помощью @ecospec/defjs-cli.
 ---
 
 # CLI и генератор OpenAPI
 
-`@defjs/cli` — это CLI для этапа разработки под Node.js (`>= 22.18.0`) и Bun, поставляемый в виде однофайлового ESM-бандла без зависимостей времени выполнения (с `@defjs/core` в качестве опциональной peer-зависимости), который преобразует спецификации Swagger 2.0 и OpenAPI 3.0–3.2 (через встроенный в бандл `@scalar/openapi-parser`) в **stateless ESM** определения `@defjs/core` и схемы `struct` с помощью встроенного AST-принтера с отступом в 2 пробела. Сгенерированные модули не захватывают клиент, не создают классы и размечают чистые объявления аннотацией `/*#__PURE__*/`.
+`@ecospec/defjs-cli` — это CLI для этапа разработки под Node.js (`>= 22.18.0`) и Bun, поставляемый в виде однофайлового ESM-бандла без зависимостей времени выполнения (с `@ecospec/defjs` в качестве опциональной peer-зависимости), который преобразует спецификации Swagger 2.0 и OpenAPI 3.0–3.2 (через встроенный в бандл `@scalar/openapi-parser`) в **stateless ESM** определения `@ecospec/defjs` и схемы `struct` с помощью встроенного AST-принтера с отступом в 2 пробела. Сгенерированные модули не захватывают клиент, не создают классы и размечают чистые объявления аннотацией `/*#__PURE__*/`.
 
 Установите как dev-зависимость:
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 Запуск `defjs` без аргументов выводит справку и завершается без ошибки.
@@ -80,8 +80,8 @@ bun add -D @defjs/cli
 Затем запустите генерацию или проверку расхождений в CI через CLI:
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## Основные флаги и гарантии Defjs

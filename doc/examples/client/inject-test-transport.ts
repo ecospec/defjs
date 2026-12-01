@@ -5,7 +5,7 @@ import {
   struct,
   withEndpoint,
   withHTTPHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const getOrder = defineRequest({
   method: "GET",

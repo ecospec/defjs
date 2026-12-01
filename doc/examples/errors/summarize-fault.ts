@@ -1,5 +1,5 @@
 // #region example
-import type { AnyFault } from "@defjs/core";
+import type { AnyFault } from "@ecospec/defjs";
 
 export function summarize(fault: AnyFault): {
   code: AnyFault["code"];

@@ -1,5 +1,9 @@
 // #region example
-import { createClient, withEndpoint, withQuerySerializer } from "@defjs/core";
+import {
+  createClient,
+  withEndpoint,
+  withQuerySerializer,
+} from "@ecospec/defjs";
 
 const client = createClient(
   withEndpoint("https://api.example.com"),

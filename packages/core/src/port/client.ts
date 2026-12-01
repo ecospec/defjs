@@ -13,7 +13,7 @@ import type {
 } from "./types";
 
 /**
- * Configures an application-owned `@defjs/core` client to route HTTP, SSE, and WebSocket operations over a multiplexed port.
+ * Configures an application-owned `@ecospec/defjs` client to route HTTP, SSE, and WebSocket operations over a multiplexed port.
  *
  * Sets `config.http.handle`, `config.sse.handle`, and `config.webSocket.handle`, sharing one underlying `PortMux` per port instance.
  *
@@ -42,7 +42,7 @@ export function withPortTransport(
  *
  * @param port - Native `MessagePort` or custom `PortEndpoint`.
  * @param options - Wire framing mode, chunk size, and response backpressure credit window.
- * @returns A `FetchHandle` accepted by `@defjs/core`'s `withHTTPHandle`.
+ * @returns A `FetchHandle` accepted by `@ecospec/defjs`'s `withHTTPHandle`.
  * @group port
  */
 export function createPortHTTPHandle(
@@ -58,7 +58,7 @@ export function createPortHTTPHandle(
  *
  * @param port - Native `MessagePort` or custom `PortEndpoint`.
  * @param options - Wire framing mode, chunk size, and stream backpressure credit window.
- * @returns A `FetchHandle` accepted by `@defjs/core`'s `withSSEHandle`.
+ * @returns A `FetchHandle` accepted by `@ecospec/defjs`'s `withSSEHandle`.
  * @group port
  */
 export function createPortSSEHandle(
@@ -74,7 +74,7 @@ export function createPortSSEHandle(
  *
  * @param port - Native `MessagePort` or custom `PortEndpoint`.
  * @param options - Wire framing mode and maximum binary chunk size.
- * @returns A `WebSocketHandleConstructor` accepted by `@defjs/core`'s `withWebSocketHandle`.
+ * @returns A `WebSocketHandleConstructor` accepted by `@ecospec/defjs`'s `withWebSocketHandle`.
  * @group port
  */
 export function createPortWebSocketHandle(

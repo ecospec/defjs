@@ -1,5 +1,5 @@
 // #region example
-import type { Client } from "@defjs/core";
+import type { Client } from "@ecospec/defjs";
 import { getOrder } from "../sdk/orders.ts";
 
 async function loadOrderStatus(

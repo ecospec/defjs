@@ -16,7 +16,7 @@ import { joinPath } from "./paths";
 import { removeDirectory, tempDirectory } from "./tmp";
 
 const entry: ApiReferenceEntry = {
-  package: "@defjs/core",
+  package: "@ecospec/defjs",
   name: "Client",
   kind: "type",
   slug: "core/client-type",
@@ -126,11 +126,11 @@ test("extracted JSON is written as catalog and reference files", async () => {
 test("generation fails when a signature is not valid TypeScript", async () => {
   await assertSignatureSyntax([]);
   await assertSignatureSyntax([
-    { package: "@defjs/core", name: "struct", overloads: [] },
+    { package: "@ecospec/defjs", name: "struct", overloads: [] },
   ]);
   await assertSignatureSyntax([
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "ClientWebSocketOptions",
       overloads: [
         {
@@ -140,7 +140,7 @@ test("generation fails when a signature is not valid TypeScript", async () => {
       ],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "StructError",
       overloads: [
         {
@@ -150,7 +150,7 @@ test("generation fails when a signature is not valid TypeScript", async () => {
       ],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "executeHttpCommand",
       overloads: [
         {
@@ -160,26 +160,26 @@ test("generation fails when a signature is not valid TypeScript", async () => {
       ],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "STRUCT",
       overloads: [{ signature: "const STRUCT: unique symbol;" }],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "HttpMeta",
       overloads: [
         { signature: "type HttpMeta = {\n  readonly ok: boolean;\n};" },
       ],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "struct.enum",
       overloads: [
         { signature: "function enum<const T>(value: T): Struct<T, T>;" },
       ],
     },
     {
-      package: "@defjs/core",
+      package: "@ecospec/defjs",
       name: "struct.null",
       overloads: [{ signature: "function null(): Struct<null, null>;" }],
     },
@@ -188,22 +188,22 @@ test("generation fails when a signature is not valid TypeScript", async () => {
   try {
     await assertSignatureSyntax([
       {
-        package: "@defjs/core",
+        package: "@ecospec/defjs",
         name: "Ok",
         overloads: [{ signature: "function ok(x: string): void;" }],
       },
       {
-        package: "@defjs/core",
+        package: "@ecospec/defjs",
         name: "StructError",
         overloads: [{ signature: "class StructError extends Error;" }],
       },
       {
-        package: "@defjs/core",
+        package: "@ecospec/defjs",
         name: "Broken",
         overloads: [{ signature: "function broken(x: ): void;" }],
       },
       {
-        package: "@defjs/core",
+        package: "@ecospec/defjs",
         name: "struct.enum",
         overloads: [{ signature: "function enum(x: ): void;" }],
       },
@@ -211,25 +211,25 @@ test("generation fails when a signature is not valid TypeScript", async () => {
   } catch (error) {
     caught = error instanceof Error ? error.message : String(error);
   }
-  expect(caught).toContain("@defjs/core:StructError");
-  expect(caught).toContain("@defjs/core:Broken");
-  expect(caught).toContain("@defjs/core:struct.enum");
-  expect(caught.includes("@defjs/core:Ok")).toBe(false);
+  expect(caught).toContain("@ecospec/defjs:StructError");
+  expect(caught).toContain("@ecospec/defjs:Broken");
+  expect(caught).toContain("@ecospec/defjs:struct.enum");
+  expect(caught.includes("@ecospec/defjs:Ok")).toBe(false);
   expect(
-    syntaxOffender(["/a.d.ts"], ["@defjs/core:Ok"], {
+    syntaxOffender(["/a.d.ts"], ["@ecospec/defjs:Ok"], {
       fileName: "/a.d.ts",
       text: "bad",
     }),
-  ).toBe("@defjs/core:Ok (bad)");
+  ).toBe("@ecospec/defjs:Ok (bad)");
   expect(
-    syntaxOffender(["/a.d.ts"], ["@defjs/core:Ok"], {
+    syntaxOffender(["/a.d.ts"], ["@ecospec/defjs:Ok"], {
       fileName: "/missing.d.ts",
       text: "bad",
     }),
   ).toBe("/missing.d.ts (bad)");
-  expect(syntaxOffender(["/a.d.ts"], ["@defjs/core:Ok"], { text: "bad" })).toBe(
-    "signature (bad)",
-  );
+  expect(
+    syntaxOffender(["/a.d.ts"], ["@ecospec/defjs:Ok"], { text: "bad" }),
+  ).toBe("signature (bad)");
   expect(ambientDeclaration("type Foo = string;")).toBe("type Foo = string;");
   expect(ambientDeclaration("interface Foo {}")).toBe("interface Foo {}");
   expect(ambientDeclaration("function f(): void;")).toBe(

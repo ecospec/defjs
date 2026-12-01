@@ -11,7 +11,7 @@
     "nodeVersion": "v26.13.1",
     "seed": 20261124,
     "versions": {
-      "@defjs/core": "0.9.0",
+      "@ecospec/defjs": "0.9.0",
       "arktype": "2.2.10",
       "axios": "1.21.1",
       "esbuild": "0.28.2",
@@ -29,7 +29,7 @@
   "struct": [
     {
       "scenario": "flat-6-fields",
-      "library": "@defjs/core",
+      "library": "@ecospec/defjs",
       "avgNs": 52.68,
       "medianNs": 49.31,
       "p75Ns": 52.41,
@@ -65,7 +65,7 @@
     },
     {
       "scenario": "nested-3-level-alias-date",
-      "library": "@defjs/core",
+      "library": "@ecospec/defjs",
       "avgNs": 117.52,
       "medianNs": 111.77,
       "p75Ns": 116.99,
@@ -101,7 +101,7 @@
     },
     {
       "scenario": "array-1000-items",
-      "library": "@defjs/core",
+      "library": "@ecospec/defjs",
       "avgNs": 34730.79,
       "medianNs": 32625,
       "p75Ns": 34042,
@@ -137,7 +137,7 @@
     },
     {
       "scenario": "invalid-array-first",
-      "library": "@defjs/core",
+      "library": "@ecospec/defjs",
       "avgNs": 971.39,
       "medianNs": 950.68,
       "p75Ns": 1042.67,
@@ -173,7 +173,7 @@
     },
     {
       "scenario": "invalid-nested-deep",
-      "library": "@defjs/core",
+      "library": "@ecospec/defjs",
       "avgNs": 493.06,
       "medianNs": 483.92,
       "p75Ns": 500.91,
@@ -210,19 +210,19 @@
   ],
   "bundleSize": [
     {
-      "label": "@defjs/core (minimal: defineRequest + struct)",
+      "label": "@ecospec/defjs (minimal: defineRequest + struct)",
       "rawBytes": 65013,
       "gzipBytes": 21426,
       "brotliBytes": 18982
     },
     {
-      "label": "@defjs/core (resilient: p2c + outlierDetection + retry + middleware)",
+      "label": "@ecospec/defjs (resilient: p2c + outlierDetection + retry + middleware)",
       "rawBytes": 70843,
       "gzipBytes": 23744,
       "brotliBytes": 21064
     },
     {
-      "label": "@defjs/core (full root entry)",
+      "label": "@ecospec/defjs (full root entry)",
       "rawBytes": 106339,
       "gzipBytes": 35154,
       "brotliBytes": 30950
@@ -272,7 +272,7 @@
     },
     {
       "mode": "sequential",
-      "library": "@defjs/core (fetch + struct)",
+      "library": "@ecospec/defjs (fetch + struct)",
       "schemaValidated": true,
       "requests": 5000,
       "durationMs": 362.08,
@@ -283,7 +283,7 @@
     },
     {
       "mode": "sequential",
-      "library": "@defjs/core (undici.Pool + struct)",
+      "library": "@ecospec/defjs (undici.Pool + struct)",
       "schemaValidated": true,
       "requests": 5000,
       "durationMs": 391.54,
@@ -349,7 +349,7 @@
     },
     {
       "mode": "concurrent-16",
-      "library": "@defjs/core (fetch + struct)",
+      "library": "@ecospec/defjs (fetch + struct)",
       "schemaValidated": true,
       "requests": 5000,
       "durationMs": 159.11,
@@ -360,7 +360,7 @@
     },
     {
       "mode": "concurrent-16",
-      "library": "@defjs/core (undici.Pool + struct)",
+      "library": "@ecospec/defjs (undici.Pool + struct)",
       "schemaValidated": true,
       "requests": 5000,
       "durationMs": 292.04,
@@ -452,7 +452,7 @@
       }
     },
     {
-      "library": "@defjs/core (p2c + outlierDetection + withRetry)",
+      "library": "@ecospec/defjs (p2c + outlierDetection + withRetry)",
       "logicalCalls": 200,
       "wireRequests": 207,
       "successCount": 200,

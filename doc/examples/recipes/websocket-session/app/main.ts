@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
+import { createClient, withEndpoint } from "@ecospec/defjs";
 import { quotes } from "../sdk/quotes.ts";
 
 const client = createClient(withEndpoint("https://quotes.example.com"));

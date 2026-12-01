@@ -1,6 +1,6 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 import { OrderCard } from "./OrderCard.tsx";
 
 const client = createClient(withEndpoint("https://api.example.com"));

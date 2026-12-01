@@ -1,5 +1,5 @@
 // #region example
-import type { AnyFault, DerivableClient } from "@defjs/core";
+import type { AnyFault, DerivableClient } from "@ecospec/defjs";
 import { listOrders, type Order } from "../sdk/orders.ts";
 
 export interface PaginateOrdersOptions {

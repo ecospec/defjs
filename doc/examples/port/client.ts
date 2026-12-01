@@ -1,6 +1,6 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
-import { withPortTransport } from "@defjs/core/port";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { withPortTransport } from "@ecospec/defjs/port";
 import { getOrder } from "./sdk/orders.ts";
 
 export async function fetchOrderOverPort(port: MessagePort, id: number) {

@@ -5,9 +5,9 @@ description: SDK 정의를 텔레메트리 설정과 완전히 분리한 상태�
 
 # OpenTelemetry server
 
-`@defjs/opentelemetry-server`는 SDK 정의를 OpenTelemetry 설정에 전혀 종속시키지 않으면서, 서버 애플리케이션 클라이언트의 아웃바운드 HTTP, SSE, WebSocket 작업을 계측합니다.
+`@ecospec/defjs-otel-server`는 SDK 정의를 OpenTelemetry 설정에 전혀 종속시키지 않으면서, 서버 애플리케이션 클라이언트의 아웃바운드 HTTP, SSE, WebSocket 작업을 계측합니다.
 
-`withOpenTelemetryServer(options)`는 [작업 인터셉터](/ko-KR/docs/interceptors#operation-interceptors)와 활성화된 각 전송 방식(HTTP, SSE, WebSocket)당 하나의 인터셉터를 추가하는 `@defjs/core`의 [`ClientOption`](/ko-KR/api/core/clientoption-type)을 반환합니다. 이 플러그인은 OpenTelemetry SDK 자체를 초기화하지 않으며, 인바운드 서버 요청을 계측하지도 **않습니다**.
+`withOpenTelemetryServer(options)`는 [작업 인터셉터](/ko-KR/docs/interceptors#operation-interceptors)와 활성화된 각 전송 방식(HTTP, SSE, WebSocket)당 하나의 인터셉터를 추가하는 `@ecospec/defjs`의 [`ClientOption`](/ko-KR/api/core/clientoption-type)을 반환합니다. 이 플러그인은 OpenTelemetry SDK 자체를 초기화하지 않으며, 인바운드 서버 요청을 계측하지도 **않습니다**.
 
 모든 호출이 지나가는 클라이언트에 한 번만 적용하세요. 그러면 `getOrder(client, input)` 같은 각 호출이 호출된 순간부터 튜플이 해결될 때까지 입력 검증과 응답 디코딩을 포함해 관찰되므로, 호출하는 쪽에서 실패를 직접 로깅할 필요가 없습니다.
 

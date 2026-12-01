@@ -1,5 +1,5 @@
 // #region example
-import { defineRequest, struct, type Infer } from "@defjs/core";
+import { defineRequest, struct, type Infer } from "@ecospec/defjs";
 import { ListBucketsOutput } from "../schema/bucket.ts";
 import { S3Error } from "../schema/common.ts";
 

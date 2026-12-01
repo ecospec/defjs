@@ -4,8 +4,8 @@ import type {
   HttpRequest,
   HttpResponse,
   WebSocketSessionLike,
-} from "@defjs/core";
-import { createClient, withEndpoint } from "@defjs/core";
+} from "@ecospec/defjs";
+import { createClient, withEndpoint } from "@ecospec/defjs";
 import type {
   Attributes,
   Meter,

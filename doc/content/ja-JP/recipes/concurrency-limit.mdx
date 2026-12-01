@@ -1,11 +1,11 @@
 ---
 title: "同時実行数制限とプールされた呼び出し"
-description: concurrencyLimitHttpInterceptor で下流オリジンを保護し、@defjs/core/concurrent でクリーンに並列ファンアウトを実行します。
+description: concurrencyLimitHttpInterceptor で下流オリジンを保護し、@ecospec/defjs/concurrent でクリーンに並列ファンアウトを実行します。
 ---
 
 # 同時実行数制限とプールされた呼び出し
 
-`Client` に対してクライアント全体のバルクヘッドとして `concurrencyLimitHttpInterceptor`（任意の `maxQueue` オーバーフロー保護付きの FIFO キューイング）を使用し、その `Client` に直接紐付けたフェイルファストまたは全件完了型の並列呼び出しには `@defjs/core/concurrent`（`concurrentMap`、`concurrentMapSettled`、`concurrentAll`、`concurrentAllSettled`）を使用します。
+`Client` に対してクライアント全体のバルクヘッドとして `concurrencyLimitHttpInterceptor`（任意の `maxQueue` オーバーフロー保護付きの FIFO キューイング）を使用し、その `Client` に直接紐付けたフェイルファストまたは全件完了型の並列呼び出しには `@ecospec/defjs/concurrent`（`concurrentMap`、`concurrentMapSettled`、`concurrentAll`、`concurrentAllSettled`）を使用します。
 
 <Tabs items={["sdk/inventory.ts", "app/batch.ts"]}>
   <Tab>

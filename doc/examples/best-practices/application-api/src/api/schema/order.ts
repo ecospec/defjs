@@ -1,5 +1,5 @@
 // #region example
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const ApiError = struct.object({
   code: struct.string(),

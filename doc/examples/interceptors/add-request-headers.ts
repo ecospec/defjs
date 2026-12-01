@@ -1,5 +1,5 @@
 // #region example
-import { createHttpInterceptor } from "@defjs/core";
+import { createHttpInterceptor } from "@ecospec/defjs";
 
 function readAccessToken(): string | undefined {
   return undefined;

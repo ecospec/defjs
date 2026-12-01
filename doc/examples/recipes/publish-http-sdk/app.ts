@@ -8,7 +8,7 @@ import {
   withRetry,
   type DerivableClient,
   type FetchHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { getObject, listObjectsV2, putObject } from "./src/index.ts";
 
 const handle: FetchHandle = (input, init) => {

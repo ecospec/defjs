@@ -63,7 +63,7 @@ src/
 
 ### 浏览器模块单例 vs. SSR 每次请求独立建 Client
 
-- **浏览器 / SPA 单页应用（`apiClient`）**：每个后端域名建一个模块级 `createClient(...)` 实例全局复用，这样页面切换时能保留负载均衡的健康状态和客户端重试预算。在 React 或 Vue 项目里，可以通过 [`@defjs/react`](/zh-Hans/docs/integrations/react)（`ClientProvider` / `useClient`）或 [`@defjs/vue`](/zh-Hans/docs/integrations/vue)（`createClientPlugin` / `injectClient`）往下注给组件树。
+- **浏览器 / SPA 单页应用（`apiClient`）**：每个后端域名建一个模块级 `createClient(...)` 实例全局复用，这样页面切换时能保留负载均衡的健康状态和客户端重试预算。在 React 或 Vue 项目里，可以通过 [`@ecospec/defjs-react`](/zh-Hans/docs/integrations/react)（`ClientProvider` / `useClient`）或 [`@ecospec/defjs-vue`](/zh-Hans/docs/integrations/vue)（`createClientPlugin` / `injectClient`）往下注给组件树。
 - **服务端渲染（SSR）与多租户服务（`createServerApiClient(accessToken)`）**：只要 Token、Cookie 或租户信息会随每个入站请求变化，就在服务端处理函数里调工厂函数为当次请求新建一个隔离 `Client`。因为 `getOrder`、`listOrders`、`createOrder` 全是纯函数，同一套 `request/orders.ts` 可以同时服务于浏览器单例 `apiClient` 和 SSR 请求级 `Client`。
 
 ### 单次调用的超时和取消直接派生

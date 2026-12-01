@@ -5,7 +5,7 @@ description: Comment la séparation entre définitions d'API et exécution du cl
 
 # Architecture du cœur
 
-Defjs repose sur une frontière fondamentale : **un SDK définit le contrat réseau ; l'application consommatrice possède l'exécution.** Chaque choix de conception dans `@defjs/core` découle de cette séparation.
+Defjs repose sur une frontière fondamentale : **un SDK définit le contrat réseau ; l'application consommatrice possède l'exécution.** Chaque choix de conception dans `@ecospec/defjs` découle de cette séparation.
 
 ## 1. Définition vs exécution
 
@@ -38,7 +38,7 @@ Un package de SDK exporte des opérations (`defineRequest`, `defineEventStream`,
 Comme `getOrder` ne capture aucun état de client :
 
 - Une interface navigateur, une tâche de fond, un gestionnaire de requêtes SSR et un test unitaire peuvent appeler la même opération `getOrder` avec des configurations de `Client` différentes.
-- Les plugins de frameworks (`@defjs/react`, `@defjs/vue`) et le plugin middleware d'observabilité (`@defjs/opentelemetry-server`) se greffent sur le `Client` applicatif, préservant ainsi le package SDK publié de toute dépendance tierce.
+- Les plugins de frameworks (`@ecospec/defjs-react`, `@ecospec/defjs-vue`) et le plugin middleware d'observabilité (`@ecospec/defjs-otel-server`) se greffent sur le `Client` applicatif, préservant ainsi le package SDK publié de toute dépendance tierce.
 
 ## 2. Placement explicite des entrées et alias bidirectionnels
 
@@ -103,16 +103,16 @@ Les clients portent la configuration, pas les connexions actives. L'appelant qui
 
 Plusieurs motifs d'autres clients HTTP n'ont volontairement aucun équivalent dans Defjs. Utilisez le remplacement de la colonne de droite.
 
-| Non fourni                                                                               | À utiliser à la place                                                                                                                                      |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Un singleton de client global                                                            | Un `createClient(...)` propre à l'application, passé aux opérations                                                                                        |
-| Une méthode de client qui exécute une opération                                          | Appeler directement l'opération : `getOrder(client, input)`                                                                                                |
-| Un délai d'expiration par défaut au niveau du client, ou les options `timeout` / `abort` | `client({ signal: AbortSignal.timeout(ms) })` ou un `AbortController`                                                                                      |
-| Un champ `responseType` sur `defineRequest`                                              | Le type de struct de `output` (`string`, `blob`, `arrayBuffer` ou JSON)                                                                                    |
-| `.parse()` sur une instance de struct, ou `struct.encode`                                | `struct.parse(schema, value)` et le placement par `builder`                                                                                                |
-| Des en-têtes de handshake WebSocket personnalisés                                        | Des cookies, des tickets de requête de courte durée ou `protocols`                                                                                         |
-| Une table de messages ou une enveloppe de type WebSocket                                 | `struct.discriminatedUnion` et `session.onRuntimeError`                                                                                                    |
-| Génération OpenAPI intégrée ou au runtime dans `@defjs/core`                             | Utiliser [`@defjs/cli`](/fr-FR/docs/integrations/cli) en développement pour générer des définitions ESM sans état, ou valider à la frontière avec `struct` |
+| Non fourni                                                                               | À utiliser à la place                                                                                                                                              |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Un singleton de client global                                                            | Un `createClient(...)` propre à l'application, passé aux opérations                                                                                                |
+| Une méthode de client qui exécute une opération                                          | Appeler directement l'opération : `getOrder(client, input)`                                                                                                        |
+| Un délai d'expiration par défaut au niveau du client, ou les options `timeout` / `abort` | `client({ signal: AbortSignal.timeout(ms) })` ou un `AbortController`                                                                                              |
+| Un champ `responseType` sur `defineRequest`                                              | Le type de struct de `output` (`string`, `blob`, `arrayBuffer` ou JSON)                                                                                            |
+| `.parse()` sur une instance de struct, ou `struct.encode`                                | `struct.parse(schema, value)` et le placement par `builder`                                                                                                        |
+| Des en-têtes de handshake WebSocket personnalisés                                        | Des cookies, des tickets de requête de courte durée ou `protocols`                                                                                                 |
+| Une table de messages ou une enveloppe de type WebSocket                                 | `struct.discriminatedUnion` et `session.onRuntimeError`                                                                                                            |
+| Génération OpenAPI intégrée ou au runtime dans `@ecospec/defjs`                          | Utiliser [`@ecospec/defjs-cli`](/fr-FR/docs/integrations/cli) en développement pour générer des définitions ESM sans état, ou valider à la frontière avec `struct` |
 
 ## Lectures connexes
 

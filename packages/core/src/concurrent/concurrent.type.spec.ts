@@ -29,9 +29,9 @@ import {
   concurrentMapSettled,
 } from "./index";
 
-// @ts-expect-error concurrentMap lives in @defjs/core/concurrent, not the root entry
+// @ts-expect-error concurrentMap lives in @ecospec/defjs/concurrent, not the root entry
 import { concurrentMap as rootConcurrentMap } from "../index";
-// @ts-expect-error concurrentAll lives in @defjs/core/concurrent, not the root entry
+// @ts-expect-error concurrentAll lives in @ecospec/defjs/concurrent, not the root entry
 import { concurrentAll as rootConcurrentAll } from "../index";
 
 const client = createClient();
@@ -90,7 +90,7 @@ const connectLobby = defineWebSocket({
   incoming: wsInSchema,
 });
 
-test("concurrent operations stay excluded from @defjs/core root", () => {
+test("concurrent operations stay excluded from @ecospec/defjs root", () => {
   void rootConcurrentMap;
   void rootConcurrentAll;
 });

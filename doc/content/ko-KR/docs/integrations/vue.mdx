@@ -5,15 +5,15 @@ description: 애플리케이션이 제공하는 Vue 클라이언트와 호출자
 
 # Vue
 
-`@defjs/vue`는 `createClientPlugin(client)`, `HTTP_CLIENT`, `injectClient()`를 통해 애플리케이션이 소유하는 `@defjs/core` 클라이언트를 Vue 3 이상 애플리케이션에 연결합니다. 여러분의 SDK 정의는 Vue에 대한 의존성이 전혀 없는 순수한 `@defjs/core` 모듈로 유지됩니다. 플러그인 자체에는 `provide` / `inject`만 필요합니다. 아래 예제는 `<script setup>`과 `onScopeDispose`를 사용하며, 둘 다 Vue 3.2 이상이 필요합니다.
+`@ecospec/defjs-vue`는 `createClientPlugin(client)`, `HTTP_CLIENT`, `injectClient()`를 통해 애플리케이션이 소유하는 `@ecospec/defjs` 클라이언트를 Vue 3 이상 애플리케이션에 연결합니다. 여러분의 SDK 정의는 Vue에 대한 의존성이 전혀 없는 순수한 `@ecospec/defjs` 모듈로 유지됩니다. 플러그인 자체에는 `provide` / `inject`만 필요합니다. 아래 예제는 `<script setup>`과 `onScopeDispose`를 사용하며, 둘 다 Vue 3.2 이상이 필요합니다.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## `@defjs/vue`의 역할 vs. 애플리케이션의 역할
+## `@ecospec/defjs-vue`의 역할 vs. 애플리케이션의 역할
 
-- **`@defjs/vue`가 제공하는 것**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`), `injectClient(key?)`.
+- **`@ecospec/defjs-vue`가 제공하는 것**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`), `injectClient(key?)`.
 - **애플리케이션이 소유하는 것**: [`DerivableClient`](/ko-KR/api/core/derivableclient-type) 생성, watcher(`onCleanup`)나 composable(`onScopeDispose`)에서의 진행 중인 작업 취소, SSE/WebSocket 핸들 닫기, Vue Query 등 쿼리 라이브러리 연동.
 - **중요**: `injectClient()`는 함수 객체인 `DerivableClient`를 반환합니다. 작업이 실행되는 위치에서 `client({ signal })`을 호출하세요(`getOrder(client({ signal }), input)`). Vue는 함수 인자를 반응형 getter로 취급하므로, `client`를 `watch(client, ...)`의 첫 번째 인자나 `computed(client)`에 직접 전달해서는 절대 안 됩니다.
 

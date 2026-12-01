@@ -1,5 +1,5 @@
 // #region example
-import { createClient, defineRequest, withEndpoint } from "@defjs/core";
+import { createClient, defineRequest, withEndpoint } from "@ecospec/defjs";
 
 const client = createClient(withEndpoint("https://api.example.com"));
 const getReport = defineRequest({ method: "GET", path: "/report" });

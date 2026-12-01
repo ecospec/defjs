@@ -73,10 +73,10 @@ Amazon S3 호환 오브젝트 스토리지 SDK(`@company/s3-sdk`)를 예로 들�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ Amazon S3 호환 오브젝트 스토리지 SDK(`@company/s3-sdk`)를 예로 들�
   </Tab>
 </Tabs>
 
-- **`Service` 클래스가 아닌 순수 함수**: 모든 작업(`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`)은 독립적인 `defineRequest` 값으로 export됩니다. 이를 `class`나 네임스페이스 객체로 감싸지 마세요. 독립형 함수를 사용하면 호출 규약이 `@defjs/core`(`await putObject(client, input)`)와 동일하게 유지되며, `"sideEffects": false`가 설정된 경우 번들러가 사용하지 않는 엔드포인트를 트리쉐이킹할 수 있습니다.
+- **`Service` 클래스가 아닌 순수 함수**: 모든 작업(`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`)은 독립적인 `defineRequest` 값으로 export됩니다. 이를 `class`나 네임스페이스 객체로 감싸지 마세요. 독립형 함수를 사용하면 호출 규약이 `@ecospec/defjs`(`await putObject(client, input)`)와 동일하게 유지되며, `"sideEffects": false`가 설정된 경우 번들러가 사용하지 않는 엔드포인트를 트리쉐이킹할 수 있습니다.
 - **빈 응답, 바이너리 응답, 구조화된 응답**: `listBuckets`와 `listObjectsV2`는 `.alias()` 와이어 매핑이 적용된 JSON struct를 디코딩하고, `getObject`는 바이너리 `Blob`(`output: struct.blob()`)을 디코딩합니다. `putObject`, `headObject`, `deleteObject`는 빈 응답 본문에 대해 `output`을 생략하면서도 세 번째 튜플 슬롯을 통해 `response.headers`(예: `etag`)를 그대로 노출합니다.
-- **외부 런타임 peer 의존성**: `@defjs/core`는 사용하는 애플리케이션과 공유되는 `peerDependency`로 유지됩니다.
+- **외부 런타임 peer 의존성**: `@ecospec/defjs`는 사용하는 애플리케이션과 공유되는 `peerDependency`로 유지됩니다.
 
 ---
 
@@ -123,10 +123,10 @@ Tarball 내에 `dist/index.js`와 `dist/index.d.ts`가 정상적으로 포함되
 
 ## 3. 애플리케이션에서 SDK 사용하기
 
-애플리케이션에 작성한 SDK와 `@defjs/core`를 함께 설치합니다:
+애플리케이션에 작성한 SDK와 `@ecospec/defjs`를 함께 설치합니다:
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 SDK는 클라이언트를 바인딩하지 않으므로 사용하는 애플리케이션이 엔드포인트(AWS S3, Cloudflare R2 또는 MinIO), 서명 인터셉터, 재시도 정책의 소유권을 가지며, import한 각 작업을 순수 함수로 직접 호출합니다. `syncReport`는 호출이 세 번이므로 각 오류에 단계 이름을 붙이고(`putErr`, `listErr`, `getErr`), 실패한 단계를 감싼 오류를 error-first 튜플로 반환합니다. Go의 `fmt.Errorf("put object: %w", err)`에 해당합니다. 로그로 남기는 것은 `main`뿐입니다:

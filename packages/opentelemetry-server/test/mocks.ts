@@ -6,8 +6,8 @@ import type {
   HttpResponse,
   WebSocketCloseInfo,
   WebSocketSessionLike,
-} from "@defjs/core";
-import { makeResponse } from "@defjs/core";
+} from "@ecospec/defjs";
+import { makeResponse } from "@ecospec/defjs";
 import type {
   Attributes,
   Context,

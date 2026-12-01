@@ -1,5 +1,5 @@
 // #region example
-import { createHttpInterceptor } from "@defjs/core";
+import { createHttpInterceptor } from "@ecospec/defjs";
 
 const order: string[] = [];
 const first = createHttpInterceptor(async (request, next) => {

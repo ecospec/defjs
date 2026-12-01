@@ -1,14 +1,14 @@
 {
-  "name": "@defjs/opentelemetry-server",
+  "name": "@ecospec/defjs-otel-server",
   "version": "0.0.7",
   "description": "Append OpenTelemetry interceptors to an application-owned Defjs client.",
   "bugs": {
-    "url": "https://github.com/defjs/defjs/issues"
+    "url": "https://github.com/ecospec/defjs/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/defjs/defjs.git"
+    "url": "git+https://github.com/ecospec/defjs.git"
   },
   "type": "module",
   "sideEffects": false,
@@ -33,7 +33,7 @@
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "@opentelemetry/api": "^1.0.0",
     "@opentelemetry/core": "^2.0.0 || ^3.0.0"
   }

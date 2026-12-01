@@ -1,12 +1,12 @@
 // #region example
-import { createClient, defineRequest, withEndpoint } from "@defjs/core";
-import { withOpenTelemetryServer } from "@defjs/opentelemetry-server";
+import { createClient, defineRequest, withEndpoint } from "@ecospec/defjs";
+import { withOpenTelemetryServer } from "@ecospec/defjs-otel-server";
 import { metrics, trace } from "@opentelemetry/api";
 import { logs } from "@opentelemetry/api-logs";
 
 const tracer = trace.getTracer("orders-service");
 const meter = metrics.getMeter("orders-service");
-const logger = logs.getLogger("@defjs/opentelemetry-server");
+const logger = logs.getLogger("@ecospec/defjs-otel-server");
 const readOrders = defineRequest({
   method: "GET",
   meta: { operation: "orders.read" },

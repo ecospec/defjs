@@ -1,5 +1,5 @@
 // #region example
-import { defineRequest, struct } from "@defjs/core";
+import { defineRequest, struct } from "@ecospec/defjs";
 
 const login = defineRequest({
   method: "POST",

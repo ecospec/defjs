@@ -63,7 +63,7 @@ src/
 
 ### Браузерный синглтон и SSR-клиент на каждый запрос
 
-- **Браузер / SPA (`apiClient`)**: Экспортируйте один экземпляр `createClient(...)` на уровне модуля для каждого источника бэкенда. Совместное использование этого экземпляра сохраняет состояние здоровья балансировщика нагрузки и клиентский бюджет повторных попыток HTTP между взаимодействиями со страницей. В приложениях на React или Vue передавайте `apiClient` на корневом уровне через [`@defjs/react`](/ru-RU/docs/integrations/react) (`ClientProvider` / `useClient`) или [`@defjs/vue`](/ru-RU/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
+- **Браузер / SPA (`apiClient`)**: Экспортируйте один экземпляр `createClient(...)` на уровне модуля для каждого источника бэкенда. Совместное использование этого экземпляра сохраняет состояние здоровья балансировщика нагрузки и клиентский бюджет повторных попыток HTTP между взаимодействиями со страницей. В приложениях на React или Vue передавайте `apiClient` на корневом уровне через [`@ecospec/defjs-react`](/ru-RU/docs/integrations/react) (`ClientProvider` / `useClient`) или [`@ecospec/defjs-vue`](/ru-RU/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
 - **SSR / BFF (`createServerApiClient(accessToken)`)**: Когда учётные данные, cookie или заголовки тенанта различаются для каждого входящего HTTP-запроса, вызывайте фабричную функцию внутри серверного обработчика запросов для создания изолированного `Client`. Поскольку `getOrder`, `listOrders` и `createOrder` являются чистыми функциями, одни и те же определения из `request/orders.ts` работают как с `apiClient`, так и с `createServerApiClient(token)`.
 
 ### Тайм-ауты и отмена для отдельного вызова

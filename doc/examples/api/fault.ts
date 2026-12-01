@@ -1,5 +1,5 @@
 // #region example
-import { StructError, type Fault } from "@defjs/core";
+import { StructError, type Fault } from "@ecospec/defjs";
 
 function logFault(fault: Fault): void {
   console.error(String(fault), { code: fault.code });

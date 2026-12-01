@@ -1,4 +1,4 @@
-import { struct } from "@defjs/core";
+import { struct } from "@ecospec/defjs";
 import { type } from "arktype";
 import { bench, do_not_optimize, group, run } from "mitata";
 import * as v from "valibot";
@@ -269,10 +269,10 @@ function verifyEquivalence(): void {
   }
 
   if (struct.parse(defArray, arrayFixture)[0] !== null) {
-    throw new Error("@defjs/core valid array failed");
+    throw new Error("@ecospec/defjs valid array failed");
   }
   if (struct.parse(defArray, invalidArrayFirstFixture)[0] === null) {
-    throw new Error("@defjs/core invalid array unexpectedly succeeded");
+    throw new Error("@ecospec/defjs invalid array unexpectedly succeeded");
   }
   if (zodArray.safeParse(invalidArrayFirstFixture).success) {
     throw new Error("zod invalid array unexpectedly succeeded");
@@ -288,7 +288,9 @@ function verifyEquivalence(): void {
     struct.parse(defNested, invalidNestedDeepFixture, { aliases: true })[0] ===
     null
   ) {
-    throw new Error("@defjs/core invalid deep object unexpectedly succeeded");
+    throw new Error(
+      "@ecospec/defjs invalid deep object unexpectedly succeeded",
+    );
   }
   if (zodNested.safeParse(invalidNestedDeepFixture).success) {
     throw new Error("zod invalid deep object unexpectedly succeeded");
@@ -321,7 +323,7 @@ export async function runStructBench(): Promise<StructBenchEntry[]> {
   };
 
   await registerScenario("flat-6-fields", [
-    { library: "@defjs/core", fn: () => struct.parse(defFlat, flatFixture) },
+    { library: "@ecospec/defjs", fn: () => struct.parse(defFlat, flatFixture) },
     { library: "zod", fn: () => zodFlat.safeParse(flatFixture) },
     { library: "valibot", fn: () => v.safeParse(valibotFlat, flatFixture) },
     { library: "arktype", fn: () => arkFlat(flatFixture) },
@@ -329,7 +331,7 @@ export async function runStructBench(): Promise<StructBenchEntry[]> {
 
   await registerScenario("nested-3-level-alias-date", [
     {
-      library: "@defjs/core",
+      library: "@ecospec/defjs",
       fn: () => struct.parse(defNested, nestedWireFixture, { aliases: true }),
     },
     { library: "zod", fn: () => zodNested.safeParse(nestedWireFixture) },
@@ -341,7 +343,10 @@ export async function runStructBench(): Promise<StructBenchEntry[]> {
   ]);
 
   await registerScenario("array-1000-items", [
-    { library: "@defjs/core", fn: () => struct.parse(defArray, arrayFixture) },
+    {
+      library: "@ecospec/defjs",
+      fn: () => struct.parse(defArray, arrayFixture),
+    },
     { library: "zod", fn: () => zodArray.safeParse(arrayFixture) },
     { library: "valibot", fn: () => v.safeParse(valibotArray, arrayFixture) },
     { library: "arktype", fn: () => arkArray(arrayFixture) },
@@ -349,7 +354,7 @@ export async function runStructBench(): Promise<StructBenchEntry[]> {
 
   await registerScenario("invalid-array-first", [
     {
-      library: "@defjs/core",
+      library: "@ecospec/defjs",
       fn: () => struct.parse(defArray, invalidArrayFirstFixture),
     },
     {
@@ -365,7 +370,7 @@ export async function runStructBench(): Promise<StructBenchEntry[]> {
 
   await registerScenario("invalid-nested-deep", [
     {
-      library: "@defjs/core",
+      library: "@ecospec/defjs",
       fn: () =>
         struct.parse(defNested, invalidNestedDeepFixture, { aliases: true }),
     },

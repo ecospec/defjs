@@ -1,5 +1,5 @@
 // #region example
-import { createResolvedRequestUrl, type HttpRequest } from "@defjs/core";
+import { createResolvedRequestUrl, type HttpRequest } from "@ecospec/defjs";
 import type { Attributes } from "@opentelemetry/api";
 
 const http = {

@@ -57,7 +57,7 @@ Precedence for one request:
 1. The defaults are the starting header set.
 2. `headers` returned by the request builder replace a default of the same name. The first value for that name replaces the default, and later values of that name, from a `[name, value]` array or a `Headers` instance, are appended to it. A record value is one value: an array joins with a comma the JavaScript way. Other default names stay.
 3. Interceptors receive the merged headers and may change them.
-4. With `@defjs/core/xsrf`, the XSRF header is added last, only when still absent (see `withXSRF`).
+4. With `@ecospec/defjs/xsrf`, the XSRF header is added last, only when still absent (see `withXSRF`).
 
 Use an interceptor for values that change per request: a refreshed Bearer token, or an HMAC over the serialized body.
 
@@ -85,7 +85,7 @@ When `true`, Fetch uses `credentials: 'include'` for HTTP and SSE. The default i
 
 <ApiSignature name="withXSRF" />
 
-Adds an XSRF token header to browser HTTP requests. Import it from `@defjs/core/xsrf`. `options` is an `XSRFOptions` value: `cookieName` (default `XSRF-TOKEN`) and `headerName` (default `X-XSRF-TOKEN`). Calling `withXSRF()` with no argument enables those defaults, and throws when `location` or `document` is missing, including in a Worker. Isomorphic code adds this option only in the browser. A token from another source is set with an interceptor. SSE and WebSocket requests are not affected.
+Adds an XSRF token header to browser HTTP requests. Import it from `@ecospec/defjs/xsrf`. `options` is an `XSRFOptions` value: `cookieName` (default `XSRF-TOKEN`) and `headerName` (default `X-XSRF-TOKEN`). Calling `withXSRF()` with no argument enables those defaults, and throws when `location` or `document` is missing, including in a Worker. Isomorphic code adds this option only in the browser. A token from another source is set with an interceptor. SSE and WebSocket requests are not affected.
 
 The header is set only when all of these hold: the method is not `GET`, `HEAD`, `OPTIONS` or `TRACE`; the request does not already have that header; the resolved request origin equals the page origin; and `document.cookie` holds a non-empty token. A cross-origin request does not read the cookie. A throw while reading the cookie counts as no token. An empty token does not set the header. An invalid `headerName`, or a cookie value that is not a valid header value, fails the call with `EXT_HOOK_FAILED` before any request is sent.
 
@@ -260,7 +260,7 @@ The HTTP budget is client-owned and Finagle-style. It defaults to 20% plus 10 re
 
 The balancer sees only neutral outcomes; each transport translates its own facts into `DoneInfo.code`. Default outlier detection counts every coded outcome as a failure, including `NET_TIMEOUT` and `NET_BODY_INCOMPLETE`. The raw `DoneInfo.status` is retained for custom balancers only and is never read by built-in strategies. `PickInfo` contains the candidate `endpoints` for one pick, `members` (the client's whole endpoint list, the same for every attempt), and optional `meta`, with no transport discriminator.
 
-## Concurrency (`@defjs/core/concurrent`)
+## Concurrency (`@ecospec/defjs/concurrent`)
 
 Run homogeneous batches or heterogeneous tasks concurrently over a shared or derived `Client`, with optional concurrency limits and fail-fast cancellation.
 

@@ -8,7 +8,7 @@
     "noEmit": false,
     "types": [],
     "paths": {
-      "@defjs/core": ["../core/dist/index.d.ts"]
+      "@ecospec/defjs": ["../core/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],

@@ -1,7 +1,7 @@
 <!-- #region example -->
 <script setup lang="ts">
-import { createClient, withEndpoint } from "@defjs/core";
-import { HTTP_CLIENT, injectClient } from "@defjs/vue";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { HTTP_CLIENT, injectClient } from "@ecospec/defjs-vue";
 import { defineComponent, h, provide } from "vue";
 
 const childClient = createClient(withEndpoint("https://tenant.example.com"));

@@ -4,7 +4,7 @@ import {
   defineEventStream,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const watchOrders = defineEventStream({
   path: "/orders/events",

@@ -6,7 +6,7 @@ export default defineConfig({
   ...libraryConfig(manifest, { index: "src/index.ts" }),
   deps: {
     neverBundle: [
-      "@defjs/core",
+      "@ecospec/defjs",
       "@opentelemetry/api",
       "@opentelemetry/api-logs",
       "@opentelemetry/core",

@@ -1,5 +1,5 @@
 // #region example
-import { struct, StructError } from "@defjs/core";
+import { struct, StructError } from "@ecospec/defjs";
 
 const Order = struct.object({ id: struct.number(), status: struct.string() });
 const [err] = struct.parse(Order, { id: "not-a-number" });

@@ -13,12 +13,12 @@ Anhand eines **zu Amazon S3 kompatiblen SDKs (`@company/s3-sdk`)** als konkretem
 
 ## 1. Warum öffentliche SDKs von der Trennung in Defjs profitieren
 
-Herkömmliche SDKs bündeln eine schwergewichtige Client-Klasse (`new S3Client({ region, credentials })`), die eng an Command-Klassen oder statische Service-Klassen gekoppelt ist. Die Entwicklung deines öffentlichen SDKs mit `@defjs/core` löst vier wiederkehrende Probleme für deine externen Nutzer:
+Herkömmliche SDKs bündeln eine schwergewichtige Client-Klasse (`new S3Client({ region, credentials })`), die eng an Command-Klassen oder statische Service-Klassen gekoppelt ist. Die Entwicklung deines öffentlichen SDKs mit `@ecospec/defjs` löst vier wiederkehrende Probleme für deine externen Nutzer:
 
 1. **Flexibilität für mehrere Umgebungen und Sandboxen**: Da `@company/s3-sdk` weder einen Endpunkt noch einen Client bindet, kann ein Kunde exakt dieselben Operationsdefinitionen auf die Produktion (`https://s3.us-east-1.amazonaws.com`), eine Staging-Sandbox, Cloudflare R2 oder einen lokalen MinIO-Container während CI-Tests richten.
 2. **100 % Bundler-Tree-Shaking**: Durch den Export eigenständiger reiner Funktionen (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) mit `"sideEffects": false` verwirft ein Browser-Bundle, das nur `getObject` und `putObject` aufruft, jeden anderen Endpunkt und jedes andere Schema.
 3. **Laufzeitvalidierung + statische Typen aus einer einzigen Quelle**: Externe Konsumenten erhalten sowohl TypeScript-Typen zur Compile-Zeit (`Infer<typeof ...>`) als auch eine Laufzeitvalidierung für Antworten und Fehler (`struct`). Das schützt sie vor unerwarteten Wire-Payloads und wandelt `snake_case`-Felder oder ISO-Datumsstrings automatisch um.
-4. **Volle Kontrolle über Authentifizierung, Retries und Telemetrie**: Kunden hängen ihre eigenen Interceptors zur Rotation von Zugangsdaten, `withRetry(...)`-Richtlinien, Multi-Region-Load-Balancer (`withBalancer(...)`) oder serverseitiges OpenTelemetry (`@defjs/opentelemetry-server`) an ihren eigenen `Client`.
+4. **Volle Kontrolle über Authentifizierung, Retries und Telemetrie**: Kunden hängen ihre eigenen Interceptors zur Rotation von Zugangsdaten, `withRetry(...)`-Richtlinien, Multi-Region-Load-Balancer (`withBalancer(...)`) oder serverseitiges OpenTelemetry (`@ecospec/defjs-otel-server`) an ihren eigenen `Client`.
 
 ---
 
@@ -37,7 +37,7 @@ Teile das SDK-Paket in `src/schema/` (Datenstrukturen) und `src/request/` (nach 
 │   │   ├── buckets.ts          #    BucketInput, listBuckets, headBucket, deleteBucket
 │   │   └── objects.ts          #    listObjectsV2, headObject, getObject, putObject, deleteObject
 │   └── index.ts                # 3. Barrel-Exporte für Root- und Tree-Shaking-fähige Importe
-├── package.json                # sideEffects: false, peerDependencies: { "@defjs/core": "^0.9.0" }
+├── package.json                # sideEffects: false, peerDependencies: { "@ecospec/defjs": "^0.9.0" }
 └── tsconfig.json
 ```
 
@@ -100,10 +100,10 @@ Teile das SDK-Paket in `src/schema/` (Datenstrukturen) und `src/request/` (nach 
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -139,7 +139,7 @@ Teile das SDK-Paket in `src/schema/` (Datenstrukturen) und `src/request/` (nach 
 
 ## 4. Wie externe Entwickler dein SDK nutzen
 
-Externe Anwendungen installieren `@company/s3-sdk` zusammen mit `@defjs/core`, konfigurieren ihren eigenen `Client` mit Endpunkt und Signatur-Interceptor und rufen deine exportierten Operationen direkt als reine Funktionen auf. Das Beispiel folgt der Fehlerbehandlung im Go-Stil: `syncReport` macht drei Aufrufe, benennt deshalb jeden Fehler nach seinem Schritt (`putErr`, `listErr`, `getErr`), gibt ein Error-first-Tupel zurück und umhüllt den fehlgeschlagenen Schritt mit `new Error("put object", { cause: putErr })`, wie Gos `fmt.Errorf("put object: %w", err)`. Nur `main`, die Spitze des Programms, behandelt den Fehler, indem sie ihn protokolliert:
+Externe Anwendungen installieren `@company/s3-sdk` zusammen mit `@ecospec/defjs`, konfigurieren ihren eigenen `Client` mit Endpunkt und Signatur-Interceptor und rufen deine exportierten Operationen direkt als reine Funktionen auf. Das Beispiel folgt der Fehlerbehandlung im Go-Stil: `syncReport` macht drei Aufrufe, benennt deshalb jeden Fehler nach seinem Schritt (`putErr`, `listErr`, `getErr`), gibt ein Error-first-Tupel zurück und umhüllt den fehlgeschlagenen Schritt mit `new Error("put object", { cause: putErr })`, wie Gos `fmt.Errorf("put object: %w", err)`. Nur `main`, die Spitze des Programms, behandelt den Fehler, indem sie ihn protokolliert:
 
 <include cwd meta='title="app.ts"'>
   examples/recipes/publish-http-sdk/app.ts#example

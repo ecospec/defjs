@@ -13,12 +13,12 @@ description: 以 Amazon S3 SDK 架构为蓝本，为企业开放平台设计并�
 
 ## 1. 为什么用 Defjs 写对外公共 SDK？
 
-传统公共 SDK 经常在包里塞进很重的客户端类（比如 `new S3Client({ region, credentials })`）或静态 `Service` 类。用 `@defjs/core` 写对外 SDK 能帮接入方直接省掉四个大麻烦：
+传统公共 SDK 经常在包里塞进很重的客户端类（比如 `new S3Client({ region, credentials })`）或静态 `Service` 类。用 `@ecospec/defjs` 写对外 SDK 能帮接入方直接省掉四个大麻烦：
 
 1. **多环境与沙箱无缝切换**：因为 `@company/s3-sdk` 不绑定任何 Endpoint 或 Client，使用方可以用完全同一套接口定义连生产环境（`https://s3.us-east-1.amazonaws.com`）、沙箱环境、Cloudflare R2，或者本地 CI 里的 MinIO 容器。
 2. **100% 按需 Tree-shaking**：每个接口（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）都是独立导出的纯函数，配合 `"sideEffects": false`，前端只用了上传和下载就不会把其他未引用的接口和 schema 打进产物里。
 3. **运行时校验与静态类型合一**：接入方只导入一个名字就能同时拿到 TypeScript 类型（`Infer<typeof ...>`）和运行时校验（`struct`），自动处理下划线转驼峰（`.alias()`）和日期转换（`struct.date()`）。
-4. **把鉴权、重试和可观测性还给接入方**：使用 SDK 的团队可以在自己的 `Client` 上按需挂载签名拦截器、`withRetry(...)` 重试、多区域 `withBalancer(...)` 容灾，以及服务端 OpenTelemetry 追踪（`@defjs/opentelemetry-server`）。
+4. **把鉴权、重试和可观测性还给接入方**：使用 SDK 的团队可以在自己的 `Client` 上按需挂载签名拦截器、`withRetry(...)` 重试、多区域 `withBalancer(...)` 容灾，以及服务端 OpenTelemetry 追踪（`@ecospec/defjs-otel-server`）。
 
 ---
 
@@ -37,7 +37,7 @@ description: 以 Amazon S3 SDK 架构为蓝本，为企业开放平台设计并�
 │   │   ├── buckets.ts          #    BucketInput, listBuckets, headBucket, deleteBucket
 │   │   └── objects.ts          #    listObjectsV2, headObject, getObject, putObject, deleteObject
 │   └── index.ts                # 3. 顶层按需重导出入口
-├── package.json                # sideEffects: false, peerDependencies: { "@defjs/core": "^0.9.0" }
+├── package.json                # sideEffects: false, peerDependencies: { "@ecospec/defjs": "^0.9.0" }
 └── tsconfig.json
 ```
 
@@ -100,10 +100,10 @@ description: 以 Amazon S3 SDK 架构为蓝本，为企业开放平台设计并�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -139,7 +139,7 @@ description: 以 Amazon S3 SDK 架构为蓝本，为企业开放平台设计并�
 
 ## 4. 接入方怎么用你的公共 SDK
 
-接入方只需要装上 `@company/s3-sdk` 和 `@defjs/core`，用自己的域名和签名拦截器创建 `Client`，就能直接按纯函数的方式调用 SDK。下面的 `syncReport` 连续发了三次请求，采用 Go 风格的错误处理：给每一步的错误按动作命名（`putErr`、`listErr`、`getErr`），返回错误优先元组，并用 `new Error("put object", { cause: putErr })` 给失败步骤包上上下文（就像 Go 里的 `fmt.Errorf("put object: %w", err)`），只在程序最外层的 `main` 里打日志：
+接入方只需要装上 `@company/s3-sdk` 和 `@ecospec/defjs`，用自己的域名和签名拦截器创建 `Client`，就能直接按纯函数的方式调用 SDK。下面的 `syncReport` 连续发了三次请求，采用 Go 风格的错误处理：给每一步的错误按动作命名（`putErr`、`listErr`、`getErr`），返回错误优先元组，并用 `new Error("put object", { cause: putErr })` 给失败步骤包上上下文（就像 Go 里的 `fmt.Errorf("put object: %w", err)`），只在程序最外层的 `main` 里打日志：
 
 <include cwd meta='title="app.ts"'>
   examples/recipes/publish-http-sdk/app.ts#example

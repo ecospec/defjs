@@ -9,8 +9,8 @@ description: TypeScript SDK & Resilient Client Kit — wiederverwendbare HTTP-, 
 
 Defjs trennt die beiden Seiten eines TypeScript-SDKs sauber voneinander:
 
-- **SDK-Definition (`@defjs/core`, `@defjs/cli`)** — Deklariere typisierte HTTP-, SSE- und WebSocket-Operationen samt ihrer `struct`-Schemas (handgeschrieben oder als zustandsloses ESM aus OpenAPI-2.0/3.0/3.1/3.2-Spezifikationen generiert). Eine Definition sind reine Daten: Ihr Import startet weder einen Netzwerkaufruf noch bindet er einen globalen Client.
-- **Fehlertolerante Anwendungsausführung (`@defjs/core`)** — Anwendungen erstellen ihren eigenen `Client` (`createClient(withEndpoint(...))`), hängen Zugangsdaten und Interceptors an (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), konfigurieren P2C-Load-Balancing und `outlierDetection` (`halfOpen`, `maxEjectionPercent`), aktivieren `429`/`Retry-After`-Retries, verteilen Aufrufe parallel über `@defjs/core/concurrent` oder überbrücken Worker/Erweiterungen mit `@defjs/core/port`.
+- **SDK-Definition (`@ecospec/defjs`, `@ecospec/defjs-cli`)** — Deklariere typisierte HTTP-, SSE- und WebSocket-Operationen samt ihrer `struct`-Schemas (handgeschrieben oder als zustandsloses ESM aus OpenAPI-2.0/3.0/3.1/3.2-Spezifikationen generiert). Eine Definition sind reine Daten: Ihr Import startet weder einen Netzwerkaufruf noch bindet er einen globalen Client.
+- **Fehlertolerante Anwendungsausführung (`@ecospec/defjs`)** — Anwendungen erstellen ihren eigenen `Client` (`createClient(withEndpoint(...))`), hängen Zugangsdaten und Interceptors an (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), konfigurieren P2C-Load-Balancing und `outlierDetection` (`halfOpen`, `maxEjectionPercent`), aktivieren `429`/`Retry-After`-Retries, verteilen Aufrufe parallel über `@ecospec/defjs/concurrent` oder überbrücken Worker/Erweiterungen mit `@ecospec/defjs/port`.
 
 ## Kurzer Blick: SDK-Definition vs. Anwendungsausführung
 
@@ -64,13 +64,13 @@ Bei einem HTTP-Fehler ist das Tupel `[err, undefined, undefined]`, da `err` bere
 
 ## Offizielle Pakete
 
-| Paket                         | Rolle                                                                                              | Anleitung                                                             |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `@defjs/core`                 | Abhängigkeitsfreie SDK-Definitionen, `struct`, Client, Resilienz, Middleware, `concurrent`, `port` | [Schnellstart](/de-DE/docs/start)                                     |
-| `@defjs/cli`                  | Entwicklungs-CLI zum Generieren zustandsloser ESM-Definitionen aus OpenAPI 2.0–3.2                 | [CLI-Integration](/de-DE/docs/integrations/cli)                       |
-| `@defjs/react`                | `ClientProvider` und `useClient()`-Kontextinjektion für React 18+                                  | [React-Integration](/de-DE/docs/integrations/react)                   |
-| `@defjs/vue`                  | `createClientPlugin`, `HTTP_CLIENT` und `injectClient()` für Vue 3 oder neuer                      | [Vue-Integration](/de-DE/docs/integrations/vue)                       |
-| `@defjs/opentelemetry-server` | Serverseitige Spans für ausgehende Aufrufe, Metriken und Diagnose-Logs                             | [OpenTelemetry Server](/de-DE/docs/integrations/opentelemetry-server) |
+| Paket                        | Rolle                                                                                              | Anleitung                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `@ecospec/defjs`             | Abhängigkeitsfreie SDK-Definitionen, `struct`, Client, Resilienz, Middleware, `concurrent`, `port` | [Schnellstart](/de-DE/docs/start)                                     |
+| `@ecospec/defjs-cli`         | Entwicklungs-CLI zum Generieren zustandsloser ESM-Definitionen aus OpenAPI 2.0–3.2                 | [CLI-Integration](/de-DE/docs/integrations/cli)                       |
+| `@ecospec/defjs-react`       | `ClientProvider` und `useClient()`-Kontextinjektion für React 18+                                  | [React-Integration](/de-DE/docs/integrations/react)                   |
+| `@ecospec/defjs-vue`         | `createClientPlugin`, `HTTP_CLIENT` und `injectClient()` für Vue 3 oder neuer                      | [Vue-Integration](/de-DE/docs/integrations/vue)                       |
+| `@ecospec/defjs-otel-server` | Serverseitige Spans für ausgehende Aufrufe, Metriken und Diagnose-Logs                             | [OpenTelemetry Server](/de-DE/docs/integrations/opentelemetry-server) |
 
 ## Beliebte Rezepte aus dem Kochbuch
 

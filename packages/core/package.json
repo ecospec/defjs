@@ -1,14 +1,14 @@
 {
-  "name": "@defjs/core",
+  "name": "@ecospec/defjs",
   "version": "0.9.0",
   "description": "Define and execute typed HTTP, SSE, and WebSocket APIs.",
   "bugs": {
-    "url": "https://github.com/defjs/defjs/issues"
+    "url": "https://github.com/ecospec/defjs/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/defjs/defjs.git"
+    "url": "git+https://github.com/ecospec/defjs.git"
   },
   "type": "module",
   "sideEffects": false,

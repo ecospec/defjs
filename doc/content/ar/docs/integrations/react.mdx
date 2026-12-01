@@ -5,15 +5,15 @@ description: استهلك حزمة SDK مستقلة عن أطر العمل با�
 
 # React
 
-تربط حزمة `@defjs/react` عميل `@defjs/core` المملوك للتطبيق بشجرة مكونات React 18+ عبر React Context وخطاف `useClient()`. تبقى تعريفات SDK لديك وحدات `@defjs/core` نقية دون أي اعتمادية على React.
+تربط حزمة `@ecospec/defjs-react` عميل `@ecospec/defjs` المملوك للتطبيق بشجرة مكونات React 18+ عبر React Context وخطاف `useClient()`. تبقى تعريفات SDK لديك وحدات `@ecospec/defjs` نقية دون أي اعتمادية على React.
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## ما توفره `@defjs/react` مقابل ما يملكه تطبيقك
+## ما توفره `@ecospec/defjs-react` مقابل ما يملكه تطبيقك
 
-- **ما توفره `@defjs/react`**: المكون `ClientProvider` والخطاف `useClient(overrideClient?)`.
+- **ما توفره `@ecospec/defjs-react`**: المكون `ClientProvider` والخطاف `useClient(overrideClient?)`.
 - **ما يملكه تطبيقك**: إنشاء عميل [`DerivableClient`](/ar/api/core/derivableclient-type)، وإلغاء الطلبات الجارية عند تفكيك المكون أو تغير الاعتماديات (`AbortController`)، وإغلاق مقابض SSE/WebSocket، ودمج أدوات التخزين المؤقت للاستعلامات مثل TanStack Query.
 - **تنبيه هام**: يُرجع `useClient()` كائن-دالة `DerivableClient`. استدعِ `client({ signal })` حيث تُشغّل العملية (`getOrder(client({ signal }), input)`). ولا تمرر `client` أبداً مباشرة إلى `setState(client)` لأن React يعامل وسيط الدالة الممرر لمغير الحالة كدالة تحديث (updater function).
 
@@ -55,7 +55,7 @@ bun add @defjs/core @defjs/react react
 
 ## 3. التكامل مع TanStack Query
 
-تقتصر حزمة `@defjs/react` على حقن الاعتماديات فقط، وهي **لا** تشحن خطاف `useRequest`. وعند استخدام مكتبة لجلب البيانات مثل TanStack Query، مرّر خاصية `signal` الخاصة بدالة الاستعلام عبر `client({ signal })` وحوّل مصفوفة الخطأ أولاً داخل محول الاستعلام:
+تقتصر حزمة `@ecospec/defjs-react` على حقن الاعتماديات فقط، وهي **لا** تشحن خطاف `useRequest`. وعند استخدام مكتبة لجلب البيانات مثل TanStack Query، مرّر خاصية `signal` الخاصة بدالة الاستعلام عبر `client({ signal })` وحوّل مصفوفة الخطأ أولاً داخل محول الاستعلام:
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

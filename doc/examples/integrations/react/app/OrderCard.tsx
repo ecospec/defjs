@@ -1,6 +1,6 @@
 // #region example
 import { useEffect, useState } from "react";
-import { useClient } from "@defjs/react";
+import { useClient } from "@ecospec/defjs-react";
 import { getOrder } from "../sdk/orders.ts";
 
 export function OrderCard({ id }: { id: number }) {

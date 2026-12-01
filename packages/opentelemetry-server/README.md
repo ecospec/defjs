@@ -1,24 +1,24 @@
-# @defjs/opentelemetry-server
+# @ecospec/defjs-otel-server
 
-Server-side outbound OpenTelemetry for `@defjs/core` HTTP, SSE, and WebSocket clients.
+Server-side outbound OpenTelemetry for `@ecospec/defjs` HTTP, SSE, and WebSocket clients.
 
 It is a middleware plugin — the plugin form of an interceptor chain. Your application keeps its OpenTelemetry SDK, providers, exporters, and shutdown; the imported SDK definitions stay free of telemetry configuration. This package is outbound client instrumentation for server applications, not inbound server instrumentation.
 
 ## Install
 
 ```sh
-bun add @defjs/core @defjs/opentelemetry-server @opentelemetry/api @opentelemetry/core
+bun add @ecospec/defjs @ecospec/defjs-otel-server @opentelemetry/api @opentelemetry/core
 ```
 
-The package is ESM and requires `@defjs/core` as a peer in the `^0.9.0` range.
+The package is ESM and requires `@ecospec/defjs` as a peer in the `^0.9.0` range.
 
 ## Quick start
 
 It never initializes a provider or looks one up implicitly: pass the `tracer`, `meter`, and `logger` you want, and each signal works independently. Apply it once, to the client every call goes through: each call is then observed from the moment it is called until its error-first tuple resolves, so call sites do not log failures themselves. Without a `tracer` the plugin creates no spans and never calls `trace.getTracer(...)`; propagation still forwards the extracted parent context.
 
 ```typescript
-import { createClient, withEndpoint } from "@defjs/core";
-import { withOpenTelemetryServer } from "@defjs/opentelemetry-server";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { withOpenTelemetryServer } from "@ecospec/defjs-otel-server";
 import { trace } from "@opentelemetry/api";
 
 // After your OpenTelemetry SDK has called setGlobalTracerProvider:

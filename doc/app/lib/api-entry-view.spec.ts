@@ -6,14 +6,14 @@ const targets = new Map([["Client", "core/client-type"]]);
 
 function entry(overrides: Partial<ApiReferenceEntry> = {}): ApiReferenceEntry {
   return {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     slug: "core/createclient",
     source: "packages/core/src/client/client.ts",
     group: "client",
     description: "Creates a {@link Client}.\n\nSee {@link Client} again.",
-    related: ["@defjs/core:Client"],
+    related: ["@ecospec/defjs:Client"],
     exampleFiles: [
       {
         path: "examples/react/client-provider.tsx",
@@ -115,7 +115,7 @@ test("a type page lists members and a missing relation or slug fails", () => {
   expect(view.examples).toEqual([]);
   expect(() =>
     buildApiEntryView(
-      entry({ related: ["@defjs/core:Missing"] }),
+      entry({ related: ["@ecospec/defjs:Missing"] }),
       "en-US",
       targets,
     ),

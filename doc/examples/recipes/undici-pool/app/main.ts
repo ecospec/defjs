@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { Pool } from "undici";
 import { getOrder } from "../sdk/orders.ts";
 import { createUndiciPoolHandle } from "./pool-handle.ts";

@@ -73,10 +73,10 @@ Defjs SDK 將共用嘅 `struct` schema（`src/schema/`）同按業務域劃分�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ Defjs SDK 將共用嘅 `struct` schema（`src/schema/`）同按業務域劃分�
   </Tab>
 </Tabs>
 
-- **純函數匯出，棄用 `Service` 類別**：每個操作（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）都直接匯出成獨立嘅 `defineRequest` 純函數，千祈唔好用 `class` 或者命名空間物件包住。獨立純函數令調用方式同 `@defjs/core` 完全一致（`await putObject(client, input)`），而且配合 `"sideEffects": false` 可以畀各類打包工具徹底 tree-shake 剔除未引用嘅端點。
+- **純函數匯出，棄用 `Service` 類別**：每個操作（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）都直接匯出成獨立嘅 `defineRequest` 純函數，千祈唔好用 `class` 或者命名空間物件包住。獨立純函數令調用方式同 `@ecospec/defjs` 完全一致（`await putObject(client, input)`），而且配合 `"sideEffects": false` 可以畀各類打包工具徹底 tree-shake 剔除未引用嘅端點。
 - **結構化 JSON、二進制數據與空回應體**：`listBuckets` 同 `listObjectsV2` 用 `.alias()` 解碼並映射 JSON 欄位；`getObject` 將回應體解碼成二進制 `Blob`（`output: struct.blob()`）；`putObject`、`headObject` 同 `deleteObject` 針對空回應體省略 `output`，調用方依然可以喺返回元組嘅第 3 項 `response.headers` 讀取 `etag` 等回應標頭。
-- **外部執行時對等依賴**：`@defjs/core` 保持為 `peerDependency`，同使用方應用程式共用同一個實例。
+- **外部執行時對等依賴**：`@ecospec/defjs` 保持為 `peerDependency`，同使用方應用程式共用同一個實例。
 
 ---
 
@@ -123,10 +123,10 @@ bun pm pack
 
 ## 3. 喺應用程式入面使用呢個 SDK
 
-將你發佈嘅 SDK 同 `@defjs/core` 一齊安裝到應用程式：
+將你發佈嘅 SDK 同 `@ecospec/defjs` 一齊安裝到應用程式：
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 因為 SDK 唔綁定任何 Client，使用方應用程式自己掌控服務端點（AWS S3、Cloudflare R2 或 MinIO）、簽名攔截器同重試策略，並以純函數方式直接調用匯入嘅操作定義。因為 `syncReport` 有三個呼叫，所以按步驟命名每個錯誤（`putErr`、`listErr`、`getErr`），並回傳 error-first tuple，其中嘅錯誤會包裝失敗嘅步驟，就好似 Go 嘅 `fmt.Errorf("put object: %w", err)`。只有 `main` 會記錄佢：

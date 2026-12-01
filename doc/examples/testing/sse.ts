@@ -7,7 +7,7 @@ import {
   withEndpoint,
   withSSEHandle,
   type Client,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const watchDeployments = defineEventStream({
   path: "/deployments/:id/events",

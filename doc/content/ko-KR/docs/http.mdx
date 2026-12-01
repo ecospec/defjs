@@ -38,7 +38,7 @@ SDK 모듈에서 각 작업마다 별도의 `defineRequest`를 export하고, `cr
 ### SDK 설계 모범 사례
 
 - **정의당 하나의 작업**: 사용되지 않는 작업을 애플리케이션에서 트리쉐이킹할 수 있도록 각 메서드, 경로, 계약을 개별 정의로 분리하세요.
-- **인터셉터에 맥락이 필요하면 `meta` 지정**: `meta`는 `{ [key: string]: unknown }`이며 애플리케이션이 정의합니다(예: `{ operation: "orders.read" }`). 인터셉터와 밸런서(`request.meta`, `PickInfo.meta`)로 전달되며, 정의당 하나의 읽기 전용 객체로서 모든 호출, 시도, 클라이언트가 공유합니다. 읽기 전용 타입은 얕으므로(shallow), 호출별 상태는 `meta`나 그 중첩 객체가 아니라 인터셉터의 클로저에 두세요. `meta`의 이름 있는 타입은 `type` 별칭이어야 합니다. TypeScript는 `interface`를 인덱스 시그니처에 할당하지 않기 때문입니다. Defjs 코어는 `meta`를 읽거나 복사하지 않으며, 요청과 함께 전송되지 않습니다. URL, 헤더, 본문 값은 `builder`를 통해 전달합니다. `@defjs/opentelemetry-server`는 각 키를 span과 실패 로그의 `defjs.meta.<key>` 속성으로 보고하므로, 비밀 값과 개인 정보는 `meta`에 넣지 마세요.
+- **인터셉터에 맥락이 필요하면 `meta` 지정**: `meta`는 `{ [key: string]: unknown }`이며 애플리케이션이 정의합니다(예: `{ operation: "orders.read" }`). 인터셉터와 밸런서(`request.meta`, `PickInfo.meta`)로 전달되며, 정의당 하나의 읽기 전용 객체로서 모든 호출, 시도, 클라이언트가 공유합니다. 읽기 전용 타입은 얕으므로(shallow), 호출별 상태는 `meta`나 그 중첩 객체가 아니라 인터셉터의 클로저에 두세요. `meta`의 이름 있는 타입은 `type` 별칭이어야 합니다. TypeScript는 `interface`를 인덱스 시그니처에 할당하지 않기 때문입니다. Defjs 코어는 `meta`를 읽거나 복사하지 않으며, 요청과 함께 전송되지 않습니다. URL, 헤더, 본문 값은 `builder`를 통해 전달합니다. `@ecospec/defjs-otel-server`는 각 키를 span과 실패 로그의 `defjs.meta.<key>` 속성으로 보고하므로, 비밀 값과 개인 정보는 `meta`에 넣지 마세요.
 - **SDK 내부에 클라이언트를 포함하지 마세요**: 오직 정의, `struct` 스키마, 타입만을 export해야 합니다.
 
 ## 2. URL 해석 및 경로 매개변수
@@ -133,7 +133,7 @@ JSON으로 표현할 수 없는 값(`NaN`, `±Infinity`, `Map`, `Set`, 함수, `
 ## 6. 자격 증명, XSRF 및 전송 진행률
 
 - **`withCredentials(true)`**: HTTP 및 SSE 요청에 대해 Fetch의 `credentials: "include"`를 설정합니다.
-- **`withXSRF(options?)`**: `@defjs/core/xsrf`에서 가져옵니다. 브라우저에서 XSRF 쿠키(기본값 `XSRF-TOKEN`)를 읽어 동일 출처의 변경 HTTP 메서드(`POST`, `PUT`, `PATCH`, `DELETE`)에 해당 헤더(`X-XSRF-TOKEN`)를 주입합니다. `location`이나 `document`가 없는 런타임(Worker 포함)에서는 `withXSRF()`가 예외를 던집니다. 서버와 브라우저가 공유하는 코드는 이 옵션을 브라우저에서만 추가합니다. 다른 출처의 토큰은 인터셉터로 설정합니다. 동일 출처 검사는 라이브러리가 만드는 URL에 적용됩니다. Fetch는 리다이렉트를 스스로 따라가며, 다른 출처로 리다이렉트된 뒤에도 이 헤더를 유지합니다(`Authorization`만 제거합니다). 이를 거부하려면 [`withXSRF`](/ko-KR/api/core/withxsrf)를 참조하세요.
+- **`withXSRF(options?)`**: `@ecospec/defjs/xsrf`에서 가져옵니다. 브라우저에서 XSRF 쿠키(기본값 `XSRF-TOKEN`)를 읽어 동일 출처의 변경 HTTP 메서드(`POST`, `PUT`, `PATCH`, `DELETE`)에 해당 헤더(`X-XSRF-TOKEN`)를 주입합니다. `location`이나 `document`가 없는 런타임(Worker 포함)에서는 `withXSRF()`가 예외를 던집니다. 서버와 브라우저가 공유하는 코드는 이 옵션을 브라우저에서만 추가합니다. 다른 출처의 토큰은 인터셉터로 설정합니다. 동일 출처 검사는 라이브러리가 만드는 URL에 적용됩니다. Fetch는 리다이렉트를 스스로 따라가며, 다른 출처로 리다이렉트된 뒤에도 이 헤더를 유지합니다(`Authorization`만 제거합니다). 이를 거부하려면 [`withXSRF`](/ko-KR/api/core/withxsrf)를 참조하세요.
 - **`onDownloadProgress` / `onUploadProgress`**: `client({ onDownloadProgress, onUploadProgress })`로 전달합니다. 다운로드 진행률은 `Content-Length`가 양수이고 `Content-Encoding`이 없거나 `identity`일 때만 `lengthComputable: true`를 보고합니다. 업로드 진행률은 요청 본문이 직접 넘긴 `ReadableStream`일 때만 보고됩니다. 그 밖의 본문(`Blob`, `File`, `ArrayBuffer`, `FormData`, 문자열, `URLSearchParams`)은 만든 그대로 보내지고, 모든 런타임에서 `onUploadProgress`는 호출되지 않습니다. `ReadableStream` 본문은 `onUploadProgress` 유무와 관계없이 스트리밍 요청 본문의 Fetch 규칙을 따릅니다. Chromium과 WebKit은 HTTP/2 이상에서만 받아들이므로 HTTP/1.1에서는 `NET_UNREACHABLE`로 실패합니다(Node.js와 Bun은 HTTP/1.1을 받아들입니다). Firefox는 요청 본문을 스트리밍할 수 없어 `ENV_UNSUPPORTED`로 실패합니다. 브라우저에서 교차 출처 요청은 캐시된 preflight 결과가 없으면 CORS preflight가 필요하며, 301, 302, 307, 308 리다이렉트는 실패합니다. 브라우저는 `Content-Length`를 보내지 않습니다. 로드 밸런서는 이런 실패와, throw하는 원본 스트림에 `{ attempted: false }`를 받습니다. `fetch`가 이를 도달할 수 없는 엔드포인트와 같은 네트워크 오류로 보고하기 때문이며, 따라서 스트리밍 업로드만으로는 다운된 엔드포인트를 감지할 수 없습니다. 자세한 내용은 API 레퍼런스의 `HttpProgressFn` 항목을 참조하세요. 진행률 콜백에서 예외가 발생하면 호출은 `EXT_OBSERVER_FAILED`로 실패합니다.
 
 ## 관련 문서

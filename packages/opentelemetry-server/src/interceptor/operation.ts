@@ -1,5 +1,5 @@
-import type { OperationCall, OperationInterceptor } from "@defjs/core";
-import { createOperationInterceptor } from "@defjs/core";
+import type { OperationCall, OperationInterceptor } from "@ecospec/defjs";
+import { createOperationInterceptor } from "@ecospec/defjs";
 import type { Attributes, Tracer } from "@opentelemetry/api";
 import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import type { Logger } from "@opentelemetry/api-logs";

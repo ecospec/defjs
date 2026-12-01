@@ -51,7 +51,7 @@ export const getOrder = defineRequest({
 في ملفات `schema/*.ts`، صدِّر كلاً من مخطط `struct` لوقت التشغيل ونوع TypeScript المستنتج منه تحت **المعرّف نفسه**. يدمج TypeScript تصريحات القيم والأنواع في النطاق ذاته، مما يتيح للمستدعين استيراد رمز واحد للتحقق وقت التشغيل وللتعليقات التوضيحية للأنواع الثابتة معاً:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

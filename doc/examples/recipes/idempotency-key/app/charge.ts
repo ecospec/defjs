@@ -8,7 +8,7 @@ import {
   type AnyFault,
   type Client,
   type ClientOption,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import {
   createCharge,
   type Charge,

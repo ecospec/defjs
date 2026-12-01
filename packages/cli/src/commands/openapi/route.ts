@@ -11,7 +11,7 @@ import type { OpenApiGenerateFlags } from "./generate_impl.ts";
 const generateCommand = buildCommand<OpenApiGenerateFlags, [], DefjsCliContext>(
   {
     docs: {
-      brief: "Generate stateless ESM @defjs/core operations and structs",
+      brief: "Generate stateless ESM @ecospec/defjs operations and structs",
     },
     parameters: {
       flags: {
@@ -83,6 +83,7 @@ export const openapiRoutes = buildRouteMap({
     generate: generateCommand,
   },
   docs: {
-    brief: "Generate stateless ESM @defjs/core definitions from OpenAPI specs",
+    brief:
+      "Generate stateless ESM @ecospec/defjs definitions from OpenAPI specs",
   },
 });

@@ -1,5 +1,5 @@
 // #region example
-import { generateOpenApi } from "@defjs/cli";
+import { generateOpenApi } from "@ecospec/defjs-cli";
 
 async function main() {
   const result = await generateOpenApi({

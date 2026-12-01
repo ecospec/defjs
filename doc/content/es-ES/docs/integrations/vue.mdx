@@ -5,15 +5,15 @@ description: Consume un SDK independiente del framework con un cliente Vue que a
 
 # Vue
 
-`@defjs/vue` integra un cliente `@defjs/core` propiedad de la aplicación en una app de Vue 3 o posterior mediante `createClientPlugin(client)`, `HTTP_CLIENT` e `injectClient()`. Tus definiciones de SDK se mantienen como módulos puros de `@defjs/core` sin dependencias de Vue. El plugin en sí solo necesita `provide` / `inject`; los ejemplos de abajo usan `<script setup>` y `onScopeDispose`, que requieren Vue 3.2 o posterior.
+`@ecospec/defjs-vue` integra un cliente `@ecospec/defjs` propiedad de la aplicación en una app de Vue 3 o posterior mediante `createClientPlugin(client)`, `HTTP_CLIENT` e `injectClient()`. Tus definiciones de SDK se mantienen como módulos puros de `@ecospec/defjs` sin dependencias de Vue. El plugin en sí solo necesita `provide` / `inject`; los ejemplos de abajo usan `<script setup>` y `onScopeDispose`, que requieren Vue 3.2 o posterior.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## Lo que aporta `@defjs/vue` frente a lo que controlas tú
+## Lo que aporta `@ecospec/defjs-vue` frente a lo que controlas tú
 
-- **Aportado por `@defjs/vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) e `injectClient(key?)`.
+- **Aportado por `@ecospec/defjs-vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) e `injectClient(key?)`.
 - **Bajo el control de tu aplicación**: crear el [`DerivableClient`](/es-ES/api/core/derivableclient-type), abortar trabajo en curso en observadores (`onCleanup`) o composables (`onScopeDispose`), cerrar handles de SSE/WebSocket e integrar bibliotecas de consulta (como Vue Query).
 - **Importante**: `injectClient()` devuelve la función-objeto `DerivableClient`. Llama a `client({ signal })` donde se ejecuta la operación (`getOrder(client({ signal }), input)`). Nunca pases `client` como primer argumento de `watch(client, ...)` o `computed(client)` porque Vue interpreta un argumento de función como un _getter_ reactivo.
 

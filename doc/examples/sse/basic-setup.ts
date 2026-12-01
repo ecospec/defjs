@@ -4,7 +4,7 @@ import {
   defineEventStream,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const client = createClient(withEndpoint("https://api.example.com"));
 const deployEvents = defineEventStream({

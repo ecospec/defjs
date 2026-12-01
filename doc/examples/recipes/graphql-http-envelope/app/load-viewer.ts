@@ -1,5 +1,5 @@
 // #region example
-import type { Client } from "@defjs/core";
+import type { Client } from "@ecospec/defjs";
 import { runViewer } from "../sdk/viewer.ts";
 
 type Viewer = { id: string; login: string };

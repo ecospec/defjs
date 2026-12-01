@@ -4,7 +4,7 @@ import {
   withHeaders,
   withHTTPHandle,
   type FetchHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import {
   deleteBucket,

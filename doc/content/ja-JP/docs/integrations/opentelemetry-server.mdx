@@ -5,9 +5,9 @@ description: API 定義をテレメトリ設定から完全に独立させたま
 
 # OpenTelemetry server
 
-`@defjs/opentelemetry-server` は、SDK 定義を OpenTelemetry から完全に独立させたまま、サーバーアプリケーションのクライアントにおけるアウトバウンド HTTP、SSE、WebSocket 操作を計装します。
+`@ecospec/defjs-otel-server` は、SDK 定義を OpenTelemetry から完全に独立させたまま、サーバーアプリケーションのクライアントにおけるアウトバウンド HTTP、SSE、WebSocket 操作を計装します。
 
-`withOpenTelemetryServer(options)` は、[操作インターセプター](/ja-JP/docs/interceptors#operation-interceptors)と、有効化されたトランスポート（HTTP、SSE、WebSocket）ごとに 1 つのインターセプターを追加する `@defjs/core` の [`ClientOption`](/ja-JP/api/core/clientoption-type) を返します。このパッケージ自体は OpenTelemetry SDK の初期化を行わず、サーバーのインバウンドリクエストを計装することもありません。
+`withOpenTelemetryServer(options)` は、[操作インターセプター](/ja-JP/docs/interceptors#operation-interceptors)と、有効化されたトランスポート（HTTP、SSE、WebSocket）ごとに 1 つのインターセプターを追加する `@ecospec/defjs` の [`ClientOption`](/ja-JP/api/core/clientoption-type) を返します。このパッケージ自体は OpenTelemetry SDK の初期化を行わず、サーバーのインバウンドリクエストを計装することもありません。
 
 1 回だけ、すべての呼び出しが通るクライアントに適用してください。`getOrder(client, input)` のような各呼び出しは、呼ばれた瞬間からタプルが解決されるまで観測されます。入力の検証とレスポンスのデコードも含むので、呼び出し側で失敗を自分でログに出す必要はありません。
 

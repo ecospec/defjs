@@ -51,7 +51,7 @@ Appeler directement l'opération exportée (`await getOrder(client, { id: 42 })`
 Dans `schema/*.ts`, exportez à la fois le schéma `struct` d'exécution et son type TypeScript inféré sous le **même identifiant**. TypeScript fusionne les déclarations de valeur et de type dans la même portée, de sorte que les appelants importent un seul symbole à la fois pour la validation à l'exécution et pour les annotations de types statiques :
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

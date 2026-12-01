@@ -5,7 +5,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { bearerAuth, checkoutOrder } from "../src/checkout.ts";
 
 test("checkoutOrder attaches bearer auth, maps wire fields, and returns the order", async () => {

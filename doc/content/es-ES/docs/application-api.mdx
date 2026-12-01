@@ -63,7 +63,7 @@ src/
 
 ### Singleton en el navegador frente a cliente por solicitud en SSR
 
-- **Navegador / SPA (`apiClient`)**: Exporta una única instancia `createClient(...)` con ámbito de módulo por cada origen de backend. Compartir esa instancia conserva el estado de salud del balanceador de carga y el presupuesto de reintentos HTTP a nivel de cliente entre las distintas interacciones de la página. En aplicaciones React o Vue, proporciona `apiClient` en la raíz mediante [`@defjs/react`](/es-ES/docs/integrations/react) (`ClientProvider` / `useClient`) o [`@defjs/vue`](/es-ES/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
+- **Navegador / SPA (`apiClient`)**: Exporta una única instancia `createClient(...)` con ámbito de módulo por cada origen de backend. Compartir esa instancia conserva el estado de salud del balanceador de carga y el presupuesto de reintentos HTTP a nivel de cliente entre las distintas interacciones de la página. En aplicaciones React o Vue, proporciona `apiClient` en la raíz mediante [`@ecospec/defjs-react`](/es-ES/docs/integrations/react) (`ClientProvider` / `useClient`) o [`@ecospec/defjs-vue`](/es-ES/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
 - **SSR / BFF (`createServerApiClient(accessToken)`)**: Siempre que las credenciales, las cookies o las cabeceras de inquilino varíen según la solicitud HTTP entrante, invoca una función factoría dentro del manejador de solicitudes del servidor para crear un `Client` aislado. Como `getOrder`, `listOrders` y `createOrder` son funciones puras, exactamente las mismas definiciones de `request/orders.ts` funcionan tanto con `apiClient` como con `createServerApiClient(token)`.
 
 ### Tiempos de espera y cancelación por llamada

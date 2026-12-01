@@ -5,7 +5,7 @@ description: Расширяйте клиент Defjs в приложении с 
 
 # Обзор интеграций
 
-Интеграция расширяет собственный `Client` приложения в строго определённой точке расширения без модификации `@defjs/core` и без связывания определений SDK с конкретным фреймворком или стеком телеметрии. Определения вашего SDK остаются чистыми модулями `@defjs/core`, а использующее приложение само решает, какие интеграции подключать.
+Интеграция расширяет собственный `Client` приложения в строго определённой точке расширения без модификации `@ecospec/defjs` и без связывания определений SDK с конкретным фреймворком или стеком телеметрии. Определения вашего SDK остаются чистыми модулями `@ecospec/defjs`, а использующее приложение само решает, какие интеграции подключать.
 
 Каждый плагин Defjs строго следует **контракту тонкого плагина (thin plugin)**:
 
@@ -17,19 +17,19 @@ description: Расширяйте клиент Defjs в приложении с 
 
 ## Опубликованные интеграции и инструменты
 
-| Область                                                                   | Пакет / Ресурс                    | Категория          | Что предоставляет                                                                                              | Что остаётся в приложении                                                               |
-| ------------------------------------------------------------------------- | --------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [CLI](/ru-RU/docs/integrations/cli)                                       | `@defjs/cli`                      | CLI для разработки | `defjs openapi generate` и `defineConfig`, генерирующие stateless ESM-модули `@defjs/core` через Scalar        | Эндпоинты, учётные данные, перехватчики и связывание выполнения в приложении            |
-| [React](/ru-RU/docs/integrations/react)                                   | `@defjs/react`                    | Плагин фреймворка  | `ClientProvider` и `useClient(overrideClient?)` для React 18+                                                  | Создание клиента, отмена через `AbortController`, кэширование запросов (TanStack Query) |
-| [Vue](/ru-RU/docs/integrations/vue)                                       | `@defjs/vue`                      | Плагин фреймворка  | `createClientPlugin`, `HTTP_CLIENT` и `injectClient(key?)` для Vue 3 или новее                                 | Создание клиента, отмена в `onCleanup` / `onScopeDispose`, состояние запросов           |
-| [OpenTelemetry на сервере](/ru-RU/docs/integrations/opentelemetry-server) | `@defjs/opentelemetry-server`     | Middleware-плагин  | Опция `ClientOption` `withOpenTelemetryServer(...)` для исходящих спанов, метрик и логов HTTP, SSE и WebSocket | Инициализация OpenTelemetry SDK, экспортёры, сэмплирование, маскирование данных         |
-| [ИИ-навык](/ru-RU/docs/ai) и [llms.txt](/ru-RU/docs/ai-api)               | Навык `defjs/defjs` и `/llms.txt` | Инструменты ИИ     | Навык агента (`SKILL.md`) и машиночитаемая Markdown-документация                                               | Проверка на соответствие установленной в проекте версии `@defjs/core` и набору тестов   |
+| Область                                                                   | Пакет / Ресурс                      | Категория          | Что предоставляет                                                                                              | Что остаётся в приложении                                                                |
+| ------------------------------------------------------------------------- | ----------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [CLI](/ru-RU/docs/integrations/cli)                                       | `@ecospec/defjs-cli`                | CLI для разработки | `defjs openapi generate` и `defineConfig`, генерирующие stateless ESM-модули `@ecospec/defjs` через Scalar     | Эндпоинты, учётные данные, перехватчики и связывание выполнения в приложении             |
+| [React](/ru-RU/docs/integrations/react)                                   | `@ecospec/defjs-react`              | Плагин фреймворка  | `ClientProvider` и `useClient(overrideClient?)` для React 18+                                                  | Создание клиента, отмена через `AbortController`, кэширование запросов (TanStack Query)  |
+| [Vue](/ru-RU/docs/integrations/vue)                                       | `@ecospec/defjs-vue`                | Плагин фреймворка  | `createClientPlugin`, `HTTP_CLIENT` и `injectClient(key?)` для Vue 3 или новее                                 | Создание клиента, отмена в `onCleanup` / `onScopeDispose`, состояние запросов            |
+| [OpenTelemetry на сервере](/ru-RU/docs/integrations/opentelemetry-server) | `@ecospec/defjs-otel-server`        | Middleware-плагин  | Опция `ClientOption` `withOpenTelemetryServer(...)` для исходящих спанов, метрик и логов HTTP, SSE и WebSocket | Инициализация OpenTelemetry SDK, экспортёры, сэмплирование, маскирование данных          |
+| [ИИ-навык](/ru-RU/docs/ai) и [llms.txt](/ru-RU/docs/ai-api)               | Навык `ecospec/defjs` и `/llms.txt` | Инструменты ИИ     | Навык агента (`SKILL.md`) и машиночитаемая Markdown-документация                                               | Проверка на соответствие установленной в проекте версии `@ecospec/defjs` и набору тестов |
 
 ---
 
 ## Две архитектуры плагинов
 
-### 1. Плагины для фреймворков (`@defjs/react`, `@defjs/vue`)
+### 1. Плагины для фреймворков (`@ecospec/defjs-react`, `@ecospec/defjs-vue`)
 
 Плагин фреймворка передаёт существующий [`DerivableClient`](/ru-RU/api/core/derivableclient-type) вниз по дереву компонентов с помощью стандартного механизма внедрения зависимостей (React Context или Vue `provide` / `inject`):
 
@@ -54,7 +54,7 @@ description: Расширяйте клиент Defjs в приложении с 
   </Tab>
 </Tabs>
 
-### 2. Middleware-плагины (`@defjs/opentelemetry-server`)
+### 2. Middleware-плагины (`@ecospec/defjs-otel-server`)
 
 Middleware-плагин представляет собой фабрику, возвращающую [`ClientOption`](/ru-RU/api/core/clientoption-type). При передаче в `createClient(...)` он добавляет перехватчики операций, HTTP, SSE и/или WebSocket через `withInterceptors`:
 

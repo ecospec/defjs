@@ -1,15 +1,15 @@
 import {
   ERR_ABORTED as pluginAborted,
   ERR_TIMEOUT as pluginTimeout,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { describe, expect, test, vi } from "vitest";
 import { withOpenTelemetryServer } from "../option";
 import { createMockLogger } from "../../test/mocks";
 
 vi.resetModules();
-const appCore = await import("@defjs/core");
+const appCore = await import("@ecospec/defjs");
 
-describe("caller cancellation across two @defjs/core instances", () => {
+describe("caller cancellation across two @ecospec/defjs instances", () => {
   test("the second module instance and the plugin do not share sentinel identity", () => {
     expect(appCore.ERR_ABORTED).not.toBe(pluginAborted);
     expect(appCore.ERR_TIMEOUT).not.toBe(pluginTimeout);

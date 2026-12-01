@@ -63,7 +63,7 @@ src/
 
 ### ブラウザのシングルトン vs. SSR のリクエスト単位クライアント
 
-- **ブラウザ／SPA（`apiClient`）**：バックエンドのオリジンごとに、モジュールスコープの `createClient(...)` インスタンスを 1 つ export します。そのインスタンスを共有することで、ページ操作をまたいでロードバランサーのヘルス状態やクライアントレベルの HTTP リトライバジェットが維持されます。React や Vue アプリケーションでは、[`@defjs/react`](/ja-JP/docs/integrations/react)（`ClientProvider`／`useClient`）や [`@defjs/vue`](/ja-JP/docs/integrations/vue)（`createClientPlugin`／`injectClient`）を使ってルートで `apiClient` を提供します。
+- **ブラウザ／SPA（`apiClient`）**：バックエンドのオリジンごとに、モジュールスコープの `createClient(...)` インスタンスを 1 つ export します。そのインスタンスを共有することで、ページ操作をまたいでロードバランサーのヘルス状態やクライアントレベルの HTTP リトライバジェットが維持されます。React や Vue アプリケーションでは、[`@ecospec/defjs-react`](/ja-JP/docs/integrations/react)（`ClientProvider`／`useClient`）や [`@ecospec/defjs-vue`](/ja-JP/docs/integrations/vue)（`createClientPlugin`／`injectClient`）を使ってルートで `apiClient` を提供します。
 - **SSR／BFF（`createServerApiClient(accessToken)`）**：認証情報、Cookie、テナントヘッダーが受信 HTTP リクエストごとに異なる場合は、サーバーのリクエストハンドラー内でファクトリ関数を呼び出し、分離された `Client` を作成します。`getOrder`、`listOrders`、`createOrder` は純粋関数であるため、まったく同じ `request/orders.ts` の定義を `apiClient` と `createServerApiClient(token)` の両方でそのまま利用できます。
 
 ### 呼び出し単位のタイムアウトとキャンセル

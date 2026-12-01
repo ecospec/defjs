@@ -13,12 +13,12 @@ description: Amazon S3 SDK のアーキテクチャをモデルに、クライ�
 
 ## 1. 公開 SDK が Defjs の分離設計から得られるメリット
 
-従来の SDK は、重厚なクライアントクラス（`new S3Client({ region, credentials })`）をコマンドクラスや静的なサービスクラスと密結合してバンドルしていました。`@defjs/core` で公開 SDK を作成すると、外部ユーザーにとって繰り返し発生する 4 つの課題を解決できます。
+従来の SDK は、重厚なクライアントクラス（`new S3Client({ region, credentials })`）をコマンドクラスや静的なサービスクラスと密結合してバンドルしていました。`@ecospec/defjs` で公開 SDK を作成すると、外部ユーザーにとって繰り返し発生する 4 つの課題を解決できます。
 
 1. **マルチ環境およびサンドボックスへの柔軟な対応**：`@company/s3-sdk` はエンドポイントやクライアントを束縛しないため、利用者は本番環境（`https://s3.us-east-1.amazonaws.com`）、ステージングのサンドボックス、Cloudflare R2、あるいは CI テスト中のローカル MinIO コンテナに対して、まったく同じ操作定義を向けることができます。
 2. **バンドラーによる 100% の tree-shaking**：独立した純粋関数（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）を export し、`"sideEffects": false` を指定することで、`getObject` と `putObject` しか呼び出さないブラウザバンドルから他のすべてのエンドポイントとモデルが自動的に除去されます。
 3. **単一ソースからの実行時バリデーションと静的型**：外部の利用者は、コンパイル時の TypeScript 型（`Infer<typeof ...>`）と実行時のレスポンス／エラー検証（`struct`）の両方を同時に得られます。予期しないワイヤーペイロードからアプリケーションを保護し、ワイヤー上の `snake_case` フィールドや ISO 日付文字列も自動的に変換されます。
-4. **認証、リトライ、テレメトリの完全な制御**：利用者は自身の `Client` に対して、認証情報ローテーション用のインターセプター、`withRetry(...)` ポリシー、マルチリージョンのロードバランサー（`withBalancer(...)`）、またはサーバーサイド OpenTelemetry（`@defjs/opentelemetry-server`）を自由に組み込めます。
+4. **認証、リトライ、テレメトリの完全な制御**：利用者は自身の `Client` に対して、認証情報ローテーション用のインターセプター、`withRetry(...)` ポリシー、マルチリージョンのロードバランサー（`withBalancer(...)`）、またはサーバーサイド OpenTelemetry（`@ecospec/defjs-otel-server`）を自由に組み込めます。
 
 ---
 
@@ -37,7 +37,7 @@ SDK パッケージを `src/schema/`（データ構造）と `src/request/`（�
 │   │   ├── buckets.ts          #    BucketInput, listBuckets, headBucket, deleteBucket
 │   │   └── objects.ts          #    listObjectsV2, headObject, getObject, putObject, deleteObject
 │   └── index.ts                # 3. ルート import と tree-shaking のためのバレル export
-├── package.json                # sideEffects: false, peerDependencies: { "@defjs/core": "^0.9.0" }
+├── package.json                # sideEffects: false, peerDependencies: { "@ecospec/defjs": "^0.9.0" }
 └── tsconfig.json
 ```
 
@@ -100,10 +100,10 @@ SDK パッケージを `src/schema/`（データ構造）と `src/request/`（�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -139,7 +139,7 @@ SDK パッケージを `src/schema/`（データ構造）と `src/request/`（�
 
 ## 4. 外部の開発者が SDK を利用する方法
 
-外部のアプリケーションは、`@company/s3-sdk` と `@defjs/core` をインストールし、自身のエンドポイントと署名インターセプターで `Client` を構成するだけで、export された操作を純粋関数として直接呼び出せます。この例は Go 流のエラーハンドリングに従っています。`syncReport` は 3 回の呼び出しを行うため、各エラーにステップ名を付け（`putErr`、`listErr`、`getErr`）、エラーファーストのタプルを返し、失敗したステップを `new Error("put object", { cause: putErr })` で包みます。これは Go の `fmt.Errorf("put object: %w", err)` に相当します。エラーをログに出して処理するのは、プログラムの最上位である `main` だけです。
+外部のアプリケーションは、`@company/s3-sdk` と `@ecospec/defjs` をインストールし、自身のエンドポイントと署名インターセプターで `Client` を構成するだけで、export された操作を純粋関数として直接呼び出せます。この例は Go 流のエラーハンドリングに従っています。`syncReport` は 3 回の呼び出しを行うため、各エラーにステップ名を付け（`putErr`、`listErr`、`getErr`）、エラーファーストのタプルを返し、失敗したステップを `new Error("put object", { cause: putErr })` で包みます。これは Go の `fmt.Errorf("put object: %w", err)` に相当します。エラーをログに出して処理するのは、プログラムの最上位である `main` だけです。
 
 <include cwd meta='title="app.ts"'>
   examples/recipes/publish-http-sdk/app.ts#example

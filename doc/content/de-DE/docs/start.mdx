@@ -7,12 +7,12 @@ description: Exportiere deine erste SDK-Operation, rufe sie aus einer separaten 
 
 In dieser Anleitung erstellst du ein SDK-Modul, das `GET /orders/:id` definiert, und rufst es aus zwei separaten Anwendungsmodulen auf: eines nutzt einen Offline-Mock-Transport und das andere greift auf eine echte API zu.
 
-## 1. `@defjs/core` installieren
+## 1. `@ecospec/defjs` installieren
 
-`@defjs/core` ist ein abhängigkeitsfreies ESM-Paket, das in Browsern, Bun und dem aktuellen Node.js LTS läuft. Achte darauf, dass `"type": "module"` in deiner `package.json` gesetzt ist.
+`@ecospec/defjs` ist ein abhängigkeitsfreies ESM-Paket, das in Browsern, Bun und dem aktuellen Node.js LTS läuft. Achte darauf, dass `"type": "module"` in deiner `package.json` gesetzt ist.
 
 ```sh
-bun add @defjs/core
+bun add @ecospec/defjs
 ```
 
 ## 2. SDK definieren und aus der Anwendung aufrufen

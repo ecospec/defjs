@@ -1,11 +1,11 @@
 ---
 title: "Concurrency limits & pooled calls"
-description: Protect downstream origins with concurrencyLimitHttpInterceptor and fan out cleanly via @defjs/core/concurrent.
+description: Protect downstream origins with concurrencyLimitHttpInterceptor and fan out cleanly via @ecospec/defjs/concurrent.
 ---
 
 # Concurrency limits & pooled calls
 
-Use `concurrencyLimitHttpInterceptor` on the `Client` as a client-wide bulkhead (FIFO queueing with optional `maxQueue` overflow protection), and use `@defjs/core/concurrent` (`concurrentMap`, `concurrentMapSettled`, `concurrentAll`, `concurrentAllSettled`) for fail-fast or settled parallel calls bound directly to that `Client`.
+Use `concurrencyLimitHttpInterceptor` on the `Client` as a client-wide bulkhead (FIFO queueing with optional `maxQueue` overflow protection), and use `@ecospec/defjs/concurrent` (`concurrentMap`, `concurrentMapSettled`, `concurrentAll`, `concurrentAllSettled`) for fail-fast or settled parallel calls bound directly to that `Client`.
 
 <Tabs items={["sdk/inventory.ts", "app/batch.ts"]}>
   <Tab>

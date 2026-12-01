@@ -5,9 +5,9 @@ description: قِس وتتبّع استدعاءات SDK على عميل تطبي
 
 # خادم OpenTelemetry
 
-تقوم حزمة `@defjs/opentelemetry-server` بقياس وتتبع عمليات HTTP وSSE وWebSocket الصادرة على عميل تطبيق الخادم مع الحفاظ على استقلالية تعريفات SDK لديك تماماً عن أي إعدادات خاصة بـ OpenTelemetry.
+تقوم حزمة `@ecospec/defjs-otel-server` بقياس وتتبع عمليات HTTP وSSE وWebSocket الصادرة على عميل تطبيق الخادم مع الحفاظ على استقلالية تعريفات SDK لديك تماماً عن أي إعدادات خاصة بـ OpenTelemetry.
 
-تُرجع الدالة `withOpenTelemetryServer(options)` خيار عميل [`ClientOption`](/ar/api/core/clientoption-type) خاص بـ `@defjs/core` يلحق [معترض عملية](/ar/docs/interceptors#operation-interceptors) ومعترضاً واحداً لكل وسيلة نقل مفعّلة (HTTP وSSE وWebSocket). وهي **لا** تُهيئ حزمة OpenTelemetry SDK ولا ترصد طلبات الخادم الواردة.
+تُرجع الدالة `withOpenTelemetryServer(options)` خيار عميل [`ClientOption`](/ar/api/core/clientoption-type) خاص بـ `@ecospec/defjs` يلحق [معترض عملية](/ar/docs/interceptors#operation-interceptors) ومعترضاً واحداً لكل وسيلة نقل مفعّلة (HTTP وSSE وWebSocket). وهي **لا** تُهيئ حزمة OpenTelemetry SDK ولا ترصد طلبات الخادم الواردة.
 
 طبّقها مرة واحدة، على العميل الذي تمر عبره كل الاستدعاءات. عندئذٍ يُرصد كل استدعاء مثل `getOrder(client, input)` من لحظة استدعائه حتى تُحل مصفوفة نتيجته، بما في ذلك التحقق من المدخل وفك ترميز الاستجابة، فلا تحتاج مواضع الاستدعاء إلى تسجيل الإخفاقات بنفسها.
 

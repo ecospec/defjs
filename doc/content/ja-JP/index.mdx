@@ -9,8 +9,8 @@ description: TypeScript SDK & 高レジリエンスクライアントキット �
 
 Defjs は、TypeScript SDK における 2 つの側面を明確に分離します。
 
-- **SDK の定義 (`@defjs/core`, `@defjs/cli`)** — 型付けされた HTTP、SSE、WebSocket の操作を、`struct` スキーマとともに宣言します（手書き、または OpenAPI 2.0/3.0/3.1/3.2 仕様からステートレス ESM として自動生成）。定義自体は純粋なデータであり、import してもネットワーク通信は始まらず、グローバルクライアントにも結び付きません。
-- **堅牢なアプリケーションでの実行 (`@defjs/core`)** — アプリケーション側は独自の `Client` を作成し（`createClient(withEndpoint(...))`）、認証情報やインターセプター（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`）を付与して、P2C ロードバランシングや `outlierDetection`（`halfOpen`、`maxEjectionPercent`）の構成、`429`/`Retry-After` リトライの有効化、`@defjs/core/concurrent` による並列ファンアウト、`@defjs/core/port` を使ったワーカー／ブラウザ拡張機能とのブリッジを行います。
+- **SDK の定義 (`@ecospec/defjs`, `@ecospec/defjs-cli`)** — 型付けされた HTTP、SSE、WebSocket の操作を、`struct` スキーマとともに宣言します（手書き、または OpenAPI 2.0/3.0/3.1/3.2 仕様からステートレス ESM として自動生成）。定義自体は純粋なデータであり、import してもネットワーク通信は始まらず、グローバルクライアントにも結び付きません。
+- **堅牢なアプリケーションでの実行 (`@ecospec/defjs`)** — アプリケーション側は独自の `Client` を作成し（`createClient(withEndpoint(...))`）、認証情報やインターセプター（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`）を付与して、P2C ロードバランシングや `outlierDetection`（`halfOpen`、`maxEjectionPercent`）の構成、`429`/`Retry-After` リトライの有効化、`@ecospec/defjs/concurrent` による並列ファンアウト、`@ecospec/defjs/port` を使ったワーカー／ブラウザ拡張機能とのブリッジを行います。
 
 ## クイックビュー: SDK の定義 vs アプリケーションでの実行
 
@@ -64,13 +64,13 @@ HTTP の失敗時、タプルは `[err, undefined, undefined]` になります�
 
 ## 公式パッケージ
 
-| パッケージ                    | 役割                                                                                              | ガイド                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `@defjs/core`                 | 依存関係ゼロの SDK 定義、`struct`、クライアント、レジリエンス、ミドルウェア、`concurrent`、`port` | [クイックスタート](/ja-JP/docs/start)                                   |
-| `@defjs/cli`                  | OpenAPI 2.0–3.2 仕様からステートレス ESM 定義を生成する開発用 CLI                                 | [CLI 連携](/ja-JP/docs/integrations/cli)                                |
-| `@defjs/react`                | React 18+ 向けの `ClientProvider` および `useClient()` コンテキスト注入                           | [React 連携](/ja-JP/docs/integrations/react)                            |
-| `@defjs/vue`                  | Vue 3 以降向けの `createClientPlugin`、`HTTP_CLIENT`、`injectClient()`                            | [Vue 連携](/ja-JP/docs/integrations/vue)                                |
-| `@defjs/opentelemetry-server` | サーバーサイドのアウトバウンドスパン、メトリクス、診断ログ                                        | [OpenTelemetry サーバー](/ja-JP/docs/integrations/opentelemetry-server) |
+| パッケージ                   | 役割                                                                                              | ガイド                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `@ecospec/defjs`             | 依存関係ゼロの SDK 定義、`struct`、クライアント、レジリエンス、ミドルウェア、`concurrent`、`port` | [クイックスタート](/ja-JP/docs/start)                                   |
+| `@ecospec/defjs-cli`         | OpenAPI 2.0–3.2 仕様からステートレス ESM 定義を生成する開発用 CLI                                 | [CLI 連携](/ja-JP/docs/integrations/cli)                                |
+| `@ecospec/defjs-react`       | React 18+ 向けの `ClientProvider` および `useClient()` コンテキスト注入                           | [React 連携](/ja-JP/docs/integrations/react)                            |
+| `@ecospec/defjs-vue`         | Vue 3 以降向けの `createClientPlugin`、`HTTP_CLIENT`、`injectClient()`                            | [Vue 連携](/ja-JP/docs/integrations/vue)                                |
+| `@ecospec/defjs-otel-server` | サーバーサイドのアウトバウンドスパン、メトリクス、診断ログ                                        | [OpenTelemetry サーバー](/ja-JP/docs/integrations/opentelemetry-server) |
 
 ## 人気の実践レシピ
 

@@ -1,16 +1,16 @@
 ---
 title: CLI & OpenAPI generator
-description: Generate stateless ESM @defjs/core definitions and struct schemas from Swagger 2.0 and OpenAPI 3.0–3.2 specifications with @defjs/cli.
+description: Generate stateless ESM @ecospec/defjs definitions and struct schemas from Swagger 2.0 and OpenAPI 3.0–3.2 specifications with @ecospec/defjs-cli.
 ---
 
 # CLI & OpenAPI generator
 
-`@defjs/cli` is a development-time Node.js (`>= 22.18.0`) and Bun CLI—shipped as a zero-runtime-dependency single-file ESM bundle with `@defjs/core` as an optional peer—that converts Swagger 2.0 and OpenAPI 3.0–3.2 specifications (via bundled `@scalar/openapi-parser`) into **stateless ESM** `@defjs/core` definitions and `struct` schemas using a built-in 2-space AST printer. Generated modules capture no client, create no classes, and annotate pure declarations with `/*#__PURE__*/`.
+`@ecospec/defjs-cli` is a development-time Node.js (`>= 22.18.0`) and Bun CLI—shipped as a zero-runtime-dependency single-file ESM bundle with `@ecospec/defjs` as an optional peer—that converts Swagger 2.0 and OpenAPI 3.0–3.2 specifications (via bundled `@scalar/openapi-parser`) into **stateless ESM** `@ecospec/defjs` definitions and `struct` schemas using a built-in 2-space AST printer. Generated modules capture no client, create no classes, and annotate pure declarations with `/*#__PURE__*/`.
 
 Install as a dev dependency:
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 Running `defjs` with no arguments prints help and exits cleanly.
@@ -80,8 +80,8 @@ Configure targets in `defjs.config.ts` (or `.mts` / `.mjs` / `.js`, loaded via n
 Then run generation or CI drift checks via CLI:
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## Key flags and Defjs guardrails

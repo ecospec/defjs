@@ -73,10 +73,10 @@ Using an Amazon S3-compatible object storage SDK (`@company/s3-sdk`) as an examp
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ Using an Amazon S3-compatible object storage SDK (`@company/s3-sdk`) as an examp
   </Tab>
 </Tabs>
 
-- **Pure functions, never `Service` classes**: Every operation (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) is exported as an independent `defineRequest` value. Do not wrap them in a `class` or a namespace object—standalone functions keep the calling convention identical to `@defjs/core` (`await putObject(client, input)`) and let bundlers tree-shake unused endpoints when `"sideEffects": false` is set.
+- **Pure functions, never `Service` classes**: Every operation (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) is exported as an independent `defineRequest` value. Do not wrap them in a `class` or a namespace object—standalone functions keep the calling convention identical to `@ecospec/defjs` (`await putObject(client, input)`) and let bundlers tree-shake unused endpoints when `"sideEffects": false` is set.
 - **Empty vs binary vs structured responses**: `listBuckets` and `listObjectsV2` decode JSON structs with `.alias()` wire mappings; `getObject` decodes a binary `Blob` (`output: struct.blob()`); `putObject`, `headObject`, and `deleteObject` omit `output` for empty response bodies while still exposing `response.headers` (such as `etag`) in the third tuple slot.
-- **External runtime peer**: `@defjs/core` stays a `peerDependency` shared with the consuming application.
+- **External runtime peer**: `@ecospec/defjs` stays a `peerDependency` shared with the consuming application.
 
 ---
 
@@ -123,10 +123,10 @@ Verify that `dist/index.js` and `dist/index.d.ts` are included in the tarball.
 
 ## 3. Consume the SDK in an application
 
-Install your SDK alongside `@defjs/core`:
+Install your SDK alongside `@ecospec/defjs`:
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 Because the SDK binds no client, the consuming application owns the endpoint (AWS S3, Cloudflare R2, or MinIO), signing interceptor, and retry policy, and calls each imported operation directly as a pure function. Because `syncReport` makes three calls, it names each error after its step (`putErr`, `listErr`, `getErr`) and returns an error-first tuple whose error wraps the step that failed, like Go's `fmt.Errorf("put object: %w", err)`. Only `main` logs it:

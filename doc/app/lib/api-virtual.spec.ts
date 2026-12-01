@@ -3,7 +3,7 @@ import { apiVirtualFiles, apiVirtualPath } from "./api-virtual";
 
 const summaries = [
   {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     slug: "core/createclient",

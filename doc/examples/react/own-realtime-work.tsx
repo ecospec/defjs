@@ -1,6 +1,6 @@
 // #region example
-import { defineWebSocket, struct } from "@defjs/core";
-import { useClient } from "@defjs/react";
+import { defineWebSocket, struct } from "@ecospec/defjs";
+import { useClient } from "@ecospec/defjs-react";
 import { useEffect } from "react";
 
 const quotes = defineWebSocket({

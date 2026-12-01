@@ -9,8 +9,8 @@ description: TypeScript SDK & Resilient Client Kit — описывайте пе
 
 Defjs разделяет две стороны TypeScript SDK:
 
-- **Определение SDK (`@defjs/core`, `@defjs/cli`)** — объявляйте типизированные операции HTTP, SSE и WebSocket вместе со схемами `struct` (вручную или генерируя как stateless ESM из спецификаций OpenAPI 2.0/3.0/3.1/3.2). Определение — это чистые данные: его импорт не запускает сетевой запрос и не привязывает глобальный клиент.
-- **Отказоустойчивое выполнение в приложении (`@defjs/core`)** — приложения создают собственный `Client` (`createClient(withEndpoint(...))`), подключают учётные данные и перехватчики (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), настраивают балансировку нагрузки P2C и `outlierDetection` (`halfOpen`, `maxEjectionPercent`), включают повторы для `429`/`Retry-After`, распараллеливают вызовы через `@defjs/core/concurrent` или пробрасывают их в воркеры и расширения через `@defjs/core/port`.
+- **Определение SDK (`@ecospec/defjs`, `@ecospec/defjs-cli`)** — объявляйте типизированные операции HTTP, SSE и WebSocket вместе со схемами `struct` (вручную или генерируя как stateless ESM из спецификаций OpenAPI 2.0/3.0/3.1/3.2). Определение — это чистые данные: его импорт не запускает сетевой запрос и не привязывает глобальный клиент.
+- **Отказоустойчивое выполнение в приложении (`@ecospec/defjs`)** — приложения создают собственный `Client` (`createClient(withEndpoint(...))`), подключают учётные данные и перехватчики (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), настраивают балансировку нагрузки P2C и `outlierDetection` (`halfOpen`, `maxEjectionPercent`), включают повторы для `429`/`Retry-After`, распараллеливают вызовы через `@ecospec/defjs/concurrent` или пробрасывают их в воркеры и расширения через `@ecospec/defjs/port`.
 
 ## Быстрый пример: определение SDK и выполнение в приложении
 
@@ -64,13 +64,13 @@ Defjs разделяет две стороны TypeScript SDK:
 
 ## Официальные пакеты
 
-| Пакет                         | Роль                                                                                                     | Руководство                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `@defjs/core`                 | Определения SDK без зависимостей, `struct`, клиент, отказоустойчивость, middleware, `concurrent`, `port` | [Быстрый старт](/ru-RU/docs/start)                                    |
-| `@defjs/cli`                  | CLI для разработки, генерирующий stateless ESM-определения из спецификаций OpenAPI 2.0–3.2               | [Интеграция CLI](/ru-RU/docs/integrations/cli)                        |
-| `@defjs/react`                | `ClientProvider` и контекстное внедрение `useClient()` для React 18+                                     | [Интеграция с React](/ru-RU/docs/integrations/react)                  |
-| `@defjs/vue`                  | `createClientPlugin`, `HTTP_CLIENT` и `injectClient()` для Vue 3 или новее                               | [Интеграция с Vue](/ru-RU/docs/integrations/vue)                      |
-| `@defjs/opentelemetry-server` | Исходящие серверные спаны, метрики и диагностические логи                                                | [OpenTelemetry Server](/ru-RU/docs/integrations/opentelemetry-server) |
+| Пакет                        | Роль                                                                                                     | Руководство                                                           |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `@ecospec/defjs`             | Определения SDK без зависимостей, `struct`, клиент, отказоустойчивость, middleware, `concurrent`, `port` | [Быстрый старт](/ru-RU/docs/start)                                    |
+| `@ecospec/defjs-cli`         | CLI для разработки, генерирующий stateless ESM-определения из спецификаций OpenAPI 2.0–3.2               | [Интеграция CLI](/ru-RU/docs/integrations/cli)                        |
+| `@ecospec/defjs-react`       | `ClientProvider` и контекстное внедрение `useClient()` для React 18+                                     | [Интеграция с React](/ru-RU/docs/integrations/react)                  |
+| `@ecospec/defjs-vue`         | `createClientPlugin`, `HTTP_CLIENT` и `injectClient()` для Vue 3 или новее                               | [Интеграция с Vue](/ru-RU/docs/integrations/vue)                      |
+| `@ecospec/defjs-otel-server` | Исходящие серверные спаны, метрики и диагностические логи                                                | [OpenTelemetry Server](/ru-RU/docs/integrations/opentelemetry-server) |
 
 ## Популярные рецепты
 

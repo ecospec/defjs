@@ -73,10 +73,10 @@ En prenant pour exemple un SDK de stockage d'objets compatible Amazon S3 (`@comp
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ En prenant pour exemple un SDK de stockage d'objets compatible Amazon S3 (`@comp
   </Tab>
 </Tabs>
 
-- **Des fonctions pures, jamais de classes `Service`** : Chaque opération (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) est exportée comme une valeur `defineRequest` indépendante. Ne les encapsulez pas dans une `class` ou un objet d'espace de noms : des fonctions autonomes conservent une convention d'appel identique à `@defjs/core` (`await putObject(client, input)`) et permettent aux bundlers de tree-shaker les endpoints inutilisés lorsque `"sideEffects": false` est défini.
+- **Des fonctions pures, jamais de classes `Service`** : Chaque opération (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) est exportée comme une valeur `defineRequest` indépendante. Ne les encapsulez pas dans une `class` ou un objet d'espace de noms : des fonctions autonomes conservent une convention d'appel identique à `@ecospec/defjs` (`await putObject(client, input)`) et permettent aux bundlers de tree-shaker les endpoints inutilisés lorsque `"sideEffects": false` est défini.
 - **Réponses vides, binaires ou structurées** : `listBuckets` et `listObjectsV2` décodent des structs JSON avec des correspondances réseau `.alias()` ; `getObject` décode un `Blob` binaire (`output: struct.blob()`) ; `putObject`, `headObject` et `deleteObject` omettent `output` pour les corps de réponse vides tout en continuant d'exposer `response.headers` (comme `etag`) dans le troisième élément du tuple.
-- **Dépendance pair externe à l'exécution** : `@defjs/core` reste une `peerDependency` partagée avec l'application consommatrice.
+- **Dépendance pair externe à l'exécution** : `@ecospec/defjs` reste une `peerDependency` partagée avec l'application consommatrice.
 
 ---
 
@@ -123,10 +123,10 @@ Vérifiez que `dist/index.js` et `dist/index.d.ts` figurent bien dans la tarball
 
 ## 3. Consommer le SDK dans une application
 
-Installez votre SDK aux côtés de `@defjs/core` :
+Installez votre SDK aux côtés de `@ecospec/defjs` :
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 Comme le SDK ne lie aucun client, l'application consommatrice est propriétaire de l'endpoint (AWS S3, Cloudflare R2 ou MinIO), de l'intercepteur de signature et de la politique de réessai, et appelle directement chaque opération importée comme une fonction pure. Comme `syncReport` effectue trois appels, elle nomme chaque erreur d'après son étape (`putErr`, `listErr`, `getErr`) et renvoie un tuple error-first dont l'erreur enveloppe l'étape en échec, comme le `fmt.Errorf("put object: %w", err)` de Go. Seul `main` la journalise :

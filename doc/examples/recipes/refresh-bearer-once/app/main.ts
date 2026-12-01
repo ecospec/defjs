@@ -4,7 +4,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { getInvoice } from "../sdk/billing.ts";
 import { refreshingBearer, type Credential } from "./auth-interceptor.ts";
 

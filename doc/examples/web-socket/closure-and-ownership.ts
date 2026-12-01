@@ -1,5 +1,5 @@
 // #region example
-import type { WebSocketSession } from "@defjs/core";
+import type { WebSocketSession } from "@ecospec/defjs";
 
 async function observeSession(
   session: WebSocketSession<unknown, never>,

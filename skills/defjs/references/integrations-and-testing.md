@@ -1,14 +1,14 @@
-# Framework Integrations (`@defjs/react`, `@defjs/vue`), OpenTelemetry (`@defjs/opentelemetry-server`), Testing, and SDK Packaging
+# Framework Integrations (`@ecospec/defjs-react`, `@ecospec/defjs-vue`), OpenTelemetry (`@ecospec/defjs-otel-server`), Testing, and SDK Packaging
 
-Contents: [React integration (`@defjs/react`)](#1-react-integration-defjsreact) · [Vue integration (`@defjs/vue`)](#2-vue-integration-defjsvue) · [Server-side OpenTelemetry (`@defjs/opentelemetry-server`)](#3-server-side-opentelemetry-defjsopentelemetry-server) · [Testing your Defjs project (`with*Handle`)](#4-testing-your-defjs-project-withhandle) · [In-app API layer & public SDK architecture](#5-in-app-api-layer--public-sdk-architecture) · [OpenAPI codegen (`@defjs/cli`) and `MessagePort` proxy (`@defjs/core/port`)](#6-openapi-codegen-defjscli-and-messageport-proxy-defjscoreport) · [What Defjs intentionally does not provide](#7-what-defjs-intentionally-does-not-provide)
+Contents: [React integration (`@ecospec/defjs-react`)](#1-react-integration-defjsreact) · [Vue integration (`@ecospec/defjs-vue`)](#2-vue-integration-defjsvue) · [Server-side OpenTelemetry (`@ecospec/defjs-otel-server`)](#3-server-side-opentelemetry-defjsopentelemetry-server) · [Testing your Defjs project (`with*Handle`)](#4-testing-your-defjs-project-withhandle) · [In-app API layer & public SDK architecture](#5-in-app-api-layer--public-sdk-architecture) · [OpenAPI codegen (`@ecospec/defjs-cli`) and `MessagePort` proxy (`@ecospec/defjs/port`)](#6-openapi-codegen-defjscli-and-messageport-proxy-defjscoreport) · [What Defjs intentionally does not provide](#7-what-defjs-intentionally-does-not-provide)
 
 For full English guide pages on the official site (no locale prefix), fetch `https://defjs.lyz.cloud/llms.mdx/docs/integrations/react/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/integrations/vue/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/integrations/opentelemetry-server/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/testing/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/best-practices/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/application-api/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/public-sdk/content.md`, and `https://defjs.lyz.cloud/llms.mdx/recipes/publish-http-sdk/content.md`.
 
 ---
 
-## 1. React integration (`@defjs/react`)
+## 1. React integration (`@ecospec/defjs-react`)
 
-`@defjs/react` exports `ClientProvider` and `useClient(overrideClient?)`. It is a thin Context bridge, not a query or cache library.
+`@ecospec/defjs-react` exports `ClientProvider` and `useClient(overrideClient?)`. It is a thin Context bridge, not a query or cache library.
 
 - **Critical rules**:
   1. Declare `defineRequest` / `defineEventStream` / `defineWebSocket` at **module scope**, never inside a component or Hook.
@@ -19,8 +19,13 @@ For full English guide pages on the official site (no locale prefix), fetch `htt
 ### Best practice: `ClientProvider` + `useEffect` HTTP request with abort cleanup
 
 ```tsx
-import { createClient, defineRequest, struct, withEndpoint } from "@defjs/core";
-import { ClientProvider, useClient } from "@defjs/react";
+import {
+  createClient,
+  defineRequest,
+  struct,
+  withEndpoint,
+} from "@ecospec/defjs";
+import { ClientProvider, useClient } from "@ecospec/defjs-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 const rootClient = createClient(withEndpoint("https://api.example.com"));
@@ -68,8 +73,8 @@ export function OrderStatus({ id }: { id: number }) {
 Pass `controller.signal` to `client({ signal })` and abort in the `useEffect` cleanup. The signal aborts both handshake and open session; ignore expected abort exits:
 
 ```tsx
-import { defineWebSocket, struct } from "@defjs/core";
-import { useClient } from "@defjs/react";
+import { defineWebSocket, struct } from "@ecospec/defjs";
+import { useClient } from "@ecospec/defjs-react";
 import { useEffect } from "react";
 
 const quotes = defineWebSocket({
@@ -111,9 +116,9 @@ export function QuoteTicker() {
 
 ---
 
-## 2. Vue integration (`@defjs/vue`)
+## 2. Vue integration (`@ecospec/defjs-vue`)
 
-`@defjs/vue` exports `HTTP_CLIENT`, `createClientPlugin`, and `injectClient(key?)`.
+`@ecospec/defjs-vue` exports `HTTP_CLIENT`, `createClientPlugin`, and `injectClient(key?)`.
 
 - **Critical rules**:
   1. **Never pass `client` as the first argument to `watch(client, ...)` or `computed(client)`**, and do not wrap it in `ref()` or `reactive()`—because `DerivableClient` is a function, Vue would treat it as a getter and invoke `client()`.
@@ -123,8 +128,8 @@ export function QuoteTicker() {
 
 ```ts
 // main.ts
-import { createClient, withEndpoint } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 import { createApp } from "vue";
 import App from "./App.vue";
 
@@ -134,7 +139,7 @@ createApp(App).use(createClientPlugin(client)).mount("#app");
 
 ```ts
 // orders.ts — keep definitions at module scope outside components
-import { defineEventStream, defineRequest, struct } from "@defjs/core";
+import { defineEventStream, defineRequest, struct } from "@ecospec/defjs";
 
 export const getOrder = defineRequest({
   method: "GET",
@@ -155,7 +160,7 @@ export const deployEvents = defineEventStream({
 ```vue
 <!-- OrderPanel.vue -->
 <script setup lang="ts">
-import { injectClient } from "@defjs/vue";
+import { injectClient } from "@ecospec/defjs-vue";
 import { onScopeDispose, ref, watch } from "vue";
 import { deployEvents, getOrder } from "./orders";
 
@@ -211,15 +216,15 @@ void (async () => {
 
 ---
 
-## 3. Server-side OpenTelemetry (`@defjs/opentelemetry-server`)
+## 3. Server-side OpenTelemetry (`@ecospec/defjs-otel-server`)
 
-`@defjs/opentelemetry-server` instruments every operation call and its outbound HTTP, SSE, and WebSocket transport on a `@defjs/core` client via `withOpenTelemetryServer({ tracer?, meter?, logger?, ... })`. Install it once on the client every call goes through; call sites then do not log failures themselves.
+`@ecospec/defjs-otel-server` instruments every operation call and its outbound HTTP, SSE, and WebSocket transport on a `@ecospec/defjs` client via `withOpenTelemetryServer({ tracer?, meter?, logger?, ... })`. Install it once on the client every call goes through; call sites then do not log failures themselves.
 
 - **Boundary**: The plugin does **not** initialize the OpenTelemetry SDK—configure your `TracerProvider`, `MeterProvider`, `LoggerProvider`, and context manager in application bootstrap code.
 - **One call, one operation span**: Each call gets an `INTERNAL` span named `defjs.operation.name` (such as `GET /orders/:id`) from the call to its tuple, covering input validation, the builder, retries, and response decoding. A failure ends it `ERROR` with `error.type` set to the fault code (`REQ_INPUT_INVALID`, `RES_STRUCT_MISMATCH`, `NET_TIMEOUT`, ...). The meter records `defjs.client.operation.duration`, and the logger emits one `WARN` `defjs.client.operation.exception` record per failed call.
 - **Transport spans**: Each HTTP attempt, and each SSE or WebSocket connection, gets a `CLIENT` span under the operation span. SSE and WebSocket reconnects retain one logical-session span; a failure after open logs once on `defjs.client.sse.exception` / `defjs.client.websocket.exception`.
 - **Parents**: A call inside an active span joins its trace; a call without one starts its own trace. There is no option to skip parentless calls; use the SDK sampler.
-- **Application-defined `meta`**: Attach `meta` (`{ [key: string]: unknown }`, for example `{ operation: "orders.read" }`) when interceptors need context. `@defjs/opentelemetry-server` reports each key as a `defjs.meta.<key>` attribute on spans and failure logs (not metrics); an empty `meta` adds nothing. It is one read-only object shared by every call of the definition, and Defjs core never sends it with the request.
+- **Application-defined `meta`**: Attach `meta` (`{ [key: string]: unknown }`, for example `{ operation: "orders.read" }`) when interceptors need context. `@ecospec/defjs-otel-server` reports each key as a `defjs.meta.<key>` attribute on spans and failure logs (not metrics); an empty `meta` adds nothing. It is one read-only object shared by every call of the definition, and Defjs core never sends it with the request.
 - **WebSocket trace propagation**: Browser/standard WebSockets cannot set handshake headers. Enable `webSocket: { queryPropagation: true }` only when the server explicitly reads W3C `traceparent` / `tracestate` from query parameters (it replaces any existing same-name query pairs).
 - **Cancellation and timeouts**: Caller aborts (`NET_ABORTED`) leave span status unset and emit no log; timeouts mark the transport span `ERROR` with `error.type: "timeout"` and the operation span with `NET_TIMEOUT`.
 - **Privacy defaults**: Request/response bodies, full headers, `request.query` on `url.full`, and error messages and stacks are never captured by default. `includeErrorDiagnostics: true` exports the error message and stack on failed spans and failure logs; platform error text can quote the request URL, and the cause chain is never exported.
@@ -227,8 +232,8 @@ void (async () => {
 ### Best practice: server client with OpenTelemetry tracing, metrics, and logs
 
 ```ts
-import { createClient, defineRequest, withEndpoint } from "@defjs/core";
-import { withOpenTelemetryServer } from "@defjs/opentelemetry-server";
+import { createClient, defineRequest, withEndpoint } from "@ecospec/defjs";
+import { withOpenTelemetryServer } from "@ecospec/defjs-otel-server";
 import { metrics, trace } from "@opentelemetry/api";
 import { logs } from "@opentelemetry/api-logs";
 
@@ -243,7 +248,7 @@ export const serverClient = createClient(
   withOpenTelemetryServer({
     tracer: trace.getTracer("orders-bff"),
     meter: metrics.getMeter("orders-bff"),
-    logger: logs.getLogger("@defjs/opentelemetry-server"),
+    logger: logs.getLogger("@ecospec/defjs-otel-server"),
     webSocket: { queryPropagation: true },
   }),
 );
@@ -253,7 +258,7 @@ export const serverClient = createClient(
 
 ## 4. Testing your Defjs project (`with*Handle`)
 
-`@defjs/core` already tests its own transport and codec engine. Tests inside an application or SDK project exist to verify **the code the project wrote**—its `defineRequest` / `defineEventStream` / `defineWebSocket` definitions and `struct` schemas (`src/api/request/`, `src/api/schema/`), its custom interceptors (`src/api/client.ts`), its business orchestration helpers (`src/checkout.ts`), its realtime consumers, and its React/Vue components:
+`@ecospec/defjs` already tests its own transport and codec engine. Tests inside an application or SDK project exist to verify **the code the project wrote**—its `defineRequest` / `defineEventStream` / `defineWebSocket` definitions and `struct` schemas (`src/api/request/`, `src/api/schema/`), its custom interceptors (`src/api/client.ts`), its business orchestration helpers (`src/checkout.ts`), its realtime consumers, and its React/Vue components:
 
 | Layer in your project                                                 | What your test verifies                                                                | How to wire the test `Client`                                                                |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -322,7 +327,7 @@ import {
   defineRequest,
   struct,
   type Client,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 export const submitOrder = defineRequest({
   method: "POST",
@@ -387,7 +392,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { bearerAuth, checkoutOrder } from "../src/checkout.ts";
 
@@ -452,7 +457,7 @@ import {
   withEndpoint,
   withSSEHandle,
   type Client,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 
 const watchDeployments = defineEventStream({
@@ -533,7 +538,7 @@ import {
   withWebSocketHandle,
   type Client,
   type WebSocketHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 
 const liveQuotes = defineWebSocket({
@@ -648,14 +653,14 @@ Follow three conventions so every layer in a user project tests cleanly without 
 - **Accept `Client` (or `DerivableClient`) in business helpers**:
   - Pass `client` first (`placeOrder(client: Client, input: ...)`, or `client: DerivableClient` if the helper derives `client({ signal })`), or pass `client: Client = apiClient` last so production code omits it while unit tests pass `testClient`.
   - Export custom interceptors and SSR factories (`createServerApiClient(token, ...options: ClientOption[])` forwarding `...options` to `createClient(...)`) from `src/api/client.ts` so tests can mount `withHTTPHandle`.
-- **React (`@defjs/react`)**: Wrap the component under test with `<ClientProvider client={testClient}>` (or pass `testClient` explicitly to hooks/components using `useClient(overrideClient)`). Never pass `client` directly to React `setState(client)` since `DerivableClient` is callable.
-- **Vue (`@defjs/vue`)**: Install `global: { plugins: [createClientPlugin(testClient)] }` (or `provide(HTTP_CLIENT, testClient)`) when mounting components. Never pass `client` directly as the first argument to `watch(client, ...)` or `computed(client)`.
+- **React (`@ecospec/defjs-react`)**: Wrap the component under test with `<ClientProvider client={testClient}>` (or pass `testClient` explicitly to hooks/components using `useClient(overrideClient)`). Never pass `client` directly to React `setState(client)` since `DerivableClient` is callable.
+- **Vue (`@ecospec/defjs-vue`)**: Install `global: { plugins: [createClientPlugin(testClient)] }` (or `provide(HTTP_CLIENT, testClient)`) when mounting components. Never pass `client` directly as the first argument to `watch(client, ...)` or `computed(client)`.
 
 ```tsx
 // React Testing Library example
 import { render, screen } from "@testing-library/react";
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 
 it("renders order status from the test client", async () => {
   const testClient = createClient(
@@ -676,8 +681,8 @@ it("renders order status from the test client", async () => {
 ```ts
 // Vue Test Utils example
 import { flushPromises, mount } from "@vue/test-utils";
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 
 it("renders order status with createClientPlugin", async () => {
   const testClient = createClient(
@@ -708,7 +713,7 @@ it("renders order status with createClientPlugin", async () => {
 - **`401` / error `err.data` stays `undefined` without `error:` schema**: Non-2xx bodies are only decoded into `err.data` when `defineRequest` declares `error: ApiError` (a `struct`).
 - **`content-type` headers in handles**: Mock JSON HTTP responses with `Response.json(...)` (sets `content-type: application/json`), and mock SSE responses in `withSSEHandle` with `"content-type": "text/event-stream"`; wrong or missing content types fail with `RES_MEDIA_TYPE_INVALID` before reading the body.
 - **`FakeQuoteSocket` microtasks & mid-stream faults**: Schedule simulated inbound frames via `queueMicrotask` after `connect()` returns, and trigger `close(code, reason)` / `error()` inside `queueMicrotask` to test mid-stream SSE/WebSocket `catch` and cleanup paths.
-- **`withXSRF()` is browser-only**: Importing or mounting `withXSRF()` in Node/Bun tests throws `Error("withXSRF is only supported in browser environments")`—skip it on server/test clients or import conditionally from `@defjs/core/xsrf`.
+- **`withXSRF()` is browser-only**: Importing or mounting `withXSRF()` in Node/Bun tests throws `Error("withXSRF is only supported in browser environments")`—skip it on server/test clients or import conditionally from `@ecospec/defjs/xsrf`.
 
 ---
 
@@ -732,7 +737,7 @@ Defjs supports two primary project layouts that share the same `schema/` + `requ
 │   │   ├── buckets.ts    # listBuckets, headBucket, deleteBucket
 │   │   └── objects.ts    # listObjectsV2, headObject, getObject, putObject, deleteObject
 │   └── index.ts          # Flat barrel re-exports (or client.ts in an in-app src/api/ layer)
-├── package.json          # "type": "module", "sideEffects": false, peerDependencies: { "@defjs/core": "^0.9.0" }
+├── package.json          # "type": "module", "sideEffects": false, peerDependencies: { "@ecospec/defjs": "^0.9.0" }
 └── tsconfig.json
 ```
 
@@ -740,13 +745,13 @@ Defjs supports two primary project layouts that share the same `schema/` + `requ
   1. **Pure functions, never `Service` classes**: Unlike legacy OpenAPI generators that wrap endpoints in stateful classes (`ObjectsService.putObject(...)` or `new S3Client()`), every operation in `src/request/*.ts` is exported directly as a standalone `defineRequest` / `defineEventStream` / `defineWebSocket` value and called as `await putObject(client, input)` or `await getObject(client({ signal }), input)`. Never wrap operations in a `class` or a namespace object—standalone exports preserve per-call `client(options)` derivation and allow bundlers to tree-shake unused operations when `"sideEffects": false` is set.
   2. **Same-name `struct` + `Infer` exports in `schema/`**: Export both `export const S3Error = struct.object(...)` and `export type S3Error = Infer<typeof S3Error>` so consumers import one identifier for both runtime schemas and TypeScript types.
   3. **Keep `request/*.ts` client-free in both scenarios**: Even inside an application's `src/api/`, never import `apiClient` inside `src/api/request/*.ts`. Keep `createClient(...)` in `src/api/client.ts` so operations remain directly testable with `withHTTPHandle` and reusable across browser singletons and SSR per-request clients.
-  4. **Public SDK package metadata**: When publishing an external SDK package, declare `"@defjs/core": "^0.9.0"` under `peerDependencies` (and `devDependencies` for local tests) with `"type": "module"` and `"sideEffects": false`.
+  4. **Public SDK package metadata**: When publishing an external SDK package, declare `"@ecospec/defjs": "^0.9.0"` under `peerDependencies` (and `devDependencies` for local tests) with `"type": "module"` and `"sideEffects": false`.
 
 ### Best practice: hand-written S3 SDK (`schema/` + `request/` + application consumer)
 
 ```ts
 // src/schema/common.ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const StorageClass = struct.enum([
   "STANDARD",
@@ -766,7 +771,7 @@ export type S3Error = Infer<typeof S3Error>;
 
 ```ts
 // src/schema/object.ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 import { StorageClass } from "./common.ts";
 
 export const ObjectSummary = struct.object({
@@ -793,7 +798,7 @@ export type ListObjectsOutput = Infer<typeof ListObjectsOutput>;
 
 ```ts
 // src/request/objects.ts
-import { defineRequest, struct, type Infer } from "@defjs/core";
+import { defineRequest, struct, type Infer } from "@ecospec/defjs";
 import { S3Error, StorageClass } from "../schema/common.ts";
 import { ListObjectsOutput } from "../schema/object.ts";
 
@@ -885,7 +890,7 @@ import {
   withInterceptors,
   withRetry,
   type DerivableClient,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { getObject, listObjectsV2, putObject } from "@company/s3-sdk";
 
 const s3Client = createClient(
@@ -952,10 +957,10 @@ void main();
 
 ---
 
-## 6. OpenAPI codegen (`@defjs/cli`) and `MessagePort` proxy (`@defjs/core/port`)
+## 6. OpenAPI codegen (`@ecospec/defjs-cli`) and `MessagePort` proxy (`@ecospec/defjs/port`)
 
-- **`@defjs/cli` (dev-only OpenAPI codegen)**: Run `npx @defjs/cli openapi generate` (configured via `defineConfig` in `defjs.config.ts`) or call `generateOpenApi` programmatically. Emits stateless ESM `@defjs/core` definitions (`ts`, `tsx`, `js` + `.d.ts`, `mjs` + `.d.mts`) without binding clients; supports `sync`, `scaffold`, and `--check`. See [docs/integrations/cli](https://defjs.lyz.cloud/llms.mdx/docs/integrations/cli/content.md) and [api/cli](https://defjs.lyz.cloud/llms.mdx/api/cli/content.md).
-- **`@defjs/core/port` & `@defjs/core/port/webext` (Worker, iframe, Electron, and MV3 WebExtension proxies)**: Call `withPortTransport(port)` (or `createPortHTTPHandle` / `createPortSSEHandle` / `createPortWebSocketHandle`) inside sandboxed/UI contexts, and `attachPortHost(port, { allowedOrigins: [...] })` on the privileged host. Hosts fail closed unless `allowedOrigins`, `allowRequest`, or `allowAnyOrigin: true` is supplied, and must call `host.close()` (or `using host = ...`). For MV3 `runtime.Port`, adapt with `fromWebExtPort(() => chrome.runtime.connect(...))` on the client and `fromWebExtPort(rawPort)` on the host. See [docs/port](https://defjs.lyz.cloud/llms.mdx/docs/port/content.md) and [api/port](https://defjs.lyz.cloud/llms.mdx/api/port/content.md).
+- **`@ecospec/defjs-cli` (dev-only OpenAPI codegen)**: Run `npx @ecospec/defjs-cli openapi generate` (configured via `defineConfig` in `defjs.config.ts`) or call `generateOpenApi` programmatically. Emits stateless ESM `@ecospec/defjs` definitions (`ts`, `tsx`, `js` + `.d.ts`, `mjs` + `.d.mts`) without binding clients; supports `sync`, `scaffold`, and `--check`. See [docs/integrations/cli](https://defjs.lyz.cloud/llms.mdx/docs/integrations/cli/content.md) and [api/cli](https://defjs.lyz.cloud/llms.mdx/api/cli/content.md).
+- **`@ecospec/defjs/port` & `@ecospec/defjs/port/webext` (Worker, iframe, Electron, and MV3 WebExtension proxies)**: Call `withPortTransport(port)` (or `createPortHTTPHandle` / `createPortSSEHandle` / `createPortWebSocketHandle`) inside sandboxed/UI contexts, and `attachPortHost(port, { allowedOrigins: [...] })` on the privileged host. Hosts fail closed unless `allowedOrigins`, `allowRequest`, or `allowAnyOrigin: true` is supplied, and must call `host.close()` (or `using host = ...`). For MV3 `runtime.Port`, adapt with `fromWebExtPort(() => chrome.runtime.connect(...))` on the client and `fromWebExtPort(rawPort)` on the host. See [docs/port](https://defjs.lyz.cloud/llms.mdx/docs/port/content.md) and [api/port](https://defjs.lyz.cloud/llms.mdx/api/port/content.md).
 
 ---
 

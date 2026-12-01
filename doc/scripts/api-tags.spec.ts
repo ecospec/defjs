@@ -99,7 +99,7 @@ test("custom tags keep their text and hoisted tags are stored separately", () =>
 test("@see and @exampleFile accept the documented forms", () => {
   expect(seeTarget("{@link Client}")).toBe("Client");
   expect(seeTarget("{@link Client | the client}")).toBe("Client");
-  expect(seeTarget("@defjs/core:Client")).toBe("Client");
+  expect(seeTarget("@ecospec/defjs:Client")).toBe("Client");
   expect(seeTarget("struct.parse")).toBe("struct.parse");
   expect(() => seeTarget("not a target")).toThrow("invalid @see");
   expect(parseExampleFile("examples/api/create-client.ts#example")).toEqual({

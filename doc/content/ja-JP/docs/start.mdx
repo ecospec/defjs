@@ -7,12 +7,12 @@ description: 最初の SDK 操作を export し、別のアプリケーション
 
 このガイドでは、`GET /orders/:id` を定義する SDK モジュールを作成し、それを 2 つの異なるアプリケーションモジュールから呼び出します。1 つはオフラインのモックトランスポートを使用し、もう 1 つは実際のライブ API にリクエストを送信します。
 
-## 1. `@defjs/core` のインストール
+## 1. `@ecospec/defjs` のインストール
 
-`@defjs/core` は依存関係ゼロの ESM パッケージであり、ブラウザ、Bun、Node.js 現行 LTS で動作します。`package.json` に `"type": "module"` が設定されていることを確認してください。
+`@ecospec/defjs` は依存関係ゼロの ESM パッケージであり、ブラウザ、Bun、Node.js 現行 LTS で動作します。`package.json` に `"type": "module"` が設定されていることを確認してください。
 
 ```sh
-bun add @defjs/core
+bun add @ecospec/defjs
 ```
 
 ## 2. SDK の定義とアプリケーションからの呼び出し

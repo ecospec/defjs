@@ -1,5 +1,5 @@
 // #region example
-import type { EventStreamHandle } from "@defjs/core";
+import type { EventStreamHandle } from "@ecospec/defjs";
 
 export async function consume(
   handle: EventStreamHandle<unknown>,

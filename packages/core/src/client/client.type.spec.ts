@@ -13,7 +13,7 @@ import type {
 // @ts-expect-error withWebSocketQueue was removed; endpoint definitions own queue limits
 import { withWebSocketQueue } from "./index";
 
-// @ts-expect-error withXSRF moved to @defjs/core/xsrf
+// @ts-expect-error withXSRF moved to @ecospec/defjs/xsrf
 import { withXSRF } from "./index";
 
 // @ts-expect-error withQueryParamsSerializer was replaced by withQuerySerializer
@@ -176,7 +176,7 @@ type OptionsCases = Expect<
 >;
 void options;
 
-// @ts-expect-error xsrf moved to @defjs/core/xsrf
+// @ts-expect-error xsrf moved to @ecospec/defjs/xsrf
 type RemovedXsrfField = ClientOptions["xsrf"];
 
 // @ts-expect-error withEndpoint expects a string

@@ -1,5 +1,5 @@
 // #region consume
-import type { WebSocketSession } from "@defjs/core";
+import type { WebSocketSession } from "@ecospec/defjs";
 
 export async function consume(
   session: WebSocketSession<unknown, never>,

@@ -51,7 +51,7 @@ Der direkte Aufruf der exportierten Operation (`await getOrder(client, { id: 42 
 Exportiere in `schema/*.ts` sowohl das `struct`-Laufzeit-Schema als auch seinen abgeleiteten TypeScript-Typ unter **demselben Bezeichner**. TypeScript führt Wert- und Typdeklarationen im selben Gültigkeitsbereich zusammen, sodass Aufrufer ein einziges Symbol sowohl für die Laufzeitvalidierung als auch für statische Typannotationen importieren:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

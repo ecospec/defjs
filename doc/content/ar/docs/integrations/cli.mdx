@@ -1,16 +1,16 @@
 ---
 title: أداة CLI ومولّد OpenAPI
-description: ولّد تعريفات @defjs/core عديمة الحالة بصيغة ESM ومخططات struct من مواصفات Swagger 2.0 وOpenAPI 3.0–3.2 باستخدام @defjs/cli.
+description: ولّد تعريفات @ecospec/defjs عديمة الحالة بصيغة ESM ومخططات struct من مواصفات Swagger 2.0 وOpenAPI 3.0–3.2 باستخدام @ecospec/defjs-cli.
 ---
 
 # أداة CLI ومولّد OpenAPI
 
-حزمة `@defjs/cli` هي أداة سطر أوامر لوقت التطوير على Node.js (`>= 22.18.0`) وBun — تُشحَن كحزمة ESM أحادية الملف دون أي اعتماديات وقت تشغيل (مع كون `@defjs/core` اعتمادية نظيرة اختيارية) — تحوّل مواصفات Swagger 2.0 وOpenAPI 3.0–3.2 (عبر `@scalar/openapi-parser` المدمج) إلى تعريفات `@defjs/core` **عديمة الحالة بصيغة ESM** ومخططات `struct` باستخدام طابعة AST مدمجة بمسافة بادئة من فراغين. لا تحتجز الوحدات المولَّدة أي عميل، ولا تنشئ أصنافاً، وتعلّم التصريحات النقية بالتعليق `/*#__PURE__*/`.
+حزمة `@ecospec/defjs-cli` هي أداة سطر أوامر لوقت التطوير على Node.js (`>= 22.18.0`) وBun — تُشحَن كحزمة ESM أحادية الملف دون أي اعتماديات وقت تشغيل (مع كون `@ecospec/defjs` اعتمادية نظيرة اختيارية) — تحوّل مواصفات Swagger 2.0 وOpenAPI 3.0–3.2 (عبر `@scalar/openapi-parser` المدمج) إلى تعريفات `@ecospec/defjs` **عديمة الحالة بصيغة ESM** ومخططات `struct` باستخدام طابعة AST مدمجة بمسافة بادئة من فراغين. لا تحتجز الوحدات المولَّدة أي عميل، ولا تنشئ أصنافاً، وتعلّم التصريحات النقية بالتعليق `/*#__PURE__*/`.
 
 ثبّتها كاعتمادية تطوير:
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 يؤدي تشغيل `defjs` دون وسائط إلى طباعة التعليمات والخروج بنجاح.
@@ -80,8 +80,8 @@ bun add -D @defjs/cli
 ثم شغّل التوليد أو فحوصات الانجراف في CI عبر CLI:
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## الرايات الأساسية وضوابط Defjs

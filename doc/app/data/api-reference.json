@@ -1,6 +1,6 @@
 [
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Balancer",
     "kind": "type",
     "slug": "core/balancer-type",
@@ -31,14 +31,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Client",
     "kind": "type",
     "slug": "core/client-type",
     "source": "packages/core/src/client/client.ts",
     "group": "client",
     "description": "Client value that operations accept.\n\nA client value carries the base configuration and one call's request options. Operations accept it. It is not callable; create one by calling the factory returned by `createClient`. Calling a client value throws a `TypeError` at runtime and fails to compile.\n\nCreate a client value per call. Reusing a value that carries `signal` shares that signal between calls.",
-    "related": ["@defjs/core:createClient", "@defjs/core:RequestOptions"],
+    "related": ["@ecospec/defjs:createClient", "@ecospec/defjs:RequestOptions"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -62,13 +62,13 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientConfig",
     "kind": "type",
     "slug": "core/clientconfig-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
-    "description": "Resolved client configuration after option helpers have been applied.\n\nThe snapshot that `createClient` builds, that every option helper mutates, and that instances from `createClient` hold.\n\nBefore any option applies, `endpoints` is `[]`, `balancer` is a new `pickFirstBalancer()`, `interceptors` is empty, `retry` is undefined (retries disabled), and `http.handle` and `sse.handle` share a default wrapper that resolves `globalThis.fetch` on each call. Replacing Fetch after import affects both defaults. Core can be imported without Fetch; a default HTTP/SSE execution fails with `ENV_UNSUPPORTED` if it is still missing. Custom handles do not require a global Fetch. `webSocket.handle` is `globalThis.WebSocket`, and the other `webSocket` settings are unset. `finalizeHeaders` stays unset; `@defjs/core/xsrf` assigns it for browser XSRF forwarding.",
+    "description": "Resolved client configuration after option helpers have been applied.\n\nThe snapshot that `createClient` builds, that every option helper mutates, and that instances from `createClient` hold.\n\nBefore any option applies, `endpoints` is `[]`, `balancer` is a new `pickFirstBalancer()`, `interceptors` is empty, `retry` is undefined (retries disabled), and `http.handle` and `sse.handle` share a default wrapper that resolves `globalThis.fetch` on each call. Replacing Fetch after import affects both defaults. Core can be imported without Fetch; a default HTTP/SSE execution fails with `ENV_UNSUPPORTED` if it is still missing. Custom handles do not require a global Fetch. `webSocket.handle` is `globalThis.WebSocket`, and the other `webSocket` settings are unset. `finalizeHeaders` stays unset; `@ecospec/defjs/xsrf` assigns it for browser XSRF forwarding.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -183,14 +183,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientOption",
     "kind": "type",
     "slug": "core/clientoption-type",
     "source": "packages/core/src/client/option.ts",
     "group": "client",
     "description": "Function type of the option helpers accepted by `createClient`.\n\nMutates the {@link ClientConfig} that `createClient` is building. Every `with*` helper returns one. `createClient` applies the options in order, so a later option overwrites an earlier one for the same setting, except `withInterceptors`, which appends.",
-    "related": ["@defjs/core:ClientConfig"],
+    "related": ["@ecospec/defjs:ClientConfig"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -214,7 +214,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientOptions",
     "kind": "type",
     "slug": "core/clientoptions-type",
@@ -317,7 +317,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientSSEConfig",
     "kind": "type",
     "slug": "core/clientsseconfig-type",
@@ -357,7 +357,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientSSEOptions",
     "kind": "type",
     "slug": "core/clientsseoptions-type",
@@ -397,7 +397,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ClientWebSocketOptions",
     "kind": "type",
     "slug": "core/clientwebsocketoptions-type",
@@ -455,7 +455,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DerivableClient",
     "kind": "type",
     "slug": "core/derivableclient-type",
@@ -463,9 +463,9 @@
     "group": "client",
     "description": "Callable root client returned by `createClient`.\n\nA factory is a {@link Client} that carries no request options, so it can be passed to an operation directly. Calling it with {@link RequestOptions} returns a plain, non-callable `Client` value for one call and performs no I/O. That value cannot be called again: `client()()` fails to compile and throws a `TypeError` at runtime. `client()` and `client(undefined)` store no request options. `client({})` keeps the empty snapshot produced by reading each top-level field; it is not dropped by inspecting keys.\n\nEach provided field is read once, in declaration order, onto a new options object. A `protocols` array is copied. `heartbeat` copies `intervalMs`, `isAck`, `message`, and `timeoutMs`. `retry` copies `maxRetries`, `delayMs`, `factor`, `maxDelayMs`, `jitter`, `attemptTimeoutMs`, `methods` and `statusCodes` arrays, `retryAfter`, `maxRetryAfterMs`, `shouldRetry`, and `budget`. Missing nested blocks stay `undefined` and do not enable heartbeat or retry. `signal`, `beforeConnect`, and every callback keep their identity. A getter on these fixed fields runs during the call. If it throws, the exception escapes and is not converted into a fault; the factory stays usable.",
     "related": [
-      "@defjs/core:createClient",
-      "@defjs/core:Client",
-      "@defjs/core:RequestOptions"
+      "@ecospec/defjs:createClient",
+      "@ecospec/defjs:Client",
+      "@ecospec/defjs:RequestOptions"
     ],
     "exampleFiles": [],
     "returns": [],
@@ -490,7 +490,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DoneInfo",
     "kind": "type",
     "slug": "core/doneinfo-type",
@@ -539,14 +539,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_NO_CANDIDATE",
     "kind": "constant",
     "slug": "core/err-no-candidate",
     "source": "packages/core/src/balancer/no_candidate.ts",
     "group": "client",
     "description": "Sentinel for an empty candidate list.\n\nBuilt-in balancers return it as `[ERR_NO_CANDIDATE, undefined]`. The runtime\nreports that as `REQ_BUILD_FAILED` and keeps this error as `cause`. It is not\na `FaultCode`. The non-enumerable `Symbol.for(\"defjs.cause.no-endpoint\")`\nbrand lets {@link isNoCandidateCause} recognize the sentinel from another\nCore copy.",
-    "related": ["@defjs/core:isNoCandidateCause"],
+    "related": ["@ecospec/defjs:isNoCandidateCause"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -560,7 +560,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FetchHandle",
     "kind": "type",
     "slug": "core/fetchhandle-type",
@@ -600,14 +600,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRetryContext",
     "kind": "type",
     "slug": "core/httpretrycontext-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
     "description": "What `shouldRetry` receives after a failed HTTP attempt.\n\n`cause` is the fault the attempt returned. `status` is the response status when the attempt got a response, and `headers` holds its response headers. `retryAfterMs` is present for a `429` or `503` response carrying a valid RFC 9110 `Retry-After` header when `retryAfter` is enabled. `retryable` is `true` for a method in `methods` and a failure without a response, a status in `statusCodes` (429, 502, 503, or 504 by default), or an attempt timeout.",
-    "related": ["@defjs/core:RetryOptions"],
+    "related": ["@ecospec/defjs:RetryOptions"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -703,14 +703,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OutlierDetectionOptions",
     "kind": "type",
     "slug": "core/outlierdetectionoptions-type",
     "source": "packages/core/src/balancer/outlier_detection.ts",
     "group": "client",
     "description": "Failure counting that ejects an endpoint for a while, and an optional\napplication-defined health check.\nThe library does not know what healthy means. It counts classified failures,\nejects an endpoint by time, and puts it back when the time is up (or admits\none probe at a time when `halfOpen` is enabled); only `isHealthy` can say\nthat an endpoint is unfit, and only the application supplies it. No timers,\nsettlement grid, or slow start are used.",
-    "related": ["@defjs/core:outlierDetection"],
+    "related": ["@ecospec/defjs:outlierDetection"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -797,14 +797,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "P2cOptions",
     "kind": "type",
     "slug": "core/p2coptions-type",
     "source": "packages/core/src/balancer/p2c.ts",
     "group": "client",
     "description": "Options for {@link p2cBalancer}.",
-    "related": ["@defjs/core:p2cBalancer"],
+    "related": ["@ecospec/defjs:p2cBalancer"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -864,7 +864,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickFaultCode",
     "kind": "type",
     "slug": "core/pickfaultcode-type",
@@ -885,14 +885,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickFirstOptions",
     "kind": "type",
     "slug": "core/pickfirstoptions-type",
     "source": "packages/core/src/balancer/balancer.ts",
     "group": "client",
     "description": "Options for {@link pickFirstBalancer}.",
-    "related": ["@defjs/core:pickFirstBalancer"],
+    "related": ["@ecospec/defjs:pickFirstBalancer"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -934,7 +934,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickInfo",
     "kind": "type",
     "slug": "core/pickinfo-type",
@@ -983,7 +983,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickOutcome",
     "kind": "type",
     "slug": "core/pickoutcome-type",
@@ -1004,7 +1004,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PickResult",
     "kind": "type",
     "slug": "core/pickresult-type",
@@ -1062,7 +1062,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "QuerySerializer",
     "kind": "type",
     "slug": "core/queryserializer-type",
@@ -1093,7 +1093,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestOptions",
     "kind": "type",
     "slug": "core/requestoptions-type",
@@ -1178,14 +1178,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RetryContext",
     "kind": "type",
     "slug": "core/retrycontext-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
     "description": "Failure description passed to `shouldRetry`. Narrow it with `transport`.",
-    "related": ["@defjs/core:RetryOptions"],
+    "related": ["@ecospec/defjs:RetryOptions"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -1199,19 +1199,19 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RetryOptions",
     "kind": "type",
     "slug": "core/retryoptions-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
     "description": "Opt-in retry policy for HTTP, SSE, and WebSocket.\n\nCall {@link withRetry}() or pass `{}` to enable retries with the defaults. Without a policy every call makes one attempt. Per call, `client({ retry })` replaces the client's policy as a whole value.\n\nAfter each failed attempt the policy decides in this order:\n\n1. A caller abort, a manual `close()`, a fatal error such as a mismatched media type, a WebSocket whose constructor throws, and a `ReadableStream` request body end the call. `shouldRetry` is not called.\n2. When `retryAfter` is enabled and a `429` or `503` response carries a valid `Retry-After` delay exceeding `maxRetryAfterMs`, the call ends immediately without calling `shouldRetry` or spending `budget`.\n3. When `maxRetries` retries have been made, the call ends. `shouldRetry` is not called.\n4. `shouldRetry(context)` decides. Without it, `context.retryable` does.\n5. HTTP only: a retry that the `budget` cannot pay for ends the call.\n6. The call waits for the `Retry-After` delay (when present on a `429` or `503` response and enabled, with positive jitter up to `maxRetryAfterMs`) or the exponential backoff delay, then the balancer picks an endpoint again. Every endpoint is a candidate, including the one that just failed, so a single endpoint is tried again after the delay.",
-    "related": ["@defjs/core:withRetry"],
+    "related": ["@ecospec/defjs:withRetry"],
     "exampleFiles": [
       {
         "path": "examples/client/http-retry.ts",
         "region": "example",
-        "code": "import {\n  createClient,\n  defineRequest,\n  pickFirstBalancer,\n  struct,\n  withEndpoint,\n  withBalancer,\n  withRetry,\n} from \"@defjs/core\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n});\nconst client = createClient(\n  withEndpoint(\"https://api-us.example.com\", \"https://api-eu.example.com\"),\n  withBalancer(pickFirstBalancer({ failbackMs: 30_000 })),\n  withRetry({\n    maxRetries: 2,\n    attemptTimeoutMs: 2_000,\n    delayMs: 500,\n    maxDelayMs: 5_000,\n    // The default retries a connection failure, a 429, 502, 503, or 504, and a timeout.\n    // This policy also retries a 408 Request Timeout and leaves every other decision to the default.\n    shouldRetry: (context) =>\n      context.retryable ||\n      (context.transport === \"http\" && context.status === 408),\n    budget: {\n      percentCanRetry: 0.2,\n      minRetriesPerSecond: 10,\n      ttlMs: 10_000,\n    },\n  }),\n);\nasync function main() {\n  const [err, order] = await getOrder(\n    client({ signal: AbortSignal.timeout(5_000) }),\n    { id: 1 },\n  );\n  if (err) {\n    console.error(err.code);\n    return;\n  }\n  console.log(order.status);\n}\nvoid main();"
+        "code": "import {\n  createClient,\n  defineRequest,\n  pickFirstBalancer,\n  struct,\n  withEndpoint,\n  withBalancer,\n  withRetry,\n} from \"@ecospec/defjs\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n});\nconst client = createClient(\n  withEndpoint(\"https://api-us.example.com\", \"https://api-eu.example.com\"),\n  withBalancer(pickFirstBalancer({ failbackMs: 30_000 })),\n  withRetry({\n    maxRetries: 2,\n    attemptTimeoutMs: 2_000,\n    delayMs: 500,\n    maxDelayMs: 5_000,\n    // The default retries a connection failure, a 429, 502, 503, or 504, and a timeout.\n    // This policy also retries a 408 Request Timeout and leaves every other decision to the default.\n    shouldRetry: (context) =>\n      context.retryable ||\n      (context.transport === \"http\" && context.status === 408),\n    budget: {\n      percentCanRetry: 0.2,\n      minRetriesPerSecond: 10,\n      ttlMs: 10_000,\n    },\n  }),\n);\nasync function main() {\n  const [err, order] = await getOrder(\n    client({ signal: AbortSignal.timeout(5_000) }),\n    { id: 1 },\n  );\n  if (err) {\n    console.error(err.code);\n    return;\n  }\n  console.log(order.status);\n}\nvoid main();"
       }
     ],
     "returns": [],
@@ -1335,14 +1335,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RoundRobinOptions",
     "kind": "type",
     "slug": "core/roundrobinoptions-type",
     "source": "packages/core/src/balancer/balancer.ts",
     "group": "client",
     "description": "Options for {@link roundRobinBalancer}.",
-    "related": ["@defjs/core:roundRobinBalancer"],
+    "related": ["@ecospec/defjs:roundRobinBalancer"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -1375,14 +1375,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSERetryContext",
     "kind": "type",
     "slug": "core/sseretrycontext-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
     "description": "What `shouldRetry` receives after an SSE handshake or stream failed.\n\n`cause` is the failure: an `HTTP_STATUS` fault for a non-2xx handshake, otherwise the error that ended the attempt. `retryable` is `true` for a method in `methods` and a handshake network failure, a handshake status in `statusCodes` (429, 502, 503, or 504 by default), an attempt timeout, or a network error after the stream opened. A normal end of the stream never retries.",
-    "related": ["@defjs/core:RetryOptions"],
+    "related": ["@ecospec/defjs:RetryOptions"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -1487,7 +1487,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandle",
     "kind": "type",
     "slug": "core/websockethandle-type",
@@ -1518,7 +1518,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandleConstructor",
     "kind": "type",
     "slug": "core/websockethandleconstructor-type",
@@ -1549,14 +1549,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketRetryContext",
     "kind": "type",
     "slug": "core/websocketretrycontext-type",
     "source": "packages/core/src/client/config.ts",
     "group": "client",
     "description": "What `shouldRetry` receives after a WebSocket closed without `session.close()`.\n\n`cause` is the connection error, or `undefined` for a clean close. `code`, `reason`, and `wasClean` come from the close event and are `undefined` when none was observed, for example after a heartbeat timeout or an attempt timeout. `retryable` is always `true`: a close the caller did not request is retried by default, including a connection that never opened.",
-    "related": ["@defjs/core:RetryOptions"],
+    "related": ["@ecospec/defjs:RetryOptions"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -1634,7 +1634,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createClient",
     "kind": "function",
     "slug": "core/createclient",
@@ -1642,16 +1642,16 @@
     "group": "client",
     "description": "Creates a Defjs {@link DerivableClient} from option helpers.\n\nOptions apply in order: a later option overwrites an earlier one for the same setting, and interceptors accumulate. Prefer creating the client inside the request boundary when interceptors close over auth or tenants. Balancer state (sticky endpoint, ejections, load) and the retry budget belong to the client, so a client created per request starts them fresh. Creating the client once and deriving per-call values keeps both; passing one shared balancer to `withBalancer` keeps the balancer state only. Default HTTP/SSE fetch availability is checked when an operation invokes transport.\n\nThe returned factory is a function. Calling it with {@link RequestOptions} returns a {@link Client} value for one call and performs no I/O; see {@link DerivableClient} for how request fields are captured. The factory itself is also a `Client` and carries no request options, so it can be passed to an operation directly. The base configuration is shared by every client value and is not frozen at runtime. It is fixed by convention: nothing in the library changes it, and applications should not either. Standard option helpers copy the fixed records they own when they are applied. A custom {@link ClientOption} may still retain a reference.",
     "related": [
-      "@defjs/core:DerivableClient",
-      "@defjs/core:Client",
-      "@defjs/core:ClientOption",
-      "@defjs/core:RequestOptions"
+      "@ecospec/defjs:DerivableClient",
+      "@ecospec/defjs:Client",
+      "@ecospec/defjs:ClientOption",
+      "@ecospec/defjs:RequestOptions"
     ],
     "exampleFiles": [
       {
         "path": "examples/api/create-client.ts",
         "region": "example",
-        "code": "import { createClient, withEndpoint } from \"@defjs/core\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));"
+        "code": "import { createClient, withEndpoint } from \"@ecospec/defjs\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));"
       }
     ],
     "returns": [
@@ -1678,14 +1678,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isNoCandidateCause",
     "kind": "function",
     "slug": "core/isnocandidatecause",
     "source": "packages/core/src/balancer/no_candidate.ts",
     "group": "client",
     "description": "Whether `cause` is {@link ERR_NO_CANDIDATE}, including a copy from another Core build.\n\nReturns `true` when `cause` carries the non-enumerable\n`Symbol.for(\"defjs.cause.no-endpoint\")` brand. Other values return `false`.\nPass `fault.cause`; this does not unwrap faults.",
-    "related": ["@defjs/core:ERR_NO_CANDIDATE"],
+    "related": ["@ecospec/defjs:ERR_NO_CANDIDATE"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -1709,7 +1709,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "outlierDetection",
     "kind": "function",
     "slug": "core/outlierdetection",
@@ -1717,9 +1717,9 @@
     "group": "client",
     "description": "Wraps a strategy with consecutive-failure ejection by time.\nFive attributed failures eject an endpoint by default. The penalty is the\nminimum penalty (1s by default) times the penalty level, so successive\nejections last 1s, 2s, 3s and so on; uniform positive jitter of up to 0.5\ntimes the base is added, and the total caps at 60s. By default (`halfOpen:\nfalse`), when the time is up the endpoint is selectable again for every\ncaller; setting `halfOpen: true` admits only one trial request at a time\nafter penalty expiry, restoring full traffic on success or immediately\nre-ejecting on failure. As in gRPC outlier detection (gRFC A50) a success\nnever clears the penalty level: every ejection raises it by one and every ten\nseconds without one lowers it by one, evaluated when the endpoint is next\nused. An endpoint that accepts a connection and then drops it is therefore\nejected for longer each time, as long as its failures return faster than one\nlevel decays.\nEvery classified failure code fails by default, including NET_TIMEOUT and\nNET_BODY_INCOMPLETE, as Envoy's consecutive 5xx and gRPC outlier detection\ncount timeouts and resets; `isFailure` replaces that rule. An attempted\noutcome without a code resets the streak; unattributed attempts leave it\nunchanged. The outcome of an attempt that began before an\nejection, or while the endpoint was ejected, is ignored even if it arrives\nafter the endpoint is selectable again, so late results do not eject it anew.\nThe child receives the filtered candidates as `endpoints` and the unfiltered\n`members`, so ejection does not look like a membership change to it.\n`isHealthy`, when supplied, is the only health judgement and combines with\nejection by AND: it can keep an endpoint out, and `true` cannot let an ejected\nendpoint in. If it rejects every endpoint that is not ejected, it is ignored\nfor that pick. If every endpoint is ejected (or waiting on an in-flight\nhalf-open probe), the original current list is used (Finagle panic mode).\n`maxEjectionPercent` defaults to `100` (no quota); lowering it caps how many\nendpoints may be ejected simultaneously. All callbacks are synchronous; no\ntimer is created. Configuration is captured at construction.\nHistory holds at least 256 endpoints, and at least the current list, shared\nacross endpoint lists. LRU clean or expired states are evicted first, then\npartial failure sequences, then the oldest protected state only if every\nretained endpoint is ejected. Temporary candidate exclusion does not itself\nerase a penalty.",
     "related": [
-      "@defjs/core:OutlierDetectionOptions",
-      "@defjs/core:roundRobinBalancer",
-      "@defjs/core:p2cBalancer"
+      "@ecospec/defjs:OutlierDetectionOptions",
+      "@ecospec/defjs:roundRobinBalancer",
+      "@ecospec/defjs:p2cBalancer"
     ],
     "exampleFiles": [],
     "returns": ["An independent wrapper."],
@@ -1753,7 +1753,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "p2cBalancer",
     "kind": "function",
     "slug": "core/p2cbalancer",
@@ -1761,9 +1761,9 @@
     "group": "client",
     "description": "Samples candidates without replacement and selects the least loaded draw.\n\nDefaults to two choices and PeakEwma load: decaying RTT times (pending + 1).\n`load: \"pending\"` selects the fewest in-flight attempts in the sample. Ties\nfavor the first draw. `choiceCount` is at least 2, capped at 10.\n`defaultRttMs` defaults to 30 and `decayMs` to 10000 (Linkerd). Pending is reserved when `pick` selects the endpoint, so\nconcurrent picks in one tick see each other, and releases at `end`, the\nbeginning of a peer response (tower CompleteOnResponse), or at `done` when no\nresponse began. RTT is the real start-to-end duration for every transport,\nincluding failures. Higher samples replace the estimate; lower samples blend\nexponentially, as in tower PeakEwma. Idle estimates decay toward zero. A done\nwithout end creates no sample. Health filtering is off by default; with\n`outlierDetection: {}` it ejects quickly failing endpoints. There is no\nsynthetic failure penalty.\nUnlike Envoy and gRPC A48, draws are without replacement.\nLoad history keeps at least 256 endpoints, and at least the current members, in\nLRU order, evicting idle entries first; an in-flight entry is evicted only if\nall retained entries are busy. Evicted endpoints restart from the configured\ninitial estimate.",
     "related": [
-      "@defjs/core:P2cOptions",
-      "@defjs/core:outlierDetection",
-      "@defjs/core:roundRobinBalancer"
+      "@ecospec/defjs:P2cOptions",
+      "@ecospec/defjs:outlierDetection",
+      "@ecospec/defjs:roundRobinBalancer"
     ],
     "exampleFiles": [],
     "returns": ["A new independent balancer."],
@@ -1788,14 +1788,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "pickFirstBalancer",
     "kind": "function",
     "slug": "core/pickfirstbalancer",
     "source": "packages/core/src/balancer/balancer.ts",
     "group": "client",
     "description": "Sticky failover balancer. The default when a client sets no balancer.\n\nUses the first endpoint until `done` reports\n`{ attempted: true, code: \"NET_UNREACHABLE\" }` or `NET_UNAVAILABLE` for the\nendpoint that is still sticky. The next `pick` then moves\nto the following endpoint and wraps to the first. Other results, including timeouts and\n`attempted: false`, keep the current endpoint. Overlapping failures advance\none step: a `done` that finds the sticky endpoint already changed does nothing.\n\nOrder and the sticky endpoint follow `members`. When the sticky endpoint is\nnot among this pick's `endpoints`, as when a wrapper filters candidates, the\npick takes the next candidate after it in member order without moving it, so\na narrowed pick never changes where later calls go. Only a sticky endpoint missing from `members`\nresets the order to the first.\n\n`shuffle: true` assigns each endpoint a random sort key on first sight and\nsticks to that order. Keys survive a shorter endpoint list. The default is\n`false`. Shuffle history keeps at least 256 endpoints, and at least the\ncurrent members, in least-recently-used order; a forgotten endpoint gets a new\nrandom key when it returns.\n\n`failbackMs`, when set, returns to the first endpoint by time\nalone: once the sticky endpoint has been away from the first for that long, the\nnext pick whose candidates include the first selects it and makes it sticky\nagain. Nothing judges whether the first endpoint has recovered. If it fails\nagain, the ordinary advance rule above moves on and the time starts anew.\nChoose an interval longer than the time between picks, such as a reconnect\ndelay, or every pick returns to the first endpoint. No background timer is\ncreated.\n\nEvery successful `pick` returns `done`. An empty candidate list returns\n`[ERR_NO_CANDIDATE, undefined]`.\n\nHealth filtering is off by default. Supply `outlierDetection: {}` to enable\ndefault ejection, or configure its thresholds and application health function.",
-    "related": ["@defjs/core:PickFirstOptions"],
+    "related": ["@ecospec/defjs:PickFirstOptions"],
     "exampleFiles": [],
     "returns": ["A new balancer. Each call has its own sticky endpoint."],
     "throws": [],
@@ -1819,14 +1819,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "roundRobinBalancer",
     "kind": "function",
     "slug": "core/roundrobinbalancer",
     "source": "packages/core/src/balancer/balancer.ts",
     "group": "client",
     "description": "Round-robin balancer, with nginx smooth weighting when `weights` is set.\n\nWithout `weights`, a counter starts at a random `uint32` and each `pick`\nreturns `endpoints[counter % length]`, then increments the counter modulo\n2^32. With `weights`, each pick adds an endpoint's weight to its current\nvalue, selects the highest value (earlier candidate on a tie), and subtracts\nthe total weight of this candidate list. Members left out of this pick's\ncandidates keep their current value, as nginx skips a peer that is down. A\nmissing weight is 1. Weights for endpoints not in the list are ignored.\nSelection and the cleanup of current values for endpoints that left the\nmembers take O(member count + candidate count) work per pick. Extreme weights\nare scaled to avoid overflow; ratios below floating-point precision may round\nto zero. Finite positive weights never produce a non-candidate selection.\n\nWithout `weights`, every pick advances the counter, including a pick made for\na retry or a stream reconnect. Without `outlierDetection`, and with calls\nthat run one after another, an endpoint that fails persistently therefore\nreceives more than 1/n of the first attempts. With exactly two endpoints and\nretries enabled it receives all of them, so every call needs one retry.\nConcurrent calls interleave their picks and break this pattern.\n\nHealth filtering is off by default, so successful picks omit `done`. Supply\n`outlierDetection: {}` to enable it: five consecutive attributed failures then\neject an endpoint temporarily. An empty\ncandidate list returns `[ERR_NO_CANDIDATE, undefined]`.",
-    "related": ["@defjs/core:RoundRobinOptions"],
+    "related": ["@ecospec/defjs:RoundRobinOptions"],
     "exampleFiles": [],
     "returns": [
       "A new balancer. Each call has its own counter and weight state."
@@ -1852,7 +1852,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withBalancer",
     "kind": "function",
     "slug": "core/withbalancer",
@@ -1883,7 +1883,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withCredentials",
     "kind": "function",
     "slug": "core/withcredentials",
@@ -1914,7 +1914,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withEndpoint",
     "kind": "function",
     "slug": "core/withendpoint",
@@ -1945,7 +1945,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withHTTPHandle",
     "kind": "function",
     "slug": "core/withhttphandle",
@@ -1976,7 +1976,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withHeaders",
     "kind": "function",
     "slug": "core/withheaders",
@@ -2007,7 +2007,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withInterceptors",
     "kind": "function",
     "slug": "core/withinterceptors",
@@ -2038,7 +2038,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withQuerySerializer",
     "kind": "function",
     "slug": "core/withqueryserializer",
@@ -2069,19 +2069,19 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withRetry",
     "kind": "function",
     "slug": "core/withretry",
     "source": "packages/core/src/client/option.ts",
     "group": "client",
     "description": "Enables retries for HTTP, SSE, and WebSocket, with backoff and an optional policy function.\n\nRetries are opt-in: without this option every call makes one attempt, and an HTTP call creates no retry budget. Calling it with no argument or `{}` enables the defaults: 3 retries after the first attempt, a 1000 ms delay that doubles per retry up to 30000 ms, and jitter of 0.2. The same options apply to every transport; see {@link RetryOptions} for the decision order after a failure and for what counts as a retryable failure on each one.\n\n- HTTP retries a method in `methods` when the attempt got no response, got a status in `statusCodes` (429, 502, 503, or 504 by default), or ran out of `attemptTimeoutMs`. Each retry rebuilds the request, reruns the complete interceptor chain, and lets the balancer pick again from every endpoint, so a single endpoint is tried again after the delay. Local failures before Fetch starts are not retried. Retry eligibility checks every method actually sent by the attempt, after interceptor rewrites; with no transport invocation it uses the defined method. A `budget` limits how many retries the client can make.\n- SSE retries a method in `methods` after a handshake network failure, a handshake status in `statusCodes` (429, 502, 503, or 504 by default), an attempt timeout, or a network error after the stream opened. Normal EOF ends the stream. The `retry:` field of the server replaces `delayMs`, and the next attempt sends `Last-Event-ID`. A successful handshake resets the count.\n- WebSocket retries every close that `session.close()` did not request, including a connection that never opened and a heartbeat timeout. A successful `open` resets the count.\n- A `ReadableStream` request body, a caller abort, a manual close, and fatal errors end the call without a retry and without calling `shouldRetry`.\n\nCallers that need a time limit without retries use `withRetry({ maxRetries: 0, attemptTimeoutMs })`. The signal of the caller covers all attempts and waits. A later `withRetry` replaces the policy as a whole, and passing `undefined` is the same as passing `{}`; pass `{ maxRetries: 0 }` to turn retries off after enabling them. The `methods` and `statusCodes` arrays and the `budget` record are copied when the option is applied. A request option `retry` replaces this policy for one call, except `budget`, which stays with the client.",
-    "related": ["@defjs/core:RetryOptions"],
+    "related": ["@ecospec/defjs:RetryOptions"],
     "exampleFiles": [
       {
         "path": "examples/client/http-retry.ts",
         "region": "example",
-        "code": "import {\n  createClient,\n  defineRequest,\n  pickFirstBalancer,\n  struct,\n  withEndpoint,\n  withBalancer,\n  withRetry,\n} from \"@defjs/core\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n});\nconst client = createClient(\n  withEndpoint(\"https://api-us.example.com\", \"https://api-eu.example.com\"),\n  withBalancer(pickFirstBalancer({ failbackMs: 30_000 })),\n  withRetry({\n    maxRetries: 2,\n    attemptTimeoutMs: 2_000,\n    delayMs: 500,\n    maxDelayMs: 5_000,\n    // The default retries a connection failure, a 429, 502, 503, or 504, and a timeout.\n    // This policy also retries a 408 Request Timeout and leaves every other decision to the default.\n    shouldRetry: (context) =>\n      context.retryable ||\n      (context.transport === \"http\" && context.status === 408),\n    budget: {\n      percentCanRetry: 0.2,\n      minRetriesPerSecond: 10,\n      ttlMs: 10_000,\n    },\n  }),\n);\nasync function main() {\n  const [err, order] = await getOrder(\n    client({ signal: AbortSignal.timeout(5_000) }),\n    { id: 1 },\n  );\n  if (err) {\n    console.error(err.code);\n    return;\n  }\n  console.log(order.status);\n}\nvoid main();"
+        "code": "import {\n  createClient,\n  defineRequest,\n  pickFirstBalancer,\n  struct,\n  withEndpoint,\n  withBalancer,\n  withRetry,\n} from \"@ecospec/defjs\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n});\nconst client = createClient(\n  withEndpoint(\"https://api-us.example.com\", \"https://api-eu.example.com\"),\n  withBalancer(pickFirstBalancer({ failbackMs: 30_000 })),\n  withRetry({\n    maxRetries: 2,\n    attemptTimeoutMs: 2_000,\n    delayMs: 500,\n    maxDelayMs: 5_000,\n    // The default retries a connection failure, a 429, 502, 503, or 504, and a timeout.\n    // This policy also retries a 408 Request Timeout and leaves every other decision to the default.\n    shouldRetry: (context) =>\n      context.retryable ||\n      (context.transport === \"http\" && context.status === 408),\n    budget: {\n      percentCanRetry: 0.2,\n      minRetriesPerSecond: 10,\n      ttlMs: 10_000,\n    },\n  }),\n);\nasync function main() {\n  const [err, order] = await getOrder(\n    client({ signal: AbortSignal.timeout(5_000) }),\n    { id: 1 },\n  );\n  if (err) {\n    console.error(err.code);\n    return;\n  }\n  console.log(order.status);\n}\nvoid main();"
       }
     ],
     "returns": ["An option that writes `config.retry`."],
@@ -2106,7 +2106,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withSSEHandle",
     "kind": "function",
     "slug": "core/withssehandle",
@@ -2137,7 +2137,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withSSEOnInvalidEvent",
     "kind": "function",
     "slug": "core/withsseoninvalidevent",
@@ -2168,7 +2168,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketBeforeConnect",
     "kind": "function",
     "slug": "core/withwebsocketbeforeconnect",
@@ -2199,7 +2199,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketHandle",
     "kind": "function",
     "slug": "core/withwebsockethandle",
@@ -2230,7 +2230,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketHeartbeat",
     "kind": "function",
     "slug": "core/withwebsocketheartbeat",
@@ -2261,7 +2261,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "withWebSocketProtocols",
     "kind": "function",
     "slug": "core/withwebsocketprotocols",
@@ -2292,7 +2292,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BuilderInput",
     "kind": "type",
     "slug": "core/builderinput-type",
@@ -2313,7 +2313,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodedResponse",
     "kind": "type",
     "slug": "core/decodedresponse-type",
@@ -2389,7 +2389,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpAwaitResult",
     "kind": "type",
     "slug": "core/httpawaitresult-type",
@@ -2410,7 +2410,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpExecuteOptions",
     "kind": "type",
     "slug": "core/httpexecuteoptions-type",
@@ -2431,7 +2431,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpMeta",
     "kind": "type",
     "slug": "core/httpmeta-type",
@@ -2498,7 +2498,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpProgressEvent",
     "kind": "type",
     "slug": "core/httpprogressevent-type",
@@ -2547,7 +2547,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpProgressFn",
     "kind": "type",
     "slug": "core/httpprogressfn-type",
@@ -2578,7 +2578,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRequest",
     "kind": "type",
     "slug": "core/httprequest-type",
@@ -2753,7 +2753,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpRequestShape",
     "kind": "type",
     "slug": "core/httprequestshape-type",
@@ -2811,7 +2811,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpResponse",
     "kind": "type",
     "slug": "core/httpresponse-type",
@@ -2887,7 +2887,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpResponseType",
     "kind": "type",
     "slug": "core/httpresponsetype-type",
@@ -2908,7 +2908,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "MakeResponseOptions",
     "kind": "type",
     "slug": "core/makeresponseoptions-type",
@@ -2984,7 +2984,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestDefinition",
     "kind": "type",
     "slug": "core/requestdefinition-type",
@@ -3069,7 +3069,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestEndpoint",
     "kind": "type",
     "slug": "core/requestendpoint-type",
@@ -3109,7 +3109,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestErrorData",
     "kind": "type",
     "slug": "core/requesterrordata-type",
@@ -3130,7 +3130,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RequestSuccessData",
     "kind": "type",
     "slug": "core/requestsuccessdata-type",
@@ -3151,7 +3151,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UseRequestConfig",
     "kind": "type",
     "slug": "core/userequestconfig-type",
@@ -3209,7 +3209,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createResolvedRequestUrl",
     "kind": "function",
     "slug": "core/createresolvedrequesturl",
@@ -3258,7 +3258,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineRequest",
     "kind": "function",
     "slug": "core/definerequest",
@@ -3270,7 +3270,7 @@
       {
         "path": "examples/api/define-request.ts",
         "region": "example",
-        "code": "import { defineRequest, struct } from \"@defjs/core\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n  error: struct.object({ message: struct.string() }),\n});"
+        "code": "import { defineRequest, struct } from \"@ecospec/defjs\";\n\nconst getOrder = defineRequest({\n  method: \"GET\",\n  path: \"/orders/:id\",\n  input: struct.object({ id: struct.number() }),\n  builder: (input) => ({ path: input }),\n  output: struct.object({ id: struct.number(), status: struct.string() }),\n  error: struct.object({ message: struct.string() }),\n});"
       }
     ],
     "returns": [
@@ -3302,7 +3302,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "fetchHandler",
     "kind": "function",
     "slug": "core/fetchhandler",
@@ -3344,7 +3344,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "makeResponse",
     "kind": "function",
     "slug": "core/makeresponse",
@@ -3375,7 +3375,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamCloseInfo",
     "kind": "type",
     "slug": "core/eventstreamcloseinfo-type",
@@ -3396,7 +3396,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamData",
     "kind": "type",
     "slug": "core/eventstreamdata-type",
@@ -3417,7 +3417,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamDefinition",
     "kind": "type",
     "slug": "core/eventstreamdefinition-type",
@@ -3511,7 +3511,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamEndpoint",
     "kind": "type",
     "slug": "core/eventstreamendpoint-type",
@@ -3551,7 +3551,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamExecuteOptions",
     "kind": "type",
     "slug": "core/eventstreamexecuteoptions-type",
@@ -3591,7 +3591,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamFaultCode",
     "kind": "type",
     "slug": "core/eventstreamfaultcode-type",
@@ -3612,7 +3612,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamHandle",
     "kind": "type",
     "slug": "core/eventstreamhandle-type",
@@ -3670,7 +3670,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamOpenInfo",
     "kind": "type",
     "slug": "core/eventstreamopeninfo-type",
@@ -3710,7 +3710,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStreamRequestShape",
     "kind": "type",
     "slug": "core/eventstreamrequestshape-type",
@@ -3731,7 +3731,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "EventStructs",
     "kind": "type",
     "slug": "core/eventstructs-type",
@@ -3752,7 +3752,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StreamAwaitResult",
     "kind": "type",
     "slug": "core/streamawaitresult-type",
@@ -3773,7 +3773,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineEventStream",
     "kind": "function",
     "slug": "core/defineeventstream",
@@ -3785,7 +3785,7 @@
       {
         "path": "examples/api/define-event-stream.ts",
         "region": "example",
-        "code": "import { defineEventStream, struct } from \"@defjs/core\";\n\nconst deployEvents = defineEventStream({\n  path: \"/deployments/events\",\n  events: { line: struct.object({ text: struct.string() }) },\n});"
+        "code": "import { defineEventStream, struct } from \"@ecospec/defjs\";\n\nconst deployEvents = defineEventStream({\n  path: \"/deployments/events\",\n  events: { line: struct.object({ text: struct.string() }) },\n});"
       }
     ],
     "returns": [
@@ -3812,7 +3812,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ManualSocketCloseReason",
     "kind": "type",
     "slug": "core/manualsocketclosereason-type",
@@ -3861,7 +3861,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SocketAwaitResult",
     "kind": "type",
     "slug": "core/socketawaitresult-type",
@@ -3882,7 +3882,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SocketLifecycleOutcome",
     "kind": "type",
     "slug": "core/socketlifecycleoutcome-type",
@@ -3940,7 +3940,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UseWebSocketConfig",
     "kind": "type",
     "slug": "core/usewebsocketconfig-type",
@@ -4007,7 +4007,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketCloseInfo",
     "kind": "type",
     "slug": "core/websocketcloseinfo-type",
@@ -4028,7 +4028,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketConnectionInfo",
     "kind": "type",
     "slug": "core/websocketconnectioninfo-type",
@@ -4086,7 +4086,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketDefinition",
     "kind": "type",
     "slug": "core/websocketdefinition-type",
@@ -4180,7 +4180,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketEndpoint",
     "kind": "type",
     "slug": "core/websocketendpoint-type",
@@ -4220,14 +4220,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketExecuteOptions",
     "kind": "type",
     "slug": "core/websocketexecuteoptions-type",
     "source": "packages/core/src/web_socket/web_socket.ts",
     "group": "web-socket",
     "description": "WebSocket fields read from {@link RequestOptions} for one call.\n\nSee {@link UseWebSocketConfig}. `heartbeat` callbacks are not inferred from the operation; narrow `unknown` messages yourself.",
-    "related": ["@defjs/core:WebSocketHeartbeatConfig"],
+    "related": ["@ecospec/defjs:WebSocketHeartbeatConfig"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -4241,7 +4241,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHeartbeatConfig",
     "kind": "type",
     "slug": "core/websocketheartbeatconfig-type",
@@ -4262,7 +4262,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketIncomingData",
     "kind": "type",
     "slug": "core/websocketincomingdata-type",
@@ -4283,7 +4283,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketOutgoingData",
     "kind": "type",
     "slug": "core/websocketoutgoingdata-type",
@@ -4304,7 +4304,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketRequestShape",
     "kind": "type",
     "slug": "core/websocketrequestshape-type",
@@ -4362,7 +4362,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketSession",
     "kind": "type",
     "slug": "core/websocketsession-type",
@@ -4474,7 +4474,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketState",
     "kind": "type",
     "slug": "core/websocketstate-type",
@@ -4495,7 +4495,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "defineWebSocket",
     "kind": "function",
     "slug": "core/definewebsocket",
@@ -4507,7 +4507,7 @@
       {
         "path": "examples/api/define-web-socket.ts",
         "region": "example",
-        "code": "import { defineWebSocket, struct } from \"@defjs/core\";\n\nconst quotes = defineWebSocket({\n  path: \"/quotes\",\n  protocols: [\"quotes.v1\"],\n  incoming: struct.object({\n    type: struct.literal(\"tick\"),\n    symbol: struct.string(),\n    price: struct.number(),\n  }),\n  outgoing: struct.object({\n    type: struct.literal(\"subscribe\"),\n    symbol: struct.string(),\n  }),\n});"
+        "code": "import { defineWebSocket, struct } from \"@ecospec/defjs\";\n\nconst quotes = defineWebSocket({\n  path: \"/quotes\",\n  protocols: [\"quotes.v1\"],\n  incoming: struct.object({\n    type: struct.literal(\"tick\"),\n    symbol: struct.string(),\n    price: struct.number(),\n  }),\n  outgoing: struct.object({\n    type: struct.literal(\"subscribe\"),\n    symbol: struct.string(),\n  }),\n});"
       }
     ],
     "returns": [
@@ -4534,7 +4534,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "AnyFault",
     "kind": "type",
     "slug": "core/anyfault-type",
@@ -4555,7 +4555,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodeFault",
     "kind": "type",
     "slug": "core/decodefault-type",
@@ -4604,7 +4604,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DecodeFaultCode",
     "kind": "type",
     "slug": "core/decodefaultcode-type",
@@ -4625,7 +4625,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_ABORTED",
     "kind": "constant",
     "slug": "core/err-aborted-type",
@@ -4646,7 +4646,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ERR_TIMEOUT",
     "kind": "constant",
     "slug": "core/err-timeout-type",
@@ -4667,7 +4667,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Fault",
     "kind": "type",
     "slug": "core/fault-type",
@@ -4679,7 +4679,7 @@
       {
         "path": "examples/api/fault.ts",
         "region": "example",
-        "code": "import { StructError, type Fault } from \"@defjs/core\";\n\nfunction logFault(fault: Fault): void {\n  console.error(String(fault), { code: fault.code });\n  if (fault.cause instanceof StructError) {\n    console.error(fault.cause.prettify());\n  }\n}"
+        "code": "import { StructError, type Fault } from \"@ecospec/defjs\";\n\nfunction logFault(fault: Fault): void {\n  console.error(String(fault), { code: fault.code });\n  if (fault.cause instanceof StructError) {\n    console.error(fault.cause.prettify());\n  }\n}"
       }
     ],
     "returns": [],
@@ -4699,7 +4699,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultClass",
     "kind": "type",
     "slug": "core/faultclass-type",
@@ -4725,7 +4725,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultCode",
     "kind": "type",
     "slug": "core/faultcode-type",
@@ -4746,7 +4746,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FaultOf",
     "kind": "type",
     "slug": "core/faultof-type",
@@ -4772,7 +4772,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpStatusFault",
     "kind": "type",
     "slug": "core/httpstatusfault-type",
@@ -4793,7 +4793,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpStatusFaultOf",
     "kind": "type",
     "slug": "core/httpstatusfaultof-type",
@@ -4851,7 +4851,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreflightFault",
     "kind": "type",
     "slug": "core/preflightfault-type",
@@ -4891,7 +4891,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreflightFaultCode",
     "kind": "type",
     "slug": "core/preflightfaultcode-type",
@@ -4912,7 +4912,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createDecodeFault",
     "kind": "function",
     "slug": "core/createdecodefault",
@@ -4961,7 +4961,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createHttpStatusFault",
     "kind": "function",
     "slug": "core/createhttpstatusfault",
@@ -4992,7 +4992,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createNetworkFault",
     "kind": "function",
     "slug": "core/createnetworkfault",
@@ -5032,7 +5032,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createPreflightFault",
     "kind": "function",
     "slug": "core/createpreflightfault",
@@ -5081,7 +5081,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createUndecodedHttpStatusFault",
     "kind": "function",
     "slug": "core/createundecodedhttpstatusfault",
@@ -5112,14 +5112,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isAbortCause",
     "kind": "function",
     "slug": "core/isabortcause",
     "source": "packages/core/src/error/cause.ts",
     "group": "errors",
     "description": "Whether `cause` is caller cancellation, across Core copies and platform abort errors.\n\nReturns `true` for an `Error` carrying the non-enumerable\n`Symbol.for('defjs.cause.aborted')` brand, including `ERR_ABORTED` from\nanother Core copy, or a `DOMException` named `AbortError`. An ordinary\nunbranded `Error` with that name does not match. Other values return `false`.\n\nPass the underlying `fault.cause`; this function does not unwrap faults.\n`createNetworkFault` uses this check to select `NET_ABORTED`. OpenTelemetry\nuses it to treat caller cancellation as no failure while preserving timeouts as failures.",
-    "related": ["@defjs/core:ERR_ABORTED", "@defjs/core:isTimeoutCause"],
+    "related": ["@ecospec/defjs:ERR_ABORTED", "@ecospec/defjs:isTimeoutCause"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -5143,14 +5143,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "isTimeoutCause",
     "kind": "function",
     "slug": "core/istimeoutcause",
     "source": "packages/core/src/error/cause.ts",
     "group": "errors",
     "description": "Whether `cause` is a timeout, across Core copies and platform timeout errors.\n\nReturns `true` for an `Error` carrying the non-enumerable\n`Symbol.for('defjs.cause.timeout')` brand, including `ERR_TIMEOUT` from\nanother Core copy, or a `DOMException` or `Error` named `TimeoutError`.\nOther values return `false`.\n\nPass the underlying `fault.cause`; this function does not unwrap faults.\n`createNetworkFault` uses this check to select `NET_TIMEOUT`. OpenTelemetry\nkeeps timeouts as failures even when the abort signal is also set.",
-    "related": ["@defjs/core:ERR_TIMEOUT", "@defjs/core:isAbortCause"],
+    "related": ["@ecospec/defjs:ERR_TIMEOUT", "@ecospec/defjs:isAbortCause"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -5174,7 +5174,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BasicAuthInterceptorOptions",
     "kind": "type",
     "slug": "core/basicauthinterceptoroptions-type",
@@ -5205,7 +5205,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "BulkheadOverflowError",
     "kind": "type",
     "slug": "core/bulkheadoverflowerror-type",
@@ -5254,7 +5254,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ConcurrencyLimitInterceptorOptions",
     "kind": "type",
     "slug": "core/concurrencylimitinterceptoroptions-type",
@@ -5303,7 +5303,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpInterceptor",
     "kind": "type",
     "slug": "core/httpinterceptor-type",
@@ -5343,7 +5343,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "HttpInterceptorNext",
     "kind": "type",
     "slug": "core/httpinterceptornext-type",
@@ -5374,7 +5374,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "IdempotencyKeyInterceptorOptions",
     "kind": "type",
     "slug": "core/idempotencykeyinterceptoroptions-type",
@@ -5432,7 +5432,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Interceptor",
     "kind": "type",
     "slug": "core/interceptor-type",
@@ -5453,7 +5453,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "InterceptorFn",
     "kind": "type",
     "slug": "core/interceptorfn-type",
@@ -5493,7 +5493,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationCall",
     "kind": "type",
     "slug": "core/operationcall-type",
@@ -5551,7 +5551,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationInterceptor",
     "kind": "type",
     "slug": "core/operationinterceptor-type",
@@ -5591,7 +5591,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationInterceptorFn",
     "kind": "type",
     "slug": "core/operationinterceptorfn-type",
@@ -5631,7 +5631,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "OperationResult",
     "kind": "type",
     "slug": "core/operationresult-type",
@@ -5652,7 +5652,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEHandler",
     "kind": "type",
     "slug": "core/ssehandler-type",
@@ -5683,7 +5683,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEInterceptor",
     "kind": "type",
     "slug": "core/sseinterceptor-type",
@@ -5723,7 +5723,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "SSEInterceptorFn",
     "kind": "type",
     "slug": "core/sseinterceptorfn-type",
@@ -5763,7 +5763,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketHandler",
     "kind": "type",
     "slug": "core/websockethandler-type",
@@ -5794,7 +5794,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketInterceptor",
     "kind": "type",
     "slug": "core/websocketinterceptor-type",
@@ -5834,7 +5834,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketInterceptorFn",
     "kind": "type",
     "slug": "core/websocketinterceptorfn-type",
@@ -5874,7 +5874,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "WebSocketSessionLike",
     "kind": "type",
     "slug": "core/websocketsessionlike-type",
@@ -5986,7 +5986,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "basicAuthHttpInterceptor",
     "kind": "function",
     "slug": "core/basicauthhttpinterceptor",
@@ -6026,7 +6026,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "basicAuthSSEInterceptor",
     "kind": "function",
     "slug": "core/basicauthsseinterceptor",
@@ -6066,7 +6066,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "concurrencyLimitHttpInterceptor",
     "kind": "function",
     "slug": "core/concurrencylimithttpinterceptor",
@@ -6097,7 +6097,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createHttpInterceptor",
     "kind": "function",
     "slug": "core/createhttpinterceptor",
@@ -6128,7 +6128,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createOperationInterceptor",
     "kind": "function",
     "slug": "core/createoperationinterceptor",
@@ -6140,7 +6140,7 @@
       {
         "path": "examples/api/create-operation-interceptor.ts",
         "region": "example",
-        "code": "import {\n  createClient,\n  createOperationInterceptor,\n  withEndpoint,\n  withInterceptors,\n} from \"@defjs/core\";\n\nconst timing = createOperationInterceptor(async (call, next) => {\n  const started = performance.now();\n  const result = await next();\n  const [err] = result;\n  console.info(\n    `${call.method} ${call.path}`,\n    err ? err.code : \"ok\",\n    Math.round(performance.now() - started),\n  );\n  return result;\n});\n\nconst client = createClient(\n  withEndpoint(\"https://api.example.com\"),\n  withInterceptors(timing),\n);"
+        "code": "import {\n  createClient,\n  createOperationInterceptor,\n  withEndpoint,\n  withInterceptors,\n} from \"@ecospec/defjs\";\n\nconst timing = createOperationInterceptor(async (call, next) => {\n  const started = performance.now();\n  const result = await next();\n  const [err] = result;\n  console.info(\n    `${call.method} ${call.path}`,\n    err ? err.code : \"ok\",\n    Math.round(performance.now() - started),\n  );\n  return result;\n});\n\nconst client = createClient(\n  withEndpoint(\"https://api.example.com\"),\n  withInterceptors(timing),\n);"
       }
     ],
     "returns": ["An `OperationInterceptor` with `kind: 'operation'`."],
@@ -6165,7 +6165,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createSSEInterceptor",
     "kind": "function",
     "slug": "core/createsseinterceptor",
@@ -6196,7 +6196,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "createWebSocketInterceptor",
     "kind": "function",
     "slug": "core/createwebsocketinterceptor",
@@ -6227,7 +6227,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "idempotencyKeyHttpInterceptor",
     "kind": "function",
     "slug": "core/idempotencykeyhttpinterceptor",
@@ -6260,7 +6260,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "AnyStruct",
     "kind": "type",
     "slug": "core/anystruct-type",
@@ -6281,7 +6281,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ArrayStruct",
     "kind": "type",
     "slug": "core/arraystruct-type",
@@ -6366,7 +6366,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "DiscriminatedUnionStruct",
     "kind": "type",
     "slug": "core/discriminatedunionstruct-type",
@@ -6451,7 +6451,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ErrorMap",
     "kind": "type",
     "slug": "core/errormap-type",
@@ -6482,7 +6482,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FlattenedStructError",
     "kind": "type",
     "slug": "core/flattenedstructerror-type",
@@ -6522,7 +6522,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "FormattedStructError",
     "kind": "type",
     "slug": "core/formattedstructerror-type",
@@ -6553,7 +6553,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Infer",
     "kind": "type",
     "slug": "core/infer-type",
@@ -6579,7 +6579,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "IntersectionStruct",
     "kind": "type",
     "slug": "core/intersectionstruct-type",
@@ -6664,7 +6664,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "NumberStruct",
     "kind": "type",
     "slug": "core/numberstruct-type",
@@ -6685,7 +6685,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ObjectStruct",
     "kind": "type",
     "slug": "core/objectstruct-type",
@@ -6770,7 +6770,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "ParseResult",
     "kind": "type",
     "slug": "core/parseresult-type",
@@ -6791,7 +6791,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "PreservedStruct",
     "kind": "type",
     "slug": "core/preservedstruct-type",
@@ -6876,7 +6876,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "RecordStruct",
     "kind": "type",
     "slug": "core/recordstruct-type",
@@ -6961,13 +6961,13 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "STRUCT",
     "kind": "type",
     "slug": "core/struct-symbol-type",
     "source": "packages/core/src/struct/symbols.ts",
     "group": "struct",
-    "description": "Type-only export of the internal enumerable tag key on objects produced while parsing endpoint input, used by the outbound encoder.\n\n`STRUCT` is exported as a **type** only (`export type { STRUCT }`). `@defjs/core` has no runtime `STRUCT` export, so `import { STRUCT } from '@defjs/core'` fails to compile and gives no value.\n\nIt marks those objects so the outbound encoder knows which struct produced them. Response decoding and `struct.parse` leave it unset. The symbol is internal to the outbound encoder; application code should not depend on it.",
+    "description": "Type-only export of the internal enumerable tag key on objects produced while parsing endpoint input, used by the outbound encoder.\n\n`STRUCT` is exported as a **type** only (`export type { STRUCT }`). `@ecospec/defjs` has no runtime `STRUCT` export, so `import { STRUCT } from '@ecospec/defjs'` fails to compile and gives no value.\n\nIt marks those objects so the outbound encoder knows which struct produced them. Response decoding and `struct.parse` leave it unset. The symbol is internal to the outbound encoder; application code should not depend on it.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -6987,7 +6987,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StringStruct",
     "kind": "type",
     "slug": "core/stringstruct-type",
@@ -7008,7 +7008,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "Struct",
     "kind": "type",
     "slug": "core/struct-type",
@@ -7113,7 +7113,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructError",
     "kind": "type",
     "slug": "core/structerror-type",
@@ -7186,7 +7186,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructInput",
     "kind": "type",
     "slug": "core/structinput-type",
@@ -7212,7 +7212,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructIssue",
     "kind": "type",
     "slug": "core/structissue-type",
@@ -7279,7 +7279,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructLike",
     "kind": "type",
     "slug": "core/structlike-type",
@@ -7310,7 +7310,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "StructMethods",
     "kind": "type",
     "slug": "core/structmethods-type",
@@ -7406,7 +7406,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "TupleStruct",
     "kind": "type",
     "slug": "core/tuplestruct-type",
@@ -7491,7 +7491,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UnionStruct",
     "kind": "type",
     "slug": "core/unionstruct-type",
@@ -7576,7 +7576,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "UnknownStruct",
     "kind": "type",
     "slug": "core/unknownstruct-type",
@@ -7597,7 +7597,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct",
     "kind": "constant",
     "slug": "core/struct",
@@ -7770,7 +7770,7 @@
       },
       {
         "name": "parse",
-        "description": "Parses an unknown value with a struct and returns an error-first tuple.\n\n- **struct** is the struct to parse with. A value that is not a struct throws `TypeError`.\n\n- **value** is the unknown input.\n\n- **options.aliases** defaults to `false`: object keys are read by their **logical** names (`customerName`). With `true` they are read by their wire names (`customer_name`), the way HTTP/JSON codecs read them. The output always uses logical names.\n\n- **options.errorMap** is an {@link ErrorMap} that rewrites issue messages for this call only, including bigint/date conversion failures from a struct created by another Core copy. Any string, including `''`, replaces the message; only `undefined` keeps the default. Custom text is used verbatim.\n\n- Parsing is fail-fast: it stops at the first failure, so the error holds one issue. Unknown object keys are stripped from the output, and the input is not modified.\n\n- At most **256 nested containers** (`object`, `array`, `record`, or `tuple`) are visited along a path, counting the root container as the first. The next container fails with `invalid_type` at its logical path, with `expected: 'value nested at most 256 levels deep'`. In a union, later candidates may still succeed; if none match, the union reports `invalid_union`. Cycles through declared container fields also reach this limit; shared non-cyclic children are allowed. Union and intersection branches do not add a container level, and `any`/`unknown` values remain opaque rather than being traversed.\n\n```ts\nimport { struct } from \"@defjs/core\";\n\nconst Order = struct.object({ id: struct.number(), customerName: struct.string() });\n\nfunction main() {\n  const [err, order] = struct.parse(Order, { id: 1, customerName: \"Ada\" });\n  if (err) {\n    console.error(err.prettify());\n    return;\n  }\n  console.log(order.customerName);\n}\n\nmain();\n```\n\n`any` and `unknown` do not traverse their values, but an intersection may recursively merge two distinct object or array values returned by those leaves. This merge shares the same 256-container budget with its enclosing logical path. Exceeding it produces `invalid_intersection` at the rejected container's logical path. Identical references are retained without traversal, including a shared cyclic value.",
+        "description": "Parses an unknown value with a struct and returns an error-first tuple.\n\n- **struct** is the struct to parse with. A value that is not a struct throws `TypeError`.\n\n- **value** is the unknown input.\n\n- **options.aliases** defaults to `false`: object keys are read by their **logical** names (`customerName`). With `true` they are read by their wire names (`customer_name`), the way HTTP/JSON codecs read them. The output always uses logical names.\n\n- **options.errorMap** is an {@link ErrorMap} that rewrites issue messages for this call only, including bigint/date conversion failures from a struct created by another Core copy. Any string, including `''`, replaces the message; only `undefined` keeps the default. Custom text is used verbatim.\n\n- Parsing is fail-fast: it stops at the first failure, so the error holds one issue. Unknown object keys are stripped from the output, and the input is not modified.\n\n- At most **256 nested containers** (`object`, `array`, `record`, or `tuple`) are visited along a path, counting the root container as the first. The next container fails with `invalid_type` at its logical path, with `expected: 'value nested at most 256 levels deep'`. In a union, later candidates may still succeed; if none match, the union reports `invalid_union`. Cycles through declared container fields also reach this limit; shared non-cyclic children are allowed. Union and intersection branches do not add a container level, and `any`/`unknown` values remain opaque rather than being traversed.\n\n```ts\nimport { struct } from \"@ecospec/defjs\";\n\nconst Order = struct.object({ id: struct.number(), customerName: struct.string() });\n\nfunction main() {\n  const [err, order] = struct.parse(Order, { id: 1, customerName: \"Ada\" });\n  if (err) {\n    console.error(err.prettify());\n    return;\n  }\n  console.log(order.customerName);\n}\n\nmain();\n```\n\n`any` and `unknown` do not traverse their values, but an intersection may recursively merge two distinct object or array values returned by those leaves. This merge shares the same 256-container budget with its enclosing logical path. Exceeding it produces `invalid_intersection` at the rejected container's logical path. Identical references are retained without traversal, including a shared cyclic value.",
         "type": "<S extends StructLike>(struct: S, value: unknown, options?: { aliases?: boolean; errorMap?: ErrorMap; }) => ParseResult<S[\"_struct\"][\"output\"]>",
         "simplifiedType": "function",
         "required": true,
@@ -7826,7 +7826,7 @@
     "overloads": []
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.any",
     "kind": "function",
     "slug": "core/struct-any",
@@ -7847,7 +7847,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.array",
     "kind": "function",
     "slug": "core/struct-array",
@@ -7878,7 +7878,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.arrayBuffer",
     "kind": "function",
     "slug": "core/struct-arraybuffer",
@@ -7899,7 +7899,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.bigint",
     "kind": "function",
     "slug": "core/struct-bigint",
@@ -7920,7 +7920,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.blob",
     "kind": "function",
     "slug": "core/struct-blob",
@@ -7941,7 +7941,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.boolean",
     "kind": "function",
     "slug": "core/struct-boolean",
@@ -7962,7 +7962,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.date",
     "kind": "function",
     "slug": "core/struct-date",
@@ -7983,7 +7983,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.discriminatedUnion",
     "kind": "function",
     "slug": "core/struct-discriminatedunion",
@@ -8023,7 +8023,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.enum",
     "kind": "function",
     "slug": "core/struct-enum",
@@ -8068,7 +8068,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.file",
     "kind": "function",
     "slug": "core/struct-file",
@@ -8089,7 +8089,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.formData",
     "kind": "function",
     "slug": "core/struct-formdata",
@@ -8120,7 +8120,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.intersection",
     "kind": "function",
     "slug": "core/struct-intersection",
@@ -8151,7 +8151,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.literal",
     "kind": "function",
     "slug": "core/struct-literal",
@@ -8182,7 +8182,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.null",
     "kind": "function",
     "slug": "core/struct-null",
@@ -8203,7 +8203,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.number",
     "kind": "function",
     "slug": "core/struct-number",
@@ -8224,7 +8224,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.object",
     "kind": "function",
     "slug": "core/struct-object",
@@ -8255,7 +8255,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.or",
     "kind": "function",
     "slug": "core/struct-or",
@@ -8286,14 +8286,14 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.parse",
     "kind": "function",
     "slug": "core/struct-parse",
     "source": "packages/core/src/struct/parse.ts",
     "group": "struct",
-    "description": "Parses an unknown value with a struct and returns an error-first tuple.\n\n- **struct** is the struct to parse with. A value that is not a struct throws `TypeError`.\n\n- **value** is the unknown input.\n\n- **options.aliases** defaults to `false`: object keys are read by their **logical** names (`customerName`). With `true` they are read by their wire names (`customer_name`), the way HTTP/JSON codecs read them. The output always uses logical names.\n\n- **options.errorMap** is an {@link ErrorMap} that rewrites issue messages for this call only, including bigint/date conversion failures from a struct created by another Core copy. Any string, including `''`, replaces the message; only `undefined` keeps the default. Custom text is used verbatim.\n\n- Parsing is fail-fast: it stops at the first failure, so the error holds one issue. Unknown object keys are stripped from the output, and the input is not modified.\n\n- At most **256 nested containers** (`object`, `array`, `record`, or `tuple`) are visited along a path, counting the root container as the first. The next container fails with `invalid_type` at its logical path, with `expected: 'value nested at most 256 levels deep'`. In a union, later candidates may still succeed; if none match, the union reports `invalid_union`. Cycles through declared container fields also reach this limit; shared non-cyclic children are allowed. Union and intersection branches do not add a container level, and `any`/`unknown` values remain opaque rather than being traversed.\n\n```ts\nimport { struct } from \"@defjs/core\";\n\nconst Order = struct.object({ id: struct.number(), customerName: struct.string() });\n\nfunction main() {\n  const [err, order] = struct.parse(Order, { id: 1, customerName: \"Ada\" });\n  if (err) {\n    console.error(err.prettify());\n    return;\n  }\n  console.log(order.customerName);\n}\n\nmain();\n```\n\n`any` and `unknown` do not traverse their values, but an intersection may recursively merge two distinct object or array values returned by those leaves. This merge shares the same 256-container budget with its enclosing logical path. Exceeding it produces `invalid_intersection` at the rejected container's logical path. Identical references are retained without traversal, including a shared cyclic value.",
-    "related": ["@defjs/core:Struct", "@defjs/core:ParseResult"],
+    "description": "Parses an unknown value with a struct and returns an error-first tuple.\n\n- **struct** is the struct to parse with. A value that is not a struct throws `TypeError`.\n\n- **value** is the unknown input.\n\n- **options.aliases** defaults to `false`: object keys are read by their **logical** names (`customerName`). With `true` they are read by their wire names (`customer_name`), the way HTTP/JSON codecs read them. The output always uses logical names.\n\n- **options.errorMap** is an {@link ErrorMap} that rewrites issue messages for this call only, including bigint/date conversion failures from a struct created by another Core copy. Any string, including `''`, replaces the message; only `undefined` keeps the default. Custom text is used verbatim.\n\n- Parsing is fail-fast: it stops at the first failure, so the error holds one issue. Unknown object keys are stripped from the output, and the input is not modified.\n\n- At most **256 nested containers** (`object`, `array`, `record`, or `tuple`) are visited along a path, counting the root container as the first. The next container fails with `invalid_type` at its logical path, with `expected: 'value nested at most 256 levels deep'`. In a union, later candidates may still succeed; if none match, the union reports `invalid_union`. Cycles through declared container fields also reach this limit; shared non-cyclic children are allowed. Union and intersection branches do not add a container level, and `any`/`unknown` values remain opaque rather than being traversed.\n\n```ts\nimport { struct } from \"@ecospec/defjs\";\n\nconst Order = struct.object({ id: struct.number(), customerName: struct.string() });\n\nfunction main() {\n  const [err, order] = struct.parse(Order, { id: 1, customerName: \"Ada\" });\n  if (err) {\n    console.error(err.prettify());\n    return;\n  }\n  console.log(order.customerName);\n}\n\nmain();\n```\n\n`any` and `unknown` do not traverse their values, but an intersection may recursively merge two distinct object or array values returned by those leaves. This merge shares the same 256-container budget with its enclosing logical path. Exceeding it produces `invalid_intersection` at the rejected container's logical path. Identical references are retained without traversal, including a shared cyclic value.",
+    "related": ["@ecospec/defjs:Struct", "@ecospec/defjs:ParseResult"],
     "exampleFiles": [],
     "returns": [
       "`[null, output]` or `[err, undefined]` where `err` is a `StructError`. Validation failures do not throw. Exceptions from caller-provided getters and `errorMap` callbacks propagate unchanged."
@@ -8337,7 +8337,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.record",
     "kind": "function",
     "slug": "core/struct-record",
@@ -8368,7 +8368,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.string",
     "kind": "function",
     "slug": "core/struct-string",
@@ -8389,7 +8389,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.tuple",
     "kind": "function",
     "slug": "core/struct-tuple",
@@ -8420,7 +8420,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.unknown",
     "kind": "function",
     "slug": "core/struct-unknown",
@@ -8441,7 +8441,7 @@
     ]
   },
   {
-    "package": "@defjs/core",
+    "package": "@ecospec/defjs",
     "name": "struct.urlencoded",
     "kind": "function",
     "slug": "core/struct-urlencoded",
@@ -8472,13 +8472,13 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrencyOptions",
     "kind": "type",
     "slug": "core/concurrent/concurrencyoptions-type",
     "source": "packages/core/src/concurrent/pool.ts",
     "group": "client",
-    "description": "Execution bounds and cancellation options shared by helpers in `@defjs/core/concurrent`.\n\n`concurrency` caps how many operations run in parallel (`Infinity` by default).\n`signal` cancels the whole batch, propagating alongside any `signal` already\ncarried on a derived `client(options)`.",
+    "description": "Execution bounds and cancellation options shared by helpers in `@ecospec/defjs/concurrent`.\n\n`concurrency` caps how many operations run in parallel (`Infinity` by default).\n`signal` cancels the whole batch, propagating alongside any `signal` already\ncarried on a derived `client(options)`.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -8512,7 +8512,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrentTask",
     "kind": "type",
     "slug": "core/concurrent/concurrenttask-type",
@@ -8543,7 +8543,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "ConcurrentTaskRecord",
     "kind": "type",
     "slug": "core/concurrent/concurrenttaskrecord-type",
@@ -8564,7 +8564,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentAll",
     "kind": "function",
     "slug": "core/concurrent/concurrentall",
@@ -8651,7 +8651,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentAllSettled",
     "kind": "function",
     "slug": "core/concurrent/concurrentallsettled",
@@ -8738,7 +8738,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentMap",
     "kind": "function",
     "slug": "core/concurrent/concurrentmap",
@@ -8800,7 +8800,7 @@
     ]
   },
   {
-    "package": "@defjs/core/concurrent",
+    "package": "@ecospec/defjs/concurrent",
     "name": "concurrentMapSettled",
     "kind": "function",
     "slug": "core/concurrent/concurrentmapsettled",
@@ -8860,14 +8860,14 @@
     ]
   },
   {
-    "package": "@defjs/core/xsrf",
+    "package": "@ecospec/defjs/xsrf",
     "name": "XSRFOptions",
     "kind": "type",
     "slug": "core/xsrf/xsrfoptions-type",
     "source": "packages/core/src/xsrf/xsrf.ts",
     "group": "client",
     "description": "Cookie and header names for {@link withXSRF}.\n\n`cookieName` defaults to `XSRF-TOKEN` and `headerName` to `X-XSRF-TOKEN` when omitted.\nThe token is read from `document.cookie`. An empty value means no header.\nA token from another source is set with an interceptor.",
-    "related": ["@defjs/core/xsrf:withXSRF"],
+    "related": ["@ecospec/defjs/xsrf:withXSRF"],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -8900,14 +8900,17 @@
     ]
   },
   {
-    "package": "@defjs/core/xsrf",
+    "package": "@ecospec/defjs/xsrf",
     "name": "withXSRF",
     "kind": "function",
     "slug": "core/withxsrf",
     "source": "packages/core/src/xsrf/xsrf.ts",
     "group": "client",
-    "description": "Enables XSRF cookie-to-header forwarding for browser HTTP requests.\n\nImport this from `@defjs/core/xsrf`. Calling it checks `globalThis` immediately and\nthrows when `location` or `document` is missing, including in a Worker. Isomorphic\ncode adds this option only in the browser. It sets `config.finalizeHeaders`, which the\nHTTP transport calls once per attempt. The hook receives the outgoing headers after\ninterceptors and before the default `Accept` is filled in, plus the resolved URL.\nSSE and WebSocket requests do not get the header.\n`cookieName` defaults to `XSRF-TOKEN` and `headerName` to `X-XSRF-TOKEN` when names\nare omitted.\n\n- The header is set only when all of these hold: the method is not `GET`, `HEAD`, `OPTIONS`, or `TRACE`; the request does not already have that header; `url.origin` equals the page origin; and `document.cookie` holds a non-empty token. A cross-origin request does not read the cookie.\n- A throw while reading the cookie counts as no token. An empty token does not set the header.\n- The origin check covers the URL the library builds. Fetch follows redirects itself, and after a redirect to another origin it removes only `Authorization`, so this header goes along. The target receives the token when it allows the header in its CORS preflight. To refuse that, pass {@link withHTTPHandle} a function that calls `fetch(new Request(request, { mode: \"same-origin\" }))` for requests to the page origin that carry the header. Do not apply that mode to a cross-origin API whose header comes from an interceptor: Fetch rejects any request to another origin in that mode. Such a request fails with `NET_UNREACHABLE` when a redirect leaves the origin and still follows a same-origin redirect. With `Referrer-Policy: no-referrer`, Fetch sends `Origin: null` for a same-origin POST in that mode, where the default mode sends the serialized origin, so a server that checks `Origin` can reject it. Some engines implement this differently.\n- An invalid `headerName`, or a decoded cookie value that is not a valid header value (it holds CR, LF, or NUL in the middle, or a code point above U+00FF), fails that call with `EXT_HOOK_FAILED`. The `cause` is the `TypeError` the platform threw, and no request is sent. Safe methods are not affected.\n- A token from another source is set with an interceptor.",
-    "related": ["@defjs/core/xsrf:XSRFOptions", "@defjs/core:ClientOption"],
+    "description": "Enables XSRF cookie-to-header forwarding for browser HTTP requests.\n\nImport this from `@ecospec/defjs/xsrf`. Calling it checks `globalThis` immediately and\nthrows when `location` or `document` is missing, including in a Worker. Isomorphic\ncode adds this option only in the browser. It sets `config.finalizeHeaders`, which the\nHTTP transport calls once per attempt. The hook receives the outgoing headers after\ninterceptors and before the default `Accept` is filled in, plus the resolved URL.\nSSE and WebSocket requests do not get the header.\n`cookieName` defaults to `XSRF-TOKEN` and `headerName` to `X-XSRF-TOKEN` when names\nare omitted.\n\n- The header is set only when all of these hold: the method is not `GET`, `HEAD`, `OPTIONS`, or `TRACE`; the request does not already have that header; `url.origin` equals the page origin; and `document.cookie` holds a non-empty token. A cross-origin request does not read the cookie.\n- A throw while reading the cookie counts as no token. An empty token does not set the header.\n- The origin check covers the URL the library builds. Fetch follows redirects itself, and after a redirect to another origin it removes only `Authorization`, so this header goes along. The target receives the token when it allows the header in its CORS preflight. To refuse that, pass {@link withHTTPHandle} a function that calls `fetch(new Request(request, { mode: \"same-origin\" }))` for requests to the page origin that carry the header. Do not apply that mode to a cross-origin API whose header comes from an interceptor: Fetch rejects any request to another origin in that mode. Such a request fails with `NET_UNREACHABLE` when a redirect leaves the origin and still follows a same-origin redirect. With `Referrer-Policy: no-referrer`, Fetch sends `Origin: null` for a same-origin POST in that mode, where the default mode sends the serialized origin, so a server that checks `Origin` can reject it. Some engines implement this differently.\n- An invalid `headerName`, or a decoded cookie value that is not a valid header value (it holds CR, LF, or NUL in the middle, or a code point above U+00FF), fails that call with `EXT_HOOK_FAILED`. The `cause` is the `TypeError` the platform threw, and no request is sent. Safe methods are not affected.\n- A token from another source is set with an interceptor.",
+    "related": [
+      "@ecospec/defjs/xsrf:XSRFOptions",
+      "@ecospec/defjs:ClientOption"
+    ],
     "exampleFiles": [],
     "returns": ["An option that sets `config.finalizeHeaders`."],
     "throws": [],
@@ -8931,7 +8934,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortClientOptions",
     "kind": "type",
     "slug": "core/port/portclientoptions-type",
@@ -8980,7 +8983,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortDisconnectListener",
     "kind": "type",
     "slug": "core/port/portdisconnectlistener-type",
@@ -9001,7 +9004,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortEndpoint",
     "kind": "type",
     "slug": "core/port/portendpoint-type",
@@ -9068,7 +9071,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortHostHandle",
     "kind": "type",
     "slug": "core/port/porthosthandle-type",
@@ -9108,7 +9111,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortHostOptions",
     "kind": "type",
     "slug": "core/port/porthostoptions-type",
@@ -9202,13 +9205,13 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortLike",
     "kind": "type",
     "slug": "core/port/portlike-type",
     "source": "packages/core/src/port/types.ts",
     "group": "port",
-    "description": "Native `MessagePort` or custom {@link PortEndpoint} accepted by `@defjs/core/port`.",
+    "description": "Native `MessagePort` or custom {@link PortEndpoint} accepted by `@ecospec/defjs/port`.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -9223,7 +9226,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortMessageListener",
     "kind": "type",
     "slug": "core/port/portmessagelistener-type",
@@ -9254,7 +9257,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortRequestCheckContext",
     "kind": "type",
     "slug": "core/port/portrequestcheckcontext-type",
@@ -9312,7 +9315,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketConstructor",
     "kind": "type",
     "slug": "core/port/portwebsocketconstructor-type",
@@ -9343,13 +9346,13 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketHandle",
     "kind": "type",
     "slug": "core/port/portwebsockethandle-type",
     "source": "packages/core/src/port/types.ts",
     "group": "port",
-    "description": "WebSocket instance handle returned by `createPortWebSocketHandle`, exposing mutable `binaryType`.\n\nAssignable to `@defjs/core`'s {@link WebSocketHandle}.",
+    "description": "WebSocket instance handle returned by `createPortWebSocketHandle`, exposing mutable `binaryType`.\n\nAssignable to `@ecospec/defjs`'s {@link WebSocketHandle}.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -9383,13 +9386,13 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWebSocketHandleConstructor",
     "kind": "type",
     "slug": "core/port/portwebsockethandleconstructor-type",
     "source": "packages/core/src/port/types.ts",
     "group": "port",
-    "description": "Constructor returned by `createPortWebSocketHandle`, directly constructable and assignable to `@defjs/core`'s `WebSocketHandleConstructor`.",
+    "description": "Constructor returned by `createPortWebSocketHandle`, directly constructable and assignable to `@ecospec/defjs`'s `WebSocketHandleConstructor`.",
     "related": [],
     "exampleFiles": [],
     "returns": [],
@@ -9441,7 +9444,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "PortWireMode",
     "kind": "type",
     "slug": "core/port/portwiremode-type",
@@ -9462,13 +9465,13 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "attachPortHost",
     "kind": "function",
     "slug": "core/port/attachporthost",
     "source": "packages/core/src/port/host.ts",
     "group": "port",
-    "description": "Attaches the network-capable host side of a multiplexed `@defjs/core/port` channel.\n\nEvaluates target scheme, embedded credential, `allowedOrigins`, and `allowRequest` policies before executing HTTP, SSE, or WebSocket operations.\nHosts fail closed and throw a `RangeError` unless `allowedOrigins`, `allowRequest`, or `allowAnyOrigin: true` is supplied.",
+    "description": "Attaches the network-capable host side of a multiplexed `@ecospec/defjs/port` channel.\n\nEvaluates target scheme, embedded credential, `allowedOrigins`, and `allowRequest` policies before executing HTTP, SSE, or WebSocket operations.\nHosts fail closed and throw a `RangeError` unless `allowedOrigins`, `allowRequest`, or `allowAnyOrigin: true` is supplied.",
     "related": [],
     "exampleFiles": [],
     "returns": [
@@ -9504,7 +9507,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortHTTPHandle",
     "kind": "function",
     "slug": "core/port/createporthttphandle",
@@ -9514,7 +9517,7 @@
     "related": [],
     "exampleFiles": [],
     "returns": [
-      "A `FetchHandle` accepted by `@defjs/core`'s `withHTTPHandle`."
+      "A `FetchHandle` accepted by `@ecospec/defjs`'s `withHTTPHandle`."
     ],
     "throws": [],
     "tags": [],
@@ -9546,7 +9549,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortSSEHandle",
     "kind": "function",
     "slug": "core/port/createportssehandle",
@@ -9555,7 +9558,9 @@
     "description": "Builds a `FetchHandle` that proxies Server-Sent Events handshakes and chunked streams across `port` using the shared multiplexer for that port.",
     "related": [],
     "exampleFiles": [],
-    "returns": ["A `FetchHandle` accepted by `@defjs/core`'s `withSSEHandle`."],
+    "returns": [
+      "A `FetchHandle` accepted by `@ecospec/defjs`'s `withSSEHandle`."
+    ],
     "throws": [],
     "tags": [],
     "typeTable": null,
@@ -9586,7 +9591,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "createPortWebSocketHandle",
     "kind": "function",
     "slug": "core/port/createportwebsockethandle",
@@ -9596,7 +9601,7 @@
     "related": [],
     "exampleFiles": [],
     "returns": [
-      "A `WebSocketHandleConstructor` accepted by `@defjs/core`'s `withWebSocketHandle`."
+      "A `WebSocketHandleConstructor` accepted by `@ecospec/defjs`'s `withWebSocketHandle`."
     ],
     "throws": [],
     "tags": [],
@@ -9628,13 +9633,13 @@
     ]
   },
   {
-    "package": "@defjs/core/port",
+    "package": "@ecospec/defjs/port",
     "name": "withPortTransport",
     "kind": "function",
     "slug": "core/port/withporttransport",
     "source": "packages/core/src/port/client.ts",
     "group": "port",
-    "description": "Configures an application-owned `@defjs/core` client to route HTTP, SSE, and WebSocket operations over a multiplexed port.\n\nSets `config.http.handle`, `config.sse.handle`, and `config.webSocket.handle`, sharing one underlying `PortMux` per port instance.",
+    "description": "Configures an application-owned `@ecospec/defjs` client to route HTTP, SSE, and WebSocket operations over a multiplexed port.\n\nSets `config.http.handle`, `config.sse.handle`, and `config.webSocket.handle`, sharing one underlying `PortMux` per port instance.",
     "related": [],
     "exampleFiles": [],
     "returns": ["A `ClientOption` for `createClient`."],
@@ -9668,7 +9673,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtEvent",
     "kind": "type",
     "slug": "core/port/webext/webextevent-type",
@@ -9708,7 +9713,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtPort",
     "kind": "type",
     "slug": "core/port/webext/webextport-type",
@@ -9766,7 +9771,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "WebExtPortOptions",
     "kind": "type",
     "slug": "core/port/webext/webextportoptions-type",
@@ -9797,7 +9802,7 @@
     ]
   },
   {
-    "package": "@defjs/core/port/webext",
+    "package": "@ecospec/defjs/port/webext",
     "name": "fromWebExtPort",
     "kind": "function",
     "slug": "core/port/webext/fromwebextport",
@@ -9839,7 +9844,7 @@
     ]
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "ClientProvider",
     "kind": "function",
     "slug": "react/clientprovider-type",
@@ -9847,14 +9852,14 @@
     "group": "react",
     "description": "Provide a Defjs client to React descendants via context.\n\nPass the client returned by `createClient` as `client`; descendants read it with `useClient`. The component does not create, cache, or dispose the client. A nested `ClientProvider` overrides the client for its own subtree, and a different `client` prop changes the context value for descendants.",
     "related": [
-      "@defjs/core:DerivableClient",
-      "@defjs/react:ClientProviderProps"
+      "@ecospec/defjs:DerivableClient",
+      "@ecospec/defjs-react:ClientProviderProps"
     ],
     "exampleFiles": [
       {
         "path": "examples/react/client-provider.tsx",
         "region": "example",
-        "code": "import { createClient, withEndpoint } from \"@defjs/core\";\nimport { ClientProvider } from \"@defjs/react\";\nimport type { ReactNode } from \"react\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));\n\nexport function ApiProvider({ children }: { children: ReactNode }) {\n  return <ClientProvider client={client}>{children}</ClientProvider>;\n}"
+        "code": "import { createClient, withEndpoint } from \"@ecospec/defjs\";\nimport { ClientProvider } from \"@ecospec/defjs-react\";\nimport type { ReactNode } from \"react\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));\n\nexport function ApiProvider({ children }: { children: ReactNode }) {\n  return <ClientProvider client={client}>{children}</ClientProvider>;\n}"
       }
     ],
     "returns": ["A context provider element."],
@@ -9888,7 +9893,7 @@
     ]
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "ClientProviderProps",
     "kind": "type",
     "slug": "react/clientproviderprops-type",
@@ -9928,14 +9933,14 @@
     ]
   },
   {
-    "package": "@defjs/react",
+    "package": "@ecospec/defjs-react",
     "name": "useClient",
     "kind": "function",
     "slug": "react/useclient",
     "source": "packages/react/src/core.ts",
     "group": "react",
     "description": "React Hook that returns an explicit Defjs client or the nearest {@link ClientProvider}.\n\n`useClient(overrideClient)` prefers the exact explicit client; omitted or `undefined` reads the nearest `ClientProvider`. An `Error` is thrown only when neither source supplies a client. Zero-argument `useClient()` calls remain valid.\n\nAlways call `useClient(explicitClient)` at the top level of a component or custom Hook, even with an explicit client; not in an ordinary function or event callback. Do not write `explicitClient ?? useClient()`, which conditionally calls a Hook. The override does not write Context or create a provider, and the Hook still subscribes to Context.\n\nThe returned value is the exact `DerivableClient` that was supplied. Call it with request options at the call site to derive a `Client` value for one call: `getOrder(client({ signal }), input)`. It is a function, so do not pass it to `useState` or a state setter: React calls a function argument as a lazy initializer or an updater. The provider holds only a root client; a derived `Client` value is not accepted, so create it where the operation is called.",
-    "related": ["@defjs/core:DerivableClient"],
+    "related": ["@ecospec/defjs:DerivableClient"],
     "exampleFiles": [],
     "returns": ["The selected derivable client."],
     "throws": [
@@ -9966,14 +9971,17 @@
     ]
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "HTTP_CLIENT",
     "kind": "constant",
     "slug": "vue/http-client",
     "source": "packages/vue/src/core.ts",
     "group": "vue",
     "description": "Vue injection key for the Defjs {@link DerivableClient} provided by {@link createClientPlugin}.\n\nPrefer {@link injectClient} over calling `inject(HTTP_CLIENT)` directly. `inject(HTTP_CLIENT)` returns `undefined` when nothing was provided. Override a subtree with `provide(HTTP_CLIENT, childClient)`.",
-    "related": ["@defjs/core:DerivableClient", "@defjs/vue:injectClient"],
+    "related": [
+      "@ecospec/defjs:DerivableClient",
+      "@ecospec/defjs-vue:injectClient"
+    ],
     "exampleFiles": [],
     "returns": [],
     "throws": [],
@@ -9987,19 +9995,19 @@
     ]
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "createClientPlugin",
     "kind": "function",
     "slug": "vue/createclientplugin",
     "source": "packages/vue/src/core.ts",
     "group": "vue",
     "description": "Create a Vue plugin that provides an existing Defjs client via {@link HTTP_CLIENT}.\n\nDoes not create, cache, or dispose the client — pass the client returned by `createClient`. Installing it calls `app.provide(HTTP_CLIENT, client)`, so components read the client with `injectClient()`. The client is stored as given: it is not wrapped in `ref`, `reactive`, or `markRaw`.",
-    "related": ["@defjs/core:DerivableClient"],
+    "related": ["@ecospec/defjs:DerivableClient"],
     "exampleFiles": [
       {
         "path": "examples/api/create-client-plugin.ts",
         "region": "example",
-        "code": "import { createClient, withEndpoint } from \"@defjs/core\";\nimport { createClientPlugin } from \"@defjs/vue\";\nimport { createApp } from \"vue\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));\nconst app = createApp(App);\napp.use(createClientPlugin(client));"
+        "code": "import { createClient, withEndpoint } from \"@ecospec/defjs\";\nimport { createClientPlugin } from \"@ecospec/defjs-vue\";\nimport { createApp } from \"vue\";\n\nconst client = createClient(withEndpoint(\"https://api.example.com\"));\nconst app = createApp(App);\napp.use(createClientPlugin(client));"
       }
     ],
     "returns": ["A Vue `Plugin` for `app.use(...)`."],
@@ -10024,14 +10032,14 @@
     ]
   },
   {
-    "package": "@defjs/vue",
+    "package": "@ecospec/defjs-vue",
     "name": "injectClient",
     "kind": "function",
     "slug": "vue/injectclient",
     "source": "packages/vue/src/core.ts",
     "group": "vue",
     "description": "Vue composable that injects the Defjs client for a key, defaulting to {@link HTTP_CLIENT}.\n\n`injectClient(key)` reads the nearest provider for that key; omitted or `undefined` uses `HTTP_CLIENT`. Call in a valid Vue injection context: synchronous `setup()`, compiler-restored `<script setup>` after top-level `await`, or a synchronous `app.runWithContext()` callback (Vue 3.3+). `app.runWithContext()` supplies only synchronous app-level context, not subtree overrides or context across ordinary `await`.\n\nFor a custom `InjectionKey<DerivableClient>`, use `app.provide(key, client)` or an ancestor’s `provide(key, client)`. Share the same `Symbol` object; matching descriptions do not make keys equal. `createClientPlugin(client)` still takes only the client and provides `HTTP_CLIENT`.\n\nIt returns the exact client value provided for the selected key, and throws an `Error` without an active injection context or a client for the selected key. Installing the plugin alone does not establish an injection context.\n\nThe injected `DerivableClient` is a function. Call it with request options at the call site to derive a `Client` value for one call: `getOrder(client({ signal }), input)`. Do not pass it to `watch` or `computed` as the source: Vue calls a function source. Do not wrap it in `ref` or `reactive`. The provider holds only a root client; a derived `Client` value is not accepted, so create it where the operation is called.",
-    "related": ["@defjs/core:DerivableClient"],
+    "related": ["@ecospec/defjs:DerivableClient"],
     "exampleFiles": [],
     "returns": ["The injected derivable client."],
     "throws": [
@@ -10062,7 +10070,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerHttpOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserverhttpoptions-type",
@@ -10070,7 +10078,7 @@
     "group": "opentelemetry-server",
     "description": "Options for the HTTP transport — the shared options with an HttpResponse in responseHook.\n\nSet on `http` in `OpenTelemetryServerOptions`. It has no fields of its own: `enabled`, `startSpanHook`, `requestHook` and `responseHook` come from `OpenTelemetryServerTransportOptions`.\n\n- `responseHook(span, res, req)` receives the `HttpResponse` that came back through the interceptor, before the client decodes a declared body, together with the original `HttpRequest`. Read `req.meta` for application-defined request metadata; the span already carries each key as `defjs.meta.<key>`.\n\n- Each attempt gets its own HTTP span, so a call that `withRetry` retries has one per attempt under the same operation span. The span ends as soon as `responseHook` returns; the hook is not awaited, so only its synchronous part can still change the span. A status of 400 or above ends it `ERROR` with `error.type` set to the status string; 100–399 leaves its status unset. A body that later fails to decode against the declared struct does not change this span; the operation span reports it. An asynchronous hook rejection after end is reported through `diag.error`; configure `diag.setLogger(...)` from `@opentelemetry/api` to receive it. It cannot append events to an ended span.\n\n- A rejection through the interceptor has no response status and does not call `responseHook`. That includes a network failure, a timeout (`ERR_TIMEOUT`, or an abort whose reason is `TimeoutError`), caller cancellation, any declared-body read failure (`BodyFailure`, including text, blob, and bytes, not only JSON), a progress observer failure (`EXT_OBSERVER_FAILED`), and a request refused before it is sent (an invalid method, a URL with credentials, a header value the platform rejects, or a throwing `finalizeHeaders` hook), which carries the platform error or the hook's own error, not a library class. The span ends `ERROR` with `error.type` set to the thrown class name, such as `TypeError`, `Error` or `BodyFailure`, or to `timeout` for a timeout. Caller cancellation is the exception: the span records `http.aborted`, keeps its status unset and has no `error.type`, and the `http.client.request.duration` sample has none either. The HTTP span emits no log; the operation call logs a failure once.\n\nPass `{ enabled: false }` to skip HTTP instrumentation. Span hooks run only when a `tracer` is supplied.",
     "related": [
-      "@defjs/opentelemetry-server:OpenTelemetryServerTransportOptions"
+      "@ecospec/defjs-otel-server:OpenTelemetryServerTransportOptions"
     ],
     "exampleFiles": [],
     "returns": [],
@@ -10085,7 +10093,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserveroptions-type",
@@ -10093,10 +10101,10 @@
     "group": "opentelemetry-server",
     "description": "Options for {@link withOpenTelemetryServer}: tracer, meter, logger, propagator, and per-transport settings.\n\nPass application-owned OpenTelemetry `Tracer`, `Meter`, and/or `Logger` handles.\nThis package does not initialize the OpenTelemetry SDK.\n\nEvery operation call is observed from the moment it is called until it resolves its error-first tuple, so input validation (`REQ_INPUT_INVALID`), a builder or endpoint failure (`REQ_BUILD_FAILED`), the retries of one call, and a response that fails decoding (`HTTP_STATUS`, `RES_*`) all reach telemetry. Under the operation, each HTTP attempt and each SSE or WebSocket connection is observed at the transport.\n\n- `tracer` — Optional. Each operation call gets an `INTERNAL` span named `defjs.operation.name`: the HTTP method (`HTTP` for `_OTHER`), `SSE` or `WebSocket`, then the definition's path template, as in `GET /orders/:id`. It carries `defjs.operation.name` and the `defjs.meta.*` attributes, and on failure `error.type` set to the fault code with status `ERROR`. Caller cancellation (`NET_ABORTED`) adds the event `http.aborted`, `sse.aborted` or `websocket.aborted` and leaves the status unset. The span ends when the tuple resolves, so for SSE and WebSocket it covers startup only. Its child is one `CLIENT` span per HTTP attempt or per SSE or WebSocket connection. A call without an active parent span starts a new trace, as any OpenTelemetry span does; choose what is kept with the SDK's sampler. Without a tracer there are no local spans and no span hooks.\n\n- `meter` — Optional. Records `defjs.client.operation.duration` (seconds, per operation call, with `defjs.operation.name` and, on failure, `error.type` set to the fault code) and the transport metrics. Without it no package metrics are recorded.\n\n- `logger` — Optional. A `Logger` from `@opentelemetry/api-logs`, not a Winston/Pino Logger. A failed operation call emits one `WARN` LogRecord, `defjs.client.operation.exception`, with `defjs.operation.name`, `error.type` (the fault code), `exception.type` and the `defjs.meta.*` attributes, correlated with the operation span. An SSE stream or WebSocket session that fails after it opened emits one more on its transport event. Caller cancellation logs nothing. Without a logger no LogRecords are emitted. Defjs never obtains a global logger or owns its provider.\n\n- `propagator` — Defaults to W3C Trace Context + Baggage.\n\n- `includeErrorDiagnostics` — Defaults to `false`. With `true`, failures also export their error text: a failed span gets the error message as its status description, its `exception` events carry `exception.message` and `exception.stacktrace`, and failure logs carry `exception.message` and `exception.stacktrace`. For an operation call that is the fault's `message` and `stack`; a fault's message is often its cause's message, and platform error text can contain the request URL with its query. The cause chain and the enumerable fields of an error are never exported. This is not a redaction control: redact in an SDK processor if you need one.\n\n- `http`, `sse`, `webSocket` — Per-transport options. Omitting a block leaves it unset and the transport enabled. A transport is disabled only by `{ enabled: false }`. `withOpenTelemetryServer` reads each present block once and copies its fields.",
     "related": [
-      "@defjs/opentelemetry-server:OpenTelemetryServerHttpOptions",
-      "@defjs/opentelemetry-server:OpenTelemetryServerSSEOptions",
-      "@defjs/opentelemetry-server:OpenTelemetryServerWebSocketOptions",
-      "@defjs/opentelemetry-server:OpenTelemetryServerTransportOptions"
+      "@ecospec/defjs-otel-server:OpenTelemetryServerHttpOptions",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerSSEOptions",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerWebSocketOptions",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerTransportOptions"
     ],
     "exampleFiles": [],
     "returns": [],
@@ -10184,7 +10192,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerSSEOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserversseoptions-type",
@@ -10192,7 +10200,7 @@
     "group": "opentelemetry-server",
     "description": "Options for the SSE transport — the shared options with the stream handle in responseHook.\n\nSet on `sse` in `OpenTelemetryServerOptions`. It has no fields of its own: `enabled`, `startSpanHook`, `requestHook` and `responseHook` come from `OpenTelemetryServerTransportOptions`.\n\n- `responseHook(span, stream, req)` runs once the stream has opened, before the span records `sse.connected`. `stream` is the `EventStreamHandle` the transport returned; `req` is the original `HttpRequest`.\n\n- SSE is traced at connection level. After startup the span stays open until `stream.closed` settles, and records `sse.connected`, then one of `sse.closed` (server EOF), `sse.aborted` (`stream.close()`, or a caller abort of the open stream or of the handshake whose reason is not `TimeoutError`; the span ends with its status unset and the connection metrics carry `defjs.result` `aborted`), or `sse.error` (including an abort whose reason is `TimeoutError`, which ends the span `ERROR` with `error.type` `timeout`). No per-event spans are created. Reconnects happen inside the transport without rerunning interceptors, so `url.full`, `server.address` and `server.port` describe the first connection even when a reconnect picks another endpoint.\n\n- A non-2xx handshake is observed as a connection failure: the span ends `ERROR`. The operation call then fails and logs once; a failure after the stream opened logs once on the `defjs.client.sse.exception` event.\n\nPass `{ enabled: false }` to skip SSE instrumentation. Span hooks run only when a `tracer` is supplied.",
     "related": [
-      "@defjs/opentelemetry-server:OpenTelemetryServerTransportOptions"
+      "@ecospec/defjs-otel-server:OpenTelemetryServerTransportOptions"
     ],
     "exampleFiles": [],
     "returns": [],
@@ -10207,7 +10215,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerTransportOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryservertransportoptions-type",
@@ -10215,15 +10223,15 @@
     "group": "opentelemetry-server",
     "description": "Shared per-transport OpenTelemetry client options: whether the transport is enabled and its span hooks, generic over the response type.\n\n`TResponse` is what `responseHook` receives: `HttpResponse<unknown>` for HTTP, `EventStreamHandle<unknown>` for SSE, `WebSocketSessionLike` for WebSocket. See {@link OpenTelemetryServerHttpOptions}, {@link OpenTelemetryServerSSEOptions} and {@link OpenTelemetryServerWebSocketOptions}.\n\n`enabled` defaults to `true`; only `enabled: false` turns the transport off.\n\nSpan hooks run only when a `tracer` is supplied. `startSpanHook` runs synchronously before span creation for its own transport. Its attributes are applied after built-in attributes, so the application may override `url.full` or another initial value. If it throws, Defjs creates the span with built-in attributes and continues the request. `requestHook` runs after span creation and before the request is sent; `responseHook` runs after the transport result is returned. Both may return a promise, but neither is awaited: a throw or rejection never blocks or fails the operation. `responseHook` receives the original request as its third argument.\n\nThese options shape the transport span: one `CLIENT` span per HTTP attempt, or per SSE or WebSocket connection. It is a child of the operation span, which `withOpenTelemetryServer` creates for the whole operation call and which no hook reaches; see {@link OpenTelemetryServerOptions}.\n\nWhile `span.isRecording()` is true, hook failures record `defjs.otel.hook.error` and `exception` events. The `exception` event carries only `exception.type` (the class name, not a Defjs fault code), and neither `exception.message` nor `exception.stacktrace` unless `includeErrorDiagnostics` is on, because runtime error text can include the full request URL or a response body fragment; the same rule applies to the `exception` event recorded when a transport fails. For non-recording spans (ended or unsampled), failures go to the OpenTelemetry diagnostic logger through `diag.error`. Applications must configure `diag.setLogger(...)` from `@opentelemetry/api` to receive them; there is no automatic output by default. The package does not initialize the SDK, and this diagnostic is not a separate SDK `LogRecord`.\n\nCaller cancellation is not a failure, on every transport. An abort cause that is not a timeout (`ERR_ABORTED`, or an `AbortError`) leaves the span status unset, records no exception and no `error.type`, and adds the span event `http.aborted`, `sse.aborted` or `websocket.aborted`. The duration metrics are still recorded, without `error.type`; the connection metrics carry `defjs.result` `aborted`. A timeout (`ERR_TIMEOUT`, or a `TimeoutError` such as the reason of `AbortSignal.timeout()`) stays a failure: the span ends `ERROR` and `error.type` is `timeout`. There is no `timeout` option; a deadline is `signal`.\n\nBy default, `url.full` resolves only `request.endpoint` against optional `request.baseEndpoint`; `request.query` is not appended. That boundary is not query redaction. As the OpenTelemetry semantic conventions require, credentials in the endpoint's userinfo are replaced with `REDACTED:REDACTED`, and the values of the default sensitive query keys (`sig`, `Signature`, `AWSAccessKeyId`, `X-Amz-Signature`, `X-Amz-Credential`, `X-Amz-Security-Token`, `X-Goog-Signature`) are replaced with `REDACTED`, but the package has no other built-in redactor or sensitive-key policy. A `url.full` returned by `startSpanHook` is redacted the same way, but a URL an application writes through the `Span` object in `requestHook` or `responseHook` is not intercepted, so construct and, if needed, redact it explicitly.\n\nEvery span carries `http.request.method`, which is `GET` for the WebSocket handshake. A method outside RFC 9110, `PATCH` and `QUERY` is recorded as `_OTHER`, and a method that Fetch sends in upper case is recorded in upper case; `http.request.method_original` keeps the method as given when it differs.",
     "related": [
-      "@defjs/opentelemetry-server:OpenTelemetryServerHttpOptions",
-      "@defjs/opentelemetry-server:OpenTelemetryServerSSEOptions",
-      "@defjs/opentelemetry-server:OpenTelemetryServerWebSocketOptions"
+      "@ecospec/defjs-otel-server:OpenTelemetryServerHttpOptions",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerSSEOptions",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerWebSocketOptions"
     ],
     "exampleFiles": [
       {
         "path": "examples/api/opentelemetry-server-transport-options.ts",
         "region": "example",
-        "code": "import { createResolvedRequestUrl, type HttpRequest } from \"@defjs/core\";\nimport type { Attributes } from \"@opentelemetry/api\";\n\nconst http = {\n  startSpanHook(request: HttpRequest): Attributes {\n    if (!request.baseEndpoint) return {};\n    const url = createResolvedRequestUrl(\n      request.baseEndpoint,\n      request.endpoint,\n      request.query?.toString(),\n    );\n    url.searchParams.delete(\"access_token\");\n    return { \"url.full\": url.href };\n  },\n};"
+        "code": "import { createResolvedRequestUrl, type HttpRequest } from \"@ecospec/defjs\";\nimport type { Attributes } from \"@opentelemetry/api\";\n\nconst http = {\n  startSpanHook(request: HttpRequest): Attributes {\n    if (!request.baseEndpoint) return {};\n    const url = createResolvedRequestUrl(\n      request.baseEndpoint,\n      request.endpoint,\n      request.query?.toString(),\n    );\n    url.searchParams.delete(\"access_token\");\n    return { \"url.full\": url.href };\n  },\n};"
       }
     ],
     "returns": [],
@@ -10275,7 +10283,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "OpenTelemetryServerWebSocketOptions",
     "kind": "type",
     "slug": "opentelemetry-server/opentelemetryserverwebsocketoptions-type",
@@ -10283,7 +10291,7 @@
     "group": "opentelemetry-server",
     "description": "Options for the WebSocket transport — the shared options plus queryPropagation.\n\nSet on `webSocket` in `OpenTelemetryServerOptions`. `enabled`, `startSpanHook`, `requestHook` and `responseHook` come from `OpenTelemetryServerTransportOptions`; `responseHook(span, session, req)` receives the opened `WebSocketSessionLike` and the original `HttpRequest`.\n\n`queryPropagation` defaults to `false`: the WebSocket query string is left unchanged and no trace context or baggage is written into the URL. Browser WebSocket clients usually cannot set headers, so enabling it writes the propagated context to the end of the query string, replacing any parameter of the same name. Query strings can be recorded by proxies, access logs and APM tools, and baggage values can be sensitive. Turn it on only after you accept that exposure.\n\nWebSocket is traced at connection level. The span stays open until `session.closed` settles. It records `websocket.connected`, then `websocket.closed` for a normal close, `websocket.aborted` for a caller abort, or `websocket.error`. A close frame from the server counts as normal with any code, including 1011. An abrupt drop without a close frame (1006) ends the session in error and logs once on the `defjs.client.websocket.exception` event, on every runtime. A caller abort, of an open session or while the WebSocket is still connecting, ends the span with its status unset and no log, and the connection metrics carry `defjs.result` `aborted`. When the abort reason is `TimeoutError`, it is a connection failure instead: the span ends `ERROR` with `error.type` `timeout`, one log is emitted (by the operation call while connecting, on the connection event for an open session), and an open session also records `websocket.error`. No per-message spans are created. The span carries `http.request.method` `GET`, the method of the opening handshake. `url.full` uses the `ws:` or `wss:` form of the connection URL. As with SSE, connection attributes describe the first connection; a reconnect to another endpoint does not change them.\n\nPass `{ enabled: false }` to skip WebSocket instrumentation. Span hooks run only when a `tracer` is supplied.",
     "related": [
-      "@defjs/opentelemetry-server:OpenTelemetryServerTransportOptions"
+      "@ecospec/defjs-otel-server:OpenTelemetryServerTransportOptions"
     ],
     "exampleFiles": [],
     "returns": [],
@@ -10344,7 +10352,7 @@
     ]
   },
   {
-    "package": "@defjs/opentelemetry-server",
+    "package": "@ecospec/defjs-otel-server",
     "name": "withOpenTelemetryServer",
     "kind": "function",
     "slug": "opentelemetry-server/withopentelemetryserver",
@@ -10352,14 +10360,14 @@
     "group": "opentelemetry-server",
     "description": "Client option that installs outbound OpenTelemetry interceptors for every operation call and for HTTP, SSE, and WebSocket.\n\nAppends an operation interceptor when a `tracer`, `meter`, or `logger` is supplied, then one interceptor per enabled transport, in the order HTTP, SSE, WebSocket. Apply it at `createClient` time, once per client: every operation the client runs is observed through it. It does not initialize the OpenTelemetry SDK or acquire global tracer, meter, or logger handles: pass the ones your application owns. Each transport can be toggled or customized via `http`, `sse`, and `webSocket`.\n\n`options` is required. It carries `tracer`, `meter`, `logger`, `propagator`, `includeErrorDiagnostics`, and the `http` / `sse` / `webSocket` transport options. Pass `{}` to install the interceptors with propagation only.\n\nEach of `tracer`, `meter` and `logger` is optional and works without the others. Without `tracer`, the plugin creates no local spans, never calls `trace.getTracer(...)`, and skips `startSpanHook`, `requestHook` and `responseHook`. Propagation still forwards the extracted parent context.\n\nHTTP, SSE, and WebSocket are on by default. Pass `{ enabled: false }` on a transport to skip it: its operations then produce no operation span, metric or log either.\n\n`http`, `sse`, and `webSocket` are read once, in that order, during this call. A missing block stays missing. `tracer`, `meter`, `logger`, `propagator`, and hook functions keep their identity. Replacing a block, or changing its fields, after this call does not affect the returned option.\n\n`enabled` is read next. Only `enabled: false` disables a block, and that branch does not read its hooks or `queryPropagation`. Otherwise the copy continues with `startSpanHook`, `requestHook`, and `responseHook`; a WebSocket block then copies `queryPropagation`. Those getters run here, once. If a getter throws, the exception leaves this call immediately and later blocks are not read. It is not caught or deferred until the option is applied.\n\nThe supplied Meter's instrument creation methods are called each time the returned option is applied to a client config, not during this call. The Meter/SDK controls instrument identity and aggregation. Each duration histogram receives its own copy of the default bucket boundaries.",
     "related": [
-      "@defjs/core:ClientOption",
-      "@defjs/opentelemetry-server:OpenTelemetryServerOptions"
+      "@ecospec/defjs:ClientOption",
+      "@ecospec/defjs-otel-server:OpenTelemetryServerOptions"
     ],
     "exampleFiles": [
       {
         "path": "examples/api/with-opentelemetry-server.ts",
         "region": "example",
-        "code": "import { createClient, withEndpoint } from \"@defjs/core\";\nimport { withOpenTelemetryServer } from \"@defjs/opentelemetry-server\";\nimport { trace } from \"@opentelemetry/api\";\nimport { logs } from \"@opentelemetry/api-logs\";\n\nconst tracer = trace.getTracer(\"orders-service\");\nconst logger = logs.getLogger(\"@defjs/opentelemetry-server\");\nconst client = createClient(\n  withEndpoint(\"https://api.example.com\"),\n  withOpenTelemetryServer({ tracer, logger }),\n);"
+        "code": "import { createClient, withEndpoint } from \"@ecospec/defjs\";\nimport { withOpenTelemetryServer } from \"@ecospec/defjs-otel-server\";\nimport { trace } from \"@opentelemetry/api\";\nimport { logs } from \"@opentelemetry/api-logs\";\n\nconst tracer = trace.getTracer(\"orders-service\");\nconst logger = logs.getLogger(\"@ecospec/defjs-otel-server\");\nconst client = createClient(\n  withEndpoint(\"https://api.example.com\"),\n  withOpenTelemetryServer({ tracer, logger }),\n);"
       }
     ],
     "returns": ["A `ClientOption` for `createClient(...)`."],
@@ -10384,7 +10392,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliDiagnostic",
     "kind": "type",
     "slug": "cli/clidiagnostic-type",
@@ -10442,7 +10450,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliDiagnosticSeverity",
     "kind": "type",
     "slug": "cli/clidiagnosticseverity-type",
@@ -10463,7 +10471,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "CliIo",
     "kind": "type",
     "slug": "cli/cliio-type",
@@ -10521,7 +10529,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "DefjsConfig",
     "kind": "type",
     "slug": "cli/defjsconfig-type",
@@ -10552,7 +10560,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "GenerateOpenApiOptions",
     "kind": "type",
     "slug": "cli/generateopenapioptions-type",
@@ -10610,7 +10618,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiDocumentObject",
     "kind": "type",
     "slug": "cli/openapidocumentobject-type",
@@ -10631,7 +10639,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiErrorStrategy",
     "kind": "type",
     "slug": "cli/openapierrorstrategy-type",
@@ -10652,7 +10660,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiGenerateResult",
     "kind": "type",
     "slug": "cli/openapigenerateresult-type",
@@ -10755,7 +10763,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiGenerationMode",
     "kind": "type",
     "slug": "cli/openapigenerationmode-type",
@@ -10776,7 +10784,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiInput",
     "kind": "type",
     "slug": "cli/openapiinput-type",
@@ -10797,7 +10805,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiMixed2xxStrategy",
     "kind": "type",
     "slug": "cli/openapimixed2xxstrategy-type",
@@ -10818,7 +10826,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiOutputConfig",
     "kind": "type",
     "slug": "cli/openapioutputconfig-type",
@@ -10851,7 +10859,7 @@
       },
       {
         "name": "coreImport",
-        "description": "Module specifier used when importing Defjs runtime primitives. Defaults to `\"@defjs/core\"`.",
+        "description": "Module specifier used when importing Defjs runtime primitives. Defaults to `\"@ecospec/defjs\"`.",
         "type": "string | undefined",
         "simplifiedType": "string",
         "required": false,
@@ -10867,7 +10875,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiOutputFormat",
     "kind": "type",
     "slug": "cli/openapioutputformat-type",
@@ -10888,7 +10896,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "OpenApiTargetConfig",
     "kind": "type",
     "slug": "cli/openapitargetconfig-type",
@@ -10973,7 +10981,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "defineConfig",
     "kind": "function",
     "slug": "cli/defineconfig",
@@ -11004,7 +11012,7 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "generateOpenApi",
     "kind": "function",
     "slug": "cli/generateopenapi",
@@ -11037,13 +11045,13 @@
     ]
   },
   {
-    "package": "@defjs/cli",
+    "package": "@ecospec/defjs-cli",
     "name": "runCli",
     "kind": "function",
     "slug": "cli/runcli",
     "source": "packages/cli/src/runtime/run.ts",
     "group": "cli",
-    "description": "Executes the `@defjs/cli` command router with explicit arguments and I/O streams.\n\nCalling with no arguments prints top-level help and exits with code `0`.",
+    "description": "Executes the `@ecospec/defjs-cli` command router with explicit arguments and I/O streams.\n\nCalling with no arguments prints top-level help and exits with code `0`.",
     "related": [],
     "exampleFiles": [],
     "returns": [

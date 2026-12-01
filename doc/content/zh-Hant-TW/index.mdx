@@ -9,8 +9,8 @@ description: TypeScript SDK 與高韌性 Client 工具組（Resilient Client Kit
 
 無論你是想發布獨立的 npm SDK，還是只想把內部專案的前後端介面層整理乾淨，Defjs 都把兩端職責清楚拆開：
 
-- **SDK 介面定義（`@defjs/core`、`@defjs/cli`）** — 使用 `defineRequest`、`defineEventStream` 與 `defineWebSocket` 宣告具型別的 HTTP、SSE 與 WebSocket 操作，並搭配 `struct` schema（手寫或從 OpenAPI 2.0/3.0/3.1/3.2 規格產生為無狀態 ESM）。定義本身是純資料：光匯入不會發起任何網路呼叫，也不會綁定全域 Client。
-- **應用程式高韌性執行（`@defjs/core`）** — 應用程式在邊界建立專屬的 `Client`（`createClient(withEndpoint(...))`），掛上憑證與攔截器（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`），設定 P2C 負載平衡與 `outlierDetection`（`halfOpen`、`maxEjectionPercent`），啟用 `429`/`Retry-After` 重試，透過 `@defjs/core/concurrent` 並行扇出，或借助 `@defjs/core/port` 橋接 Worker 與瀏覽器擴充功能。
+- **SDK 介面定義（`@ecospec/defjs`、`@ecospec/defjs-cli`）** — 使用 `defineRequest`、`defineEventStream` 與 `defineWebSocket` 宣告具型別的 HTTP、SSE 與 WebSocket 操作，並搭配 `struct` schema（手寫或從 OpenAPI 2.0/3.0/3.1/3.2 規格產生為無狀態 ESM）。定義本身是純資料：光匯入不會發起任何網路呼叫，也不會綁定全域 Client。
+- **應用程式高韌性執行（`@ecospec/defjs`）** — 應用程式在邊界建立專屬的 `Client`（`createClient(withEndpoint(...))`），掛上憑證與攔截器（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`），設定 P2C 負載平衡與 `outlierDetection`（`halfOpen`、`maxEjectionPercent`），啟用 `429`/`Retry-After` 重試，透過 `@ecospec/defjs/concurrent` 並行扇出，或借助 `@ecospec/defjs/port` 橋接 Worker 與瀏覽器擴充功能。
 
 ## 快速瀏覽：介面定義 vs. 應用程式執行
 
@@ -64,13 +64,13 @@ description: TypeScript SDK 與高韌性 Client 工具組（Resilient Client Kit
 
 ## 官方套件
 
-| 套件                          | 角色定位                                                                          | 相關指南                                                                   |
-| ----------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `@defjs/core`                 | 零依賴的 SDK 定義、`struct`、Client、韌性容錯、中介層、`concurrent` 與 `port`     | [快速開始](/zh-Hant-TW/docs/start)                                         |
-| `@defjs/cli`                  | 開發期 CLI，從 OpenAPI 2.0–3.2 規格產生無狀態 ESM 定義                            | [CLI 整合](/zh-Hant-TW/docs/integrations/cli)                              |
-| `@defjs/react`                | 適用於 React 18+ 的 `ClientProvider` 與 `useClient()` Context 注入                | [React 整合](/zh-Hant-TW/docs/integrations/react)                          |
-| `@defjs/vue`                  | 適用於 Vue 3 或更新版本的 `createClientPlugin`、`HTTP_CLIENT` 與 `injectClient()` | [Vue 整合](/zh-Hant-TW/docs/integrations/vue)                              |
-| `@defjs/opentelemetry-server` | 伺服器端出站請求的 spans、Metrics 與診斷日誌                                      | [OpenTelemetry Server](/zh-Hant-TW/docs/integrations/opentelemetry-server) |
+| 套件                         | 角色定位                                                                          | 相關指南                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `@ecospec/defjs`             | 零依賴的 SDK 定義、`struct`、Client、韌性容錯、中介層、`concurrent` 與 `port`     | [快速開始](/zh-Hant-TW/docs/start)                                         |
+| `@ecospec/defjs-cli`         | 開發期 CLI，從 OpenAPI 2.0–3.2 規格產生無狀態 ESM 定義                            | [CLI 整合](/zh-Hant-TW/docs/integrations/cli)                              |
+| `@ecospec/defjs-react`       | 適用於 React 18+ 的 `ClientProvider` 與 `useClient()` Context 注入                | [React 整合](/zh-Hant-TW/docs/integrations/react)                          |
+| `@ecospec/defjs-vue`         | 適用於 Vue 3 或更新版本的 `createClientPlugin`、`HTTP_CLIENT` 與 `injectClient()` | [Vue 整合](/zh-Hant-TW/docs/integrations/vue)                              |
+| `@ecospec/defjs-otel-server` | 伺服器端出站請求的 spans、Metrics 與診斷日誌                                      | [OpenTelemetry Server](/zh-Hant-TW/docs/integrations/opentelemetry-server) |
 
 ## 常見實戰範例
 

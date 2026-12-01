@@ -1,6 +1,6 @@
 "use client";
 
-import type { DerivableClient } from "@defjs/core";
+import type { DerivableClient } from "@ecospec/defjs";
 import {
   createContext,
   createElement,

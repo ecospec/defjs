@@ -5,7 +5,7 @@ import {
   defineRequest,
   withEndpoint,
   withHTTPHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const getStatus = defineRequest({ method: "GET", path: "/status" });
 

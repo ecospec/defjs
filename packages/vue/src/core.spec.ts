@@ -4,7 +4,7 @@ import {
   struct,
   type DerivableClient,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
 import {
   createApp,

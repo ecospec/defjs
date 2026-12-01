@@ -3,7 +3,7 @@ import type { FetchHandle, WebSocketHandle } from "../client/config";
 /**
  * WebSocket instance handle returned by `createPortWebSocketHandle`, exposing mutable `binaryType`.
  *
- * Assignable to `@defjs/core`'s {@link WebSocketHandle}.
+ * Assignable to `@ecospec/defjs`'s {@link WebSocketHandle}.
  *
  * @group port
  */
@@ -24,7 +24,7 @@ export interface PortWebSocketConstructor {
 }
 
 /**
- * Constructor returned by `createPortWebSocketHandle`, directly constructable and assignable to `@defjs/core`'s `WebSocketHandleConstructor`.
+ * Constructor returned by `createPortWebSocketHandle`, directly constructable and assignable to `@ecospec/defjs`'s `WebSocketHandleConstructor`.
  *
  * @group port
  */
@@ -85,7 +85,7 @@ export interface PortEndpoint {
 }
 
 /**
- * Native `MessagePort` or custom {@link PortEndpoint} accepted by `@defjs/core/port`.
+ * Native `MessagePort` or custom {@link PortEndpoint} accepted by `@ecospec/defjs/port`.
  *
  * @group port
  */

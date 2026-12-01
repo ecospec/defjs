@@ -5,15 +5,15 @@ description: フレームワーク非依存の SDK を、アプリケーショ�
 
 # Vue
 
-`@defjs/vue` は、アプリケーションが所有する `@defjs/core` のクライアントを、`createClientPlugin(client)`、`HTTP_CLIENT`、および `injectClient()` を通じて Vue 3 以降のアプリケーションに組み込みます。SDK 定義は Vue に一切依存しない純粋な `@defjs/core` モジュールのまま保たれます。プラグイン自体に必要なのは `provide` / `inject` だけです。以下の例では `<script setup>` と `onScopeDispose` を使っており、どちらも Vue 3.2 以降が必要です。
+`@ecospec/defjs-vue` は、アプリケーションが所有する `@ecospec/defjs` のクライアントを、`createClientPlugin(client)`、`HTTP_CLIENT`、および `injectClient()` を通じて Vue 3 以降のアプリケーションに組み込みます。SDK 定義は Vue に一切依存しない純粋な `@ecospec/defjs` モジュールのまま保たれます。プラグイン自体に必要なのは `provide` / `inject` だけです。以下の例では `<script setup>` と `onScopeDispose` を使っており、どちらも Vue 3.2 以降が必要です。
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## `@defjs/vue` が提供するもの vs 開発者が所有するもの
+## `@ecospec/defjs-vue` が提供するもの vs 開発者が所有するもの
 
-- **`@defjs/vue` が提供するもの**: `createClientPlugin(client)`、`HTTP_CLIENT`（`InjectionKey<DerivableClient>`）、および `injectClient(key?)`。
+- **`@ecospec/defjs-vue` が提供するもの**: `createClientPlugin(client)`、`HTTP_CLIENT`（`InjectionKey<DerivableClient>`）、および `injectClient(key?)`。
 - **アプリケーション側が所有するもの**: [`DerivableClient`](/ja-JP/api/core/derivableclient-type) の生成、ウォッチャー（`onCleanup`）やコンポーザブル（`onScopeDispose`）内での通信キャンセル、SSE/WebSocket ハンドルのクローズ、Vue Query などのクエリライブラリとの連携。
 - **重要**: `injectClient()` は `DerivableClient` 関数オブジェクトを返します。操作を実行する箇所で `client({ signal })` を呼び出してください（`getOrder(client({ signal }), input)`）。Vue は関数引数をリアクティブなゲッターとして解釈するため、`client` を `watch(client, ...)` や `computed(client)` の第 1 引数に直接渡してはいけません。
 

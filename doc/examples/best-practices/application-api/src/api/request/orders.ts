@@ -1,5 +1,5 @@
 // #region example
-import { defineRequest, struct, type Infer } from "@defjs/core";
+import { defineRequest, struct, type Infer } from "@ecospec/defjs";
 import { ApiError, Order, OrderPage, OrderStatus } from "../schema/order.ts";
 
 export const GetOrderInput = struct.object({

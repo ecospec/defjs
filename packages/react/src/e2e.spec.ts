@@ -1,4 +1,9 @@
-import { createClient, defineRequest, struct, withEndpoint } from "@defjs/core";
+import {
+  createClient,
+  defineRequest,
+  struct,
+  withEndpoint,
+} from "@ecospec/defjs";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createElement, useEffect, useState } from "react";
 import { afterEach, expect, inject, test } from "vitest";

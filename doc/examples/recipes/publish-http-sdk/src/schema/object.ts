@@ -1,5 +1,5 @@
 // #region example
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 import { StorageClass } from "./common.ts";
 
 export const ObjectSummary = struct.object({

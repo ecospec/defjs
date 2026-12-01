@@ -43,7 +43,7 @@ import {
   unionType,
 } from "./ts_ast.ts";
 
-describe("@defjs/cli built-in TypeScript AST printer", () => {
+describe("@ecospec/defjs-cli built-in TypeScript AST printer", () => {
   test("renders single-line, multi-line, escaped, and empty JSDoc blocks", () => {
     expect(renderJsDoc(undefined)).toBe("");
     expect(renderJsDoc([])).toBe("");

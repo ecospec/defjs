@@ -6,8 +6,8 @@ import {
   struct,
   withEndpoint,
   withBalancer,
-} from "@defjs/core";
-import type { Balancer } from "@defjs/core";
+} from "@ecospec/defjs";
+import type { Balancer } from "@ecospec/defjs";
 
 const getOrder = defineRequest({
   method: "GET",

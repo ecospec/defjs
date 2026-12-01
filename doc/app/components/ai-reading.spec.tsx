@@ -10,7 +10,7 @@ const { MarkdownServer } = createMarkdownRenderer({
 });
 
 const skillUrl =
-  "https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md";
+  "https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md";
 
 function frontmatter(text: string): {
   title: string;
@@ -54,7 +54,7 @@ test("every locale documents the Skill and llms.txt resources separately", async
     expect(skill.html).toContain('id="install"');
     expect(skill.html).toContain('id="prompt"');
     expect(skill.html).toContain('id="verify"');
-    expect(skill.html).toContain("bunx skills add defjs/defjs --skill defjs");
+    expect(skill.html).toContain("bunx skills add ecospec/defjs --skill defjs");
     expect(skill.html).toContain(`href="${skillUrl}"`);
     expect(skill.html).not.toContain("/docs/ai-api");
     const prompt = [...skill.html.matchAll(/<pre[\s\S]*?<\/pre>/g)]
@@ -62,7 +62,7 @@ test("every locale documents the Skill and llms.txt resources separately", async
       .find((block) => block.includes("/orders/:id"));
     expect(prompt).toBeDefined();
     expect(prompt).toContain("GET /orders/:id");
-    expect(prompt).toContain("@defjs/core");
+    expect(prompt).toContain("@ecospec/defjs");
     expect(prompt).toContain("id: number");
     expect(prompt).toContain("status: string");
     expect(prompt?.length).toBeLessThan(650);

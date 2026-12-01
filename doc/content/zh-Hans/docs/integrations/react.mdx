@@ -5,15 +5,15 @@ description: 通过 React 注入的 Client 调用与框架无关的 SDK，并由
 
 # React
 
-`@defjs/react` 通过 React Context 和 `useClient()`，把应用自己的 `@defjs/core` Client 传进 React 18+ 组件树。SDK 本身仍然是纯 `@defjs/core` 模块，不依赖 React。
+`@ecospec/defjs-react` 通过 React Context 和 `useClient()`，把应用自己的 `@ecospec/defjs` Client 传进 React 18+ 组件树。SDK 本身仍然是纯 `@ecospec/defjs` 模块，不依赖 React。
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## `@defjs/react` 管什么，应用管什么
+## `@ecospec/defjs-react` 管什么，应用管什么
 
-- **`@defjs/react` 提供**：`ClientProvider` 和 `useClient(overrideClient?)`。
+- **`@ecospec/defjs-react` 提供**：`ClientProvider` 和 `useClient(overrideClient?)`。
 - **应用自己负责**：创建 [`DerivableClient`](/zh-Hans/api/core/derivableclient-type)、在组件卸载或依赖变化时用 `AbortController` 取消还没结束的请求、关闭 SSE / WebSocket 句柄，以及对接 TanStack Query 这类查询缓存。
 - **注意避坑**：`useClient()` 返回的 `DerivableClient` 本身是个可调用对象（带函数签名），发请求时调用 `client({ signal })` 就好（比如 `getOrder(client({ signal }), input)`）。**千万别**把 `client` 直接传给 `setState(client)`，因为 React 会把函数当成状态更新回调直接执行。
 
@@ -55,7 +55,7 @@ bun add @defjs/core @defjs/react react
 
 ## 3. 接入 TanStack Query
 
-`@defjs/react` 只负责把 Client 注下来，**不**自带 `useRequest` 之类的 Hook。配合 TanStack Query 等数据请求库时，直接把 queryFn 里的 `signal` 传给 `client({ signal })`，再把错误优先元组按需转成它期待的形式：
+`@ecospec/defjs-react` 只负责把 Client 注下来，**不**自带 `useRequest` 之类的 Hook。配合 TanStack Query 等数据请求库时，直接把 queryFn 里的 `signal` 传给 `client({ signal })`，再把错误优先元组按需转成它期待的形式：
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

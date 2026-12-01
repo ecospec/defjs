@@ -5,7 +5,7 @@ import {
   struct,
   withEndpoint,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const client = createClient(
   withEndpoint("https://quotes.example.com"),

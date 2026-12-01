@@ -16,7 +16,7 @@ description: 建置並發佈可重用 SDK，再喺使用方應用程式設定認
 - [GraphQL 請求](/zh-Hant-HK/recipes/graphql-http-envelope) — 透過 HTTP `POST` 發送 GraphQL 查詢，並喺應用程式輔助函式中拆解 `errors[]` 與 `.nullish()` `data`。
 - [游標分頁](/zh-Hant-HK/recipes/cursor-pagination) — 用非同步生成器（async generator）串流處理分頁 API 結果，並轉發逐頁 `AbortSignal` 取消訊號。
 - [冪等鍵](/zh-Hant-HK/recipes/idempotency-key) — 用 `idempotencyKeyHttpInterceptor` 喺 `POST`/`PATCH` 重試之間自動附上 `Idempotency-Key` header。
-- [並發限制與池化呼叫](/zh-Hant-HK/recipes/concurrency-limit) — 用 `concurrencyLimitHttpInterceptor` 同 `@defjs/core/concurrent` 原語限制進行中嘅請求數量。
+- [並發限制與池化呼叫](/zh-Hant-HK/recipes/concurrency-limit) — 用 `concurrencyLimitHttpInterceptor` 同 `@ecospec/defjs/concurrent` 原語限制進行中嘅請求數量。
 - [Undici Pool HTTP handle](/zh-Hant-HK/recipes/undici-pool) — 將 `undici.Pool` 橋接到 `withHTTPHandle`，喺 Node.js 入面使用 keep-alive 連線池。
 
 ## 認證

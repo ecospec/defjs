@@ -1,7 +1,7 @@
 <!-- #region example -->
 <script setup lang="ts">
-import { defineEventStream, struct } from "@defjs/core";
-import { injectClient } from "@defjs/vue";
+import { defineEventStream, struct } from "@ecospec/defjs";
+import { injectClient } from "@ecospec/defjs-vue";
 import { onScopeDispose, ref } from "vue";
 
 const client = injectClient();

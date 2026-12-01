@@ -1,11 +1,11 @@
 ---
 title: "Ограничения параллелизма и пулы вызовов"
-description: Защищайте нижестоящие сервисы с помощью concurrencyLimitHttpInterceptor и распараллеливайте вызовы через @defjs/core/concurrent.
+description: Защищайте нижестоящие сервисы с помощью concurrencyLimitHttpInterceptor и распараллеливайте вызовы через @ecospec/defjs/concurrent.
 ---
 
 # Ограничения параллелизма и пулы вызовов
 
-Используйте `concurrencyLimitHttpInterceptor` на `Client` в роли клиентского bulkhead-ограничителя (FIFO-очередь с опциональной защитой от переполнения `maxQueue`), а также модуль `@defjs/core/concurrent` (`concurrentMap`, `concurrentMapSettled`, `concurrentAll`, `concurrentAllSettled`) для параллельных вызовов в режиме fail-fast или settled, привязанных напрямую к этому `Client`.
+Используйте `concurrencyLimitHttpInterceptor` на `Client` в роли клиентского bulkhead-ограничителя (FIFO-очередь с опциональной защитой от переполнения `maxQueue`), а также модуль `@ecospec/defjs/concurrent` (`concurrentMap`, `concurrentMapSettled`, `concurrentAll`, `concurrentAllSettled`) для параллельных вызовов в режиме fail-fast или settled, привязанных напрямую к этому `Client`.
 
 <Tabs items={["sdk/inventory.ts", "app/batch.ts"]}>
   <Tab>

@@ -1,4 +1,4 @@
-import { createClient, type DerivableClient } from "@defjs/core";
+import { createClient, type DerivableClient } from "@ecospec/defjs";
 import { cleanup, render } from "@testing-library/react";
 import { createElement, type ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";

@@ -12,17 +12,17 @@ description: "ثبّت skill الخاصة بـ Defjs، واطلب عملية GET
 شغّل الأمر في المشروع الذي يجب أن يتلقى skill. تثبّتها أداة CLI في المشروع الحالي افتراضيًا، وقد تكتشف الوكيل الحالي أو تطلب اختياره؛ استخدم `-a` لتحديد وكيل صراحةً.
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-بعد النشر، يمكن قراءة تعليمات skill في [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md). مصدر GitHub هو الفرع الافتراضي وقد لا يطابق إصدار `@defjs/core` المثبّت في المشروع.
+بعد النشر، يمكن قراءة تعليمات skill في [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md). مصدر GitHub هو الفرع الافتراضي وقد لا يطابق إصدار `@ecospec/defjs` المثبّت في المشروع.
 
 ## اطلب عملية واحدة [#prompt]
 
 أعطِ المساعد مهمة. يطلب هذا النص `GET /orders/:id` محدَّد الأنواع يبقى عميله في التطبيق:
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

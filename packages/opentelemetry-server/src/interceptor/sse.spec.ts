@@ -1,5 +1,5 @@
-import type { HttpRequest } from "@defjs/core";
-import { ERR_ABORTED, ERR_TIMEOUT } from "@defjs/core";
+import type { HttpRequest } from "@ecospec/defjs";
+import { ERR_ABORTED, ERR_TIMEOUT } from "@ecospec/defjs";
 import { context, diag, ROOT_CONTEXT, trace } from "@opentelemetry/api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {

@@ -1,16 +1,16 @@
 ---
 title: CLI & générateur OpenAPI
-description: Générez des définitions @defjs/core ESM sans état et des schémas struct à partir de spécifications Swagger 2.0 et OpenAPI 3.0–3.2 avec @defjs/cli.
+description: Générez des définitions @ecospec/defjs ESM sans état et des schémas struct à partir de spécifications Swagger 2.0 et OpenAPI 3.0–3.2 avec @ecospec/defjs-cli.
 ---
 
 # CLI & générateur OpenAPI
 
-`@defjs/cli` est un outil en ligne de commande de développement pour Node.js (`>= 22.18.0`) et Bun — livré sous la forme d'un bundle ESM en un seul fichier sans aucune dépendance d'exécution, avec `@defjs/core` comme dépendance pair facultative — qui convertit des spécifications Swagger 2.0 et OpenAPI 3.0–3.2 (via `@scalar/openapi-parser` embarqué) en définitions `@defjs/core` et schémas `struct` **ESM sans état** à l'aide d'un formateur AST intégré à 2 espaces. Les modules générés ne capturent aucun client, ne créent aucune classe et annotent les déclarations pures avec `/*#__PURE__*/`.
+`@ecospec/defjs-cli` est un outil en ligne de commande de développement pour Node.js (`>= 22.18.0`) et Bun — livré sous la forme d'un bundle ESM en un seul fichier sans aucune dépendance d'exécution, avec `@ecospec/defjs` comme dépendance pair facultative — qui convertit des spécifications Swagger 2.0 et OpenAPI 3.0–3.2 (via `@scalar/openapi-parser` embarqué) en définitions `@ecospec/defjs` et schémas `struct` **ESM sans état** à l'aide d'un formateur AST intégré à 2 espaces. Les modules générés ne capturent aucun client, ne créent aucune classe et annotent les déclarations pures avec `/*#__PURE__*/`.
 
 Installez-le comme dépendance de développement :
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 Exécuter `defjs` sans arguments affiche l'aide et se termine proprement.
@@ -80,8 +80,8 @@ Configurez vos cibles dans `defjs.config.ts` (ou `.mts` / `.mjs` / `.js`, charg�
 Lancez ensuite la génération ou les vérifications de dérive en CI via la CLI :
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## Options clés et garde-fous Defjs

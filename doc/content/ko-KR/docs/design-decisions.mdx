@@ -5,7 +5,7 @@ description: API 정의와 클라이언트 실행을 분리하여 SDK를 설계�
 
 # 핵심 아키텍처
 
-Defjs는 하나의 근본적인 경계를 중심으로 구축되었습니다: **SDK는 통신 계약(wire contract)을 정의하고, 사용하는 애플리케이션이 실행 환경을 소유합니다.** `@defjs/core`의 모든 설계 원칙은 바로 이 분리에서 시작됩니다.
+Defjs는 하나의 근본적인 경계를 중심으로 구축되었습니다: **SDK는 통신 계약(wire contract)을 정의하고, 사용하는 애플리케이션이 실행 환경을 소유합니다.** `@ecospec/defjs`의 모든 설계 원칙은 바로 이 분리에서 시작됩니다.
 
 ## 1. 정의 vs. 실행
 
@@ -38,7 +38,7 @@ SDK 패키지는 작업(`defineRequest`, `defineEventStream`, `defineWebSocket`)
 `getOrder`는 어떤 클라이언트 상태도 캡처하지 않기 때문에:
 
 - 브라우저 UI, 백그라운드 작업, SSR 요청 핸들러, 단위 테스트 모두 동일한 `getOrder` 작업을 각기 다른 `Client` 설정으로 호출할 수 있습니다.
-- 프레임워크 플러그인(`@defjs/react`, `@defjs/vue`)과 관측성 미들웨어 플러그인(`@defjs/opentelemetry-server`)은 애플리케이션의 `Client`에 연결되므로, 배포된 SDK 패키지는 의존성이 전혀 없는(100% dependency-free) 상태를 유지합니다.
+- 프레임워크 플러그인(`@ecospec/defjs-react`, `@ecospec/defjs-vue`)과 관측성 미들웨어 플러그인(`@ecospec/defjs-otel-server`)은 애플리케이션의 `Client`에 연결되므로, 배포된 SDK 패키지는 의존성이 전혀 없는(100% dependency-free) 상태를 유지합니다.
 
 ## 2. 명시적인 입력 배치와 양방향 별칭(alias)
 
@@ -103,16 +103,16 @@ Defjs는 `response.ok`로 응답 쪽을 고릅니다. `2xx`는 `output`, `2xx`�
 
 다른 HTTP 클라이언트에 있는 몇 가지 패턴은 Defjs가 의도적으로 제공하지 않습니다. 오른쪽 열의 대안을 사용하세요.
 
-| 제공하지 않는 것                                               | 대신 사용할 것                                                                                                      |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 전역 클라이언트 싱글턴                                         | 애플리케이션이 소유하고 작업에 전달하는 `createClient(...)`                                                         |
-| 작업을 실행하는 클라이언트 메서드                              | 작업을 직접 호출: `getOrder(client, input)`                                                                         |
-| 클라이언트 수준의 기본 타임아웃, 또는 `timeout` / `abort` 옵션 | `client({ signal: AbortSignal.timeout(ms) })` 또는 `AbortController`                                                |
-| `defineRequest`의 `responseType` 필드                          | `output`의 struct 종류(`string`, `blob`, `arrayBuffer` 또는 JSON)                                                   |
-| struct 인스턴스의 `.parse()` 또는 `struct.encode`              | `struct.parse(schema, value)`와 `builder` 배치                                                                      |
-| 사용자 지정 WebSocket 핸드셰이크 헤더                          | 쿠키, 수명이 짧은 쿼리 티켓 또는 `protocols`                                                                        |
-| WebSocket 메시지 맵 또는 타입 엔벨로프                         | `struct.discriminatedUnion`과 `session.onRuntimeError`                                                              |
-| `@defjs/core` 내 내장 / 런타임 OpenAPI 생성                    | 개발 시점에 [`@defjs/cli`](/ko-KR/docs/integrations/cli)로 상태 없는 ESM 정의를 생성하거나 경계에서 `struct`로 검증 |
+| 제공하지 않는 것                                               | 대신 사용할 것                                                                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 전역 클라이언트 싱글턴                                         | 애플리케이션이 소유하고 작업에 전달하는 `createClient(...)`                                                                 |
+| 작업을 실행하는 클라이언트 메서드                              | 작업을 직접 호출: `getOrder(client, input)`                                                                                 |
+| 클라이언트 수준의 기본 타임아웃, 또는 `timeout` / `abort` 옵션 | `client({ signal: AbortSignal.timeout(ms) })` 또는 `AbortController`                                                        |
+| `defineRequest`의 `responseType` 필드                          | `output`의 struct 종류(`string`, `blob`, `arrayBuffer` 또는 JSON)                                                           |
+| struct 인스턴스의 `.parse()` 또는 `struct.encode`              | `struct.parse(schema, value)`와 `builder` 배치                                                                              |
+| 사용자 지정 WebSocket 핸드셰이크 헤더                          | 쿠키, 수명이 짧은 쿼리 티켓 또는 `protocols`                                                                                |
+| WebSocket 메시지 맵 또는 타입 엔벨로프                         | `struct.discriminatedUnion`과 `session.onRuntimeError`                                                                      |
+| `@ecospec/defjs` 내 내장 / 런타임 OpenAPI 생성                 | 개발 시점에 [`@ecospec/defjs-cli`](/ko-KR/docs/integrations/cli)로 상태 없는 ESM 정의를 생성하거나 경계에서 `struct`로 검증 |
 
 ## 관련 문서
 

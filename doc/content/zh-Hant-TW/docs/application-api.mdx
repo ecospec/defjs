@@ -63,7 +63,7 @@ src/
 
 ### 瀏覽器單例 vs. SSR 單一請求 Client
 
-- **瀏覽器／SPA（`apiClient`）**：針對每個後端來源匯出單一模組範圍的 `createClient(...)` 執行個體。共用該執行個體可在頁面互動期間保留負載平衡器的健康狀態與 Client 層級的 HTTP 重試預算。在 React 或 Vue 應用程式中，可透過 [`@defjs/react`](/zh-Hant-TW/docs/integrations/react)（`ClientProvider`／`useClient`）或 [`@defjs/vue`](/zh-Hant-TW/docs/integrations/vue)（`createClientPlugin`／`injectClient`）在根元件提供 `apiClient`。
+- **瀏覽器／SPA（`apiClient`）**：針對每個後端來源匯出單一模組範圍的 `createClient(...)` 執行個體。共用該執行個體可在頁面互動期間保留負載平衡器的健康狀態與 Client 層級的 HTTP 重試預算。在 React 或 Vue 應用程式中，可透過 [`@ecospec/defjs-react`](/zh-Hant-TW/docs/integrations/react)（`ClientProvider`／`useClient`）或 [`@ecospec/defjs-vue`](/zh-Hant-TW/docs/integrations/vue)（`createClientPlugin`／`injectClient`）在根元件提供 `apiClient`。
 - **SSR／BFF（`createServerApiClient(accessToken)`）**：只要憑證、Cookie 或租戶標頭會隨每個進入的 HTTP 請求而變動，請在伺服器端請求處理常式內呼叫工廠函式來建立隔離的 `Client`。由於 `getOrder`、`listOrders` 與 `createOrder` 皆為純函式，同一份 `request/orders.ts` 定義可同時搭配 `apiClient` 與 `createServerApiClient(token)` 運作。
 
 ### 單次呼叫的逾時與取消

@@ -5,9 +5,9 @@ description: 為伺服器端應用程式 client 的 SDK 呼叫加上遙測，同
 
 # OpenTelemetry server
 
-`@defjs/opentelemetry-server` 會為伺服器端應用程式 client 上的出站 HTTP、SSE 與 WebSocket 操作加上遙測，同時讓你的 SDK 定義與 OpenTelemetry 完全無關。
+`@ecospec/defjs-otel-server` 會為伺服器端應用程式 client 上的出站 HTTP、SSE 與 WebSocket 操作加上遙測，同時讓你的 SDK 定義與 OpenTelemetry 完全無關。
 
-`withOpenTelemetryServer(options)` 回傳一個 `@defjs/core` [`ClientOption`](/zh-Hant-TW/api/core/clientoption-type)，附加一個[操作攔截器](/zh-Hant-TW/docs/interceptors#operation-interceptors)，並為每個啟用的傳輸（HTTP、SSE、WebSocket）各附加一個攔截器。它**不會**初始化 OpenTelemetry SDK，也**不會**檢測連入的伺服器請求。
+`withOpenTelemetryServer(options)` 回傳一個 `@ecospec/defjs` [`ClientOption`](/zh-Hant-TW/api/core/clientoption-type)，附加一個[操作攔截器](/zh-Hant-TW/docs/interceptors#operation-interceptors)，並為每個啟用的傳輸（HTTP、SSE、WebSocket）各附加一個攔截器。它**不會**初始化 OpenTelemetry SDK，也**不會**檢測連入的伺服器請求。
 
 只需套用一次，套用在所有呼叫都會經過的那個 client 上。之後每次呼叫，例如 `getOrder(client, input)`，都會從被呼叫起一路觀察到它的 tuple 解析，輸入驗證與回應解碼都包含在內，因此呼叫處不必自己記錄失敗。
 

@@ -4,7 +4,7 @@ import type {
   HttpRequest,
   HttpResponse,
   WebSocketSessionLike,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import type {
   Attributes,
   Meter,
@@ -18,7 +18,7 @@ import {
   W3CBaggagePropagator,
   W3CTraceContextPropagator,
 } from "@opentelemetry/core";
-import type { OperationCall } from "@defjs/core";
+import type { OperationCall } from "@ecospec/defjs";
 import { createOpenTelemetryHttpInterceptor } from "./interceptor/http";
 import { createOpenTelemetryOperationInterceptor } from "./interceptor/operation";
 import { createOpenTelemetrySSEInterceptor } from "./interceptor/sse";

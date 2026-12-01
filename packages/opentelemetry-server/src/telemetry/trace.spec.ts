@@ -1,4 +1,4 @@
-import { createNetworkFault, ERR_ABORTED, ERR_TIMEOUT } from "@defjs/core";
+import { createNetworkFault, ERR_ABORTED, ERR_TIMEOUT } from "@ecospec/defjs";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { describe, expect, test, vi } from "vitest";
 import type { MockSpan } from "../../test/mocks";

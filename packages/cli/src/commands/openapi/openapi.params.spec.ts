@@ -10,7 +10,7 @@ import {
   startLocalServer,
 } from "../../../test/helpers.ts";
 
-describe("@defjs/cli OpenAPI parameter serialization and util emission", () => {
+describe("@ecospec/defjs-cli OpenAPI parameter serialization and util emission", () => {
   test("omits util module when operations use only default serialization", async () => {
     const tmp = createTempDir("defjs-cli-query-none-");
     const outDir = join(tmp, "generated");

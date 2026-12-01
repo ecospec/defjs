@@ -1,5 +1,5 @@
-import type { HttpRequest } from "@defjs/core";
-import { createHttpInterceptor, createSSEInterceptor } from "@defjs/core";
+import type { HttpRequest } from "@ecospec/defjs";
+import { createHttpInterceptor, createSSEInterceptor } from "@ecospec/defjs";
 import type {
   Attributes,
   Context,
@@ -37,7 +37,7 @@ const parent = {
 };
 const parentTraceparent = `00-${parent.traceId}-${parent.spanId}-01`;
 const hookErrorMessage =
-  "@defjs/opentelemetry-server: span hook failed on a non-recording span";
+  "@ecospec/defjs-otel-server: span hook failed on a non-recording span";
 
 interface RecordedSpan {
   span: MockSpan;

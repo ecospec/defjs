@@ -25,7 +25,7 @@ import {
   concurrentMapSettled,
 } from "./index";
 
-describe("@defjs/core/concurrent", () => {
+describe("@ecospec/defjs/concurrent", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

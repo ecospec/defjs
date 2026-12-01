@@ -12,17 +12,17 @@ Defjs skill は、SDK の定義とアプリケーション実行の契約をア�
 skill を受け取るプロジェクトで次のコマンドを実行します。CLI はデフォルトで現在のプロジェクトへ導入し、現在のエージェントを自動検出するか、選択を求めます。`-a` で明示的に指定することもできます。
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-公開後の skill の手順は [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md) で読めます。GitHub 上のソースはデフォルトブランチであり、プロジェクトにインストールされた `@defjs/core` のバージョンと一致しないことがあります。
+公開後の skill の手順は [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md) で読めます。GitHub 上のソースはデフォルトブランチであり、プロジェクトにインストールされた `@ecospec/defjs` のバージョンと一致しないことがあります。
 
 ## 操作を 1 つ依頼する [#prompt]
 
 アシスタントにタスクを 1 つ渡します。次のプロンプトは、型付きの `GET /orders/:id` と、アプリケーション側に置くクライアントを求めます。
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

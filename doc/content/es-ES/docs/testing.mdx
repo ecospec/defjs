@@ -5,7 +5,7 @@ description: Cómo probar dentro de tu proyecto las definiciones de peticiones D
 
 # Pruebas
 
-`@defjs/core` ya prueba su propio motor de transporte y codificación. Cuando usas Defjs en tu aplicación o paquete SDK, tus pruebas existen para verificar **el código que tú escribiste**: colocación en `builder`, claves `.alias()`, decodificación `struct`, interceptores de autenticación, traducción de errores de negocio y limpieza al desmontar componentes.
+`@ecospec/defjs` ya prueba su propio motor de transporte y codificación. Cuando usas Defjs en tu aplicación o paquete SDK, tus pruebas existen para verificar **el código que tú escribiste**: colocación en `builder`, claves `.alias()`, decodificación `struct`, interceptores de autenticación, traducción de errores de negocio y limpieza al desmontar componentes.
 
 ## Qué probar en tu proyecto — y por qué evitar `vi.mock`
 
@@ -55,7 +55,7 @@ Importa las operaciones `defineRequest` reales de tu proyecto y crea un `Client`
   - **Fallo de red (`NET_UNREACHABLE`)**: **No** devuelvas `Response.error()`. Cualquier `Response` devuelta (aunque tenga estado `0`) pasa por el flujo HTTP y produce `HTTP_STATUS`. Rechaza la promesa —por ejemplo `Promise.reject(new TypeError("fetch failed"))`— para disparar `NET_UNREACHABLE`:
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { createOrder } from "./sdk/orders.ts";
 
@@ -109,7 +109,7 @@ import {
   withHTTPHandle,
   withInterceptors,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { submitOrder } from "./src/checkout.ts";
 
@@ -216,8 +216,8 @@ Seguir la distribución de [Capa API de aplicación](/es-ES/docs/application-api
 <Tab>
 
 ```tsx
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { OrderCard } from "./OrderCard.tsx";
@@ -243,8 +243,8 @@ test("inyecta testClient mediante ClientProvider", async () => {
 <Tab>
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { expect, test } from "vitest";
 import OrderView from "./OrderView.vue";

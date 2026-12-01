@@ -73,10 +73,10 @@ Defjs SDK 將共用的 `struct` schema（`src/schema/`）與依業務領域劃�
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ Defjs SDK 將共用的 `struct` schema（`src/schema/`）與依業務領域劃�
   </Tab>
 </Tabs>
 
-- **純函式匯出，摒棄 `Service` 類別**：每個操作（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）皆直接匯出為獨立的 `defineRequest` 純函式，請勿使用 `class` 或命名空間物件包裹。獨立函式讓呼叫慣例與 `@defjs/core` 完全一致（`await putObject(client, input)`），且搭配 `"sideEffects": false` 可讓打包工具完整 tree-shake 移除未使用的端點。
+- **純函式匯出，摒棄 `Service` 類別**：每個操作（`listBuckets`、`listObjectsV2`、`getObject`、`putObject`、`deleteObject`）皆直接匯出為獨立的 `defineRequest` 純函式，請勿使用 `class` 或命名空間物件包裹。獨立函式讓呼叫慣例與 `@ecospec/defjs` 完全一致（`await putObject(client, input)`），且搭配 `"sideEffects": false` 可讓打包工具完整 tree-shake 移除未使用的端點。
 - **結構化 JSON、二進位串流與空回應主體**：`listBuckets` 與 `listObjectsV2` 使用 `.alias()` 解碼並對應 JSON 欄位；`getObject` 將回應主體解碼為二進位 `Blob`（`output: struct.blob()`）；`putObject`、`headObject` 與 `deleteObject` 針對空回應主體省略 `output`，呼叫端仍可從回傳 tuple 的第 3 個位置 `response.headers` 讀取 `etag` 等回應標頭。
-- **外部執行時期對等相依性**：`@defjs/core` 維持為 `peerDependency`，與取用端應用程式共用。
+- **外部執行時期對等相依性**：`@ecospec/defjs` 維持為 `peerDependency`，與取用端應用程式共用。
 
 ---
 
@@ -123,10 +123,10 @@ bun pm pack
 
 ## 3. 在應用程式中取用 SDK
 
-將你的 SDK 與 `@defjs/core` 一併安裝至應用程式：
+將你的 SDK 與 `@ecospec/defjs` 一併安裝至應用程式：
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 由於 SDK 不綁定任何 client，取用端應用程式自行掌控服務端點（AWS S3、Cloudflare R2 或 MinIO）、簽章攔截器與重試策略，並以純函式方式直接呼叫匯入的操作定義。因為 `syncReport` 有三個呼叫，所以依步驟命名每個錯誤（`putErr`、`listErr`、`getErr`），並回傳 error-first tuple，其中的錯誤會包裝失敗的步驟，就像 Go 的 `fmt.Errorf("put object: %w", err)`。只有 `main` 會記錄它：

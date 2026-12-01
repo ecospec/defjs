@@ -12,7 +12,7 @@ import {
 } from "./loader.ts";
 import { parseDefjsConfig } from "./schema.ts";
 
-describe("@defjs/cli config loading", () => {
+describe("@ecospec/defjs-cli config loading", () => {
   test("discovers defjs.config.ts with direct JSON import and runs --check", async () => {
     const tmp = createTempDir("defjs-cli-config-");
     writeFileSync(
@@ -189,7 +189,7 @@ export default {
           output: {
             dir: "x",
             format: "mjs",
-            coreImport: "@defjs/core",
+            coreImport: "@ecospec/defjs",
           },
           mode: "scaffold",
           errorStrategy: "union",

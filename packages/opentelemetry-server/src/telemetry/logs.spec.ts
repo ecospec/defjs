@@ -1,4 +1,4 @@
-import { createNetworkFault, ERR_TIMEOUT } from "@defjs/core";
+import { createNetworkFault, ERR_TIMEOUT } from "@ecospec/defjs";
 import { diag, ROOT_CONTEXT } from "@opentelemetry/api";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createMockLogger } from "../../test/mocks";
@@ -163,7 +163,7 @@ describe("client exception logs", () => {
         }),
       ).not.toThrow();
       expect(report).toHaveBeenCalledExactlyOnceWith(
-        "@defjs/opentelemetry-server: failed to emit client diagnostic log",
+        "@ecospec/defjs-otel-server: failed to emit client diagnostic log",
       );
     },
   );

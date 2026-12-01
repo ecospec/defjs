@@ -4,7 +4,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   type FetchHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { getOrder } from "./define-request.ts";
 
 const handle: FetchHandle = (input, init) => {

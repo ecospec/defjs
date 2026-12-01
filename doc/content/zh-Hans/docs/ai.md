@@ -12,17 +12,17 @@ Defjs skill 让助手了解 SDK 定义与应用执行的契约。支持 Skill �
 在需要使用 Skill 的项目里运行下面的命令。CLI 默认安装到当前项目，可能自动检测当前 Agent，也可能让你选择；可用 `-a` 明确指定。
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-发布之后，可以在 [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md) 阅读 skill 说明。GitHub 上的源码是默认分支，可能与项目里已安装的 `@defjs/core` 版本不同。
+发布之后，可以在 [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md) 阅读 skill 说明。GitHub 上的源码是默认分支，可能与项目里已安装的 `@ecospec/defjs` 版本不同。
 
 ## 提出一个操作 [#prompt]
 
 给助手一个任务。下面这段提示要求一个带类型的 `GET /orders/:id`，并且 Client 留在应用里：
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

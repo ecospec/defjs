@@ -51,7 +51,7 @@ export된 작업을 직접 호출하면(`await getOrder(client, { id: 42 })` 또
 `schema/*.ts`에서는 런타임 `struct` 스키마와 추론된 TypeScript 타입을 **동일한 식별자**로 export하세요. TypeScript는 같은 스코프 내의 값 선언과 타입 선언을 병합하므로, 호출자는 런타임 검증과 정적 타입 표기 모두를 위해 단일 심볼만 import하면 됩니다:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

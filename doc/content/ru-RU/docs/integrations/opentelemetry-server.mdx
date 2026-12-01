@@ -5,9 +5,9 @@ description: Инструментируйте вызовы SDK на клиент
 
 # OpenTelemetry на сервере
 
-Пакет `@defjs/opentelemetry-server` инструментирует исходящие операции HTTP, SSE и WebSocket на клиенте серверного приложения, сохраняя определения вашего SDK абсолютно независимыми от OpenTelemetry.
+Пакет `@ecospec/defjs-otel-server` инструментирует исходящие операции HTTP, SSE и WebSocket на клиенте серверного приложения, сохраняя определения вашего SDK абсолютно независимыми от OpenTelemetry.
 
-Функция `withOpenTelemetryServer(options)` возвращает опцию `@defjs/core` [`ClientOption`](/ru-RU/api/core/clientoption-type), которая добавляет [перехватчик операции](/ru-RU/docs/interceptors#operation-interceptors) и по одному перехватчику на каждый включённый транспорт (HTTP, SSE, WebSocket). Она **не** инициализирует OpenTelemetry SDK и **не** инструментирует входящие серверные запросы.
+Функция `withOpenTelemetryServer(options)` возвращает опцию `@ecospec/defjs` [`ClientOption`](/ru-RU/api/core/clientoption-type), которая добавляет [перехватчик операции](/ru-RU/docs/interceptors#operation-interceptors) и по одному перехватчику на каждый включённый транспорт (HTTP, SSE, WebSocket). Она **не** инициализирует OpenTelemetry SDK и **не** инструментирует входящие серверные запросы.
 
 Применяйте её один раз, к клиенту, через который идут все вызовы. Тогда каждый вызов, например `getOrder(client, input)`, наблюдается с момента вызова до завершения его кортежа, включая валидацию input и декодирование ответа, поэтому в местах вызова сбои не нужно логировать вручную.
 

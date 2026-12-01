@@ -74,7 +74,7 @@ export interface OpenApiOutputConfig {
   readonly dir: string;
   /** Emitted file format. Defaults to `"ts"`. */
   readonly format?: OpenApiOutputFormat;
-  /** Module specifier used when importing Defjs runtime primitives. Defaults to `"@defjs/core"`. */
+  /** Module specifier used when importing Defjs runtime primitives. Defaults to `"@ecospec/defjs"`. */
   readonly coreImport?: string;
 }
 

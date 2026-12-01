@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
-describe("@defjs/cli (Node.js entrypoint)", () => {
+describe("@ecospec/defjs-cli (Node.js entrypoint)", () => {
   test("executes src/cli.ts directly under Node.js native type stripping", () => {
     const cliEntry = join(repoRoot, "packages/cli/src/cli.ts");
     const helpProc = spawnSync(process.execPath, [cliEntry], {

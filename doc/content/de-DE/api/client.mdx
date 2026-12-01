@@ -57,7 +57,7 @@ Vorrang für einen Request:
 1. Die Defaults bilden den Ausgangs-Header-Satz.
 2. `headers`, die der Request-Builder zurückgibt, ersetzen einen Default gleichen Namens. Der erste Wert für diesen Namen ersetzt den Default, und spätere Werte dieses Namens, aus einem `[name, value]`-Array oder einer `Headers`-Instanz, werden daran angehängt. Ein Record-Wert ist ein Wert: Ein Array wird auf die JavaScript-Art mit einem Komma zusammengefügt. Andere Default-Namen bleiben.
 3. Interceptors bekommen die gemergten Header und dürfen sie ändern.
-4. Mit `@defjs/core/xsrf` kommt der XSRF-Header zuletzt dazu, nur wenn er noch fehlt (siehe `withXSRF`).
+4. Mit `@ecospec/defjs/xsrf` kommt der XSRF-Header zuletzt dazu, nur wenn er noch fehlt (siehe `withXSRF`).
 
 Nutze einen Interceptor für Werte, die sich pro Request ändern: ein erneuertes Bearer-Token oder ein HMAC über den serialisierten Body.
 
@@ -85,7 +85,7 @@ Wenn `true`, nutzt Fetch `credentials: 'include'` für HTTP und SSE. Der Default
 
 <ApiSignature name="withXSRF" />
 
-Fügt Browser-HTTP-Requests einen XSRF-Token-Header hinzu. Importiere es aus `@defjs/core/xsrf`. `options` ist ein `XSRFOptions`-Wert: `cookieName` (Default `XSRF-TOKEN`) und `headerName` (Default `X-XSRF-TOKEN`). `withXSRF()` ohne Argument schaltet diese Defaults ein und wirft, wenn `location` oder `document` fehlt, auch in einem Worker. Isomorpher Code fügt diese Option nur im Browser hinzu. Ein Token aus einer anderen Quelle wird mit einem Interceptor gesetzt. SSE- und WebSocket-Requests sind nicht betroffen.
+Fügt Browser-HTTP-Requests einen XSRF-Token-Header hinzu. Importiere es aus `@ecospec/defjs/xsrf`. `options` ist ein `XSRFOptions`-Wert: `cookieName` (Default `XSRF-TOKEN`) und `headerName` (Default `X-XSRF-TOKEN`). `withXSRF()` ohne Argument schaltet diese Defaults ein und wirft, wenn `location` oder `document` fehlt, auch in einem Worker. Isomorpher Code fügt diese Option nur im Browser hinzu. Ein Token aus einer anderen Quelle wird mit einem Interceptor gesetzt. SSE- und WebSocket-Requests sind nicht betroffen.
 
 Der Header wird gesetzt, wenn alle Bedingungen zutreffen: Die Methode ist nicht `GET`, `HEAD`, `OPTIONS` oder `TRACE`; der Request hat diesen Header noch nicht; der aufgelöste Request-Origin entspricht dem Origin der Seite; und `document.cookie` enthält ein nicht leeres Token. Cross-Origin-Requests lesen das Cookie nicht. Ein Fehler beim Lesen des Cookies gilt als kein Token. Ein leeres Token setzt den Header nicht. Ein ungültiger `headerName` oder ein Cookie-Wert, der kein gültiger Header-Wert ist, lässt den Aufruf mit `EXT_HOOK_FAILED` scheitern, bevor ein Request gesendet wird.
 
@@ -260,7 +260,7 @@ Das HTTP-Budget gehört dem Client und folgt dem Finagle-Stil. Es ist standardm�
 
 Der Balancer sieht nur neutrale Ergebnisse; jeder Transport übersetzt seine eigenen Fakten in `DoneInfo.code`. Die Standard-Outlier-Detection zählt jedes Ergebnis mit Code als Fehler, auch `NET_TIMEOUT` und `NET_BODY_INCOMPLETE`. Der rohe `DoneInfo.status` bleibt nur für eigene Balancer erhalten und wird von eingebauten Strategien nie gelesen. `PickInfo` enthält die Kandidaten-`endpoints` für einen Pick, `members` (die gesamte Endpunktliste des Clients, für jeden Versuch gleich) und optionales `meta`, ohne Transport-Diskriminator.
 
-## Parallelität (`@defjs/core/concurrent`)
+## Parallelität (`@ecospec/defjs/concurrent`)
 
 Führe homogene Batches oder heterogene Tasks parallel über einen geteilten oder abgeleiteten `Client` aus, mit optionalen Concurrency-Limits und Fail-Fast-Abbruch.
 

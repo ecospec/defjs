@@ -7,12 +7,12 @@ description: 첫 번째 SDK 작업을 export하고, 별도의 애플리케이션
 
 이 가이드에서는 `GET /orders/:id`를 정의하는 SDK 모듈을 작성하고, 서로 다른 두 개의 애플리케이션 모듈(오프라인 모의 전송을 사용하는 모듈과 실제 API를 바라보는 모듈)에서 이 작업을 호출해 봅니다.
 
-## 1. `@defjs/core` 설치
+## 1. `@ecospec/defjs` 설치
 
-`@defjs/core`는 런타임 의존성이 없는 ESM 패키지이며 브라우저, Bun, Node.js 현재 LTS에서 실행됩니다. 프로젝트의 `package.json`에 `"type": "module"`이 설정되어 있는지 확인하세요.
+`@ecospec/defjs`는 런타임 의존성이 없는 ESM 패키지이며 브라우저, Bun, Node.js 현재 LTS에서 실행됩니다. 프로젝트의 `package.json`에 `"type": "module"`이 설정되어 있는지 확인하세요.
 
 ```sh
-bun add @defjs/core
+bun add @ecospec/defjs
 ```
 
 ## 2. SDK 정의 및 애플리케이션에서 호출하기

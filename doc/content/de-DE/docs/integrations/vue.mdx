@@ -5,15 +5,15 @@ description: Nutze ein framework-unabhängiges SDK mit einem über Vue bereitges
 
 # Vue
 
-`@defjs/vue` bindet einen anwendungseigenen `@defjs/core`-Client über `createClientPlugin(client)`, `HTTP_CLIENT` und `injectClient()` in eine Anwendung mit Vue 3 oder neuer ein. Deine SDK-Definitionen bleiben dabei reine `@defjs/core`-Module ohne jegliche Vue-Abhängigkeiten. Das Plugin selbst braucht nur `provide` / `inject`; die Beispiele unten verwenden `<script setup>` und `onScopeDispose`, die Vue 3.2 oder neuer voraussetzen.
+`@ecospec/defjs-vue` bindet einen anwendungseigenen `@ecospec/defjs`-Client über `createClientPlugin(client)`, `HTTP_CLIENT` und `injectClient()` in eine Anwendung mit Vue 3 oder neuer ein. Deine SDK-Definitionen bleiben dabei reine `@ecospec/defjs`-Module ohne jegliche Vue-Abhängigkeiten. Das Plugin selbst braucht nur `provide` / `inject`; die Beispiele unten verwenden `<script setup>` und `onScopeDispose`, die Vue 3.2 oder neuer voraussetzen.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## Was `@defjs/vue` bereitstellt vs. was deine Anwendung verantwortet
+## Was `@ecospec/defjs-vue` bereitstellt vs. was deine Anwendung verantwortet
 
-- **Bereitgestellt von `@defjs/vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) und `injectClient(key?)`.
+- **Bereitgestellt von `@ecospec/defjs-vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) und `injectClient(key?)`.
 - **Verantwortet von deiner Anwendung**: Erstellung des [`DerivableClient`](/de-DE/api/core/derivableclient-type), Abbruch laufender Vorgänge in Watchern (`onCleanup`) oder Composables (`onScopeDispose`), Schließen von SSE-/WebSocket-Handles und Integration von Query-Bibliotheken (wie Vue Query).
 - **Wichtig**: `injectClient()` gibt das aufrufbare `DerivableClient`-Objekt zurück. Rufe `client({ signal })` dort auf, wo die Operation ausgeführt wird (`getOrder(client({ signal }), input)`). Übergib `client` niemals als erstes Argument an `watch(client, ...)` oder `computed(client)`, da Vue ein Funktionsargument als reaktiven Getter interpretiert.
 

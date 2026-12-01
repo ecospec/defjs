@@ -51,7 +51,7 @@ export const getOrder = defineRequest({
 В файлах `schema/*.ts` экспортируйте и runtime-схему `struct`, и выведенный из неё тип TypeScript под **одним и тем же именем**. TypeScript объединяет объявления значения и типа в одной области видимости, поэтому вызывающий код импортирует один символ как для валидации во время выполнения, так и для статических аннотаций типов:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

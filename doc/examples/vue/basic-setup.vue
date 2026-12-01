@@ -1,7 +1,7 @@
 <!-- #region example -->
 <script setup lang="ts">
-import { defineRequest, struct } from "@defjs/core";
-import { injectClient } from "@defjs/vue";
+import { defineRequest, struct } from "@ecospec/defjs";
+import { injectClient } from "@ecospec/defjs-vue";
 import { ref, watch } from "vue";
 
 const props = defineProps<{ id: number }>();

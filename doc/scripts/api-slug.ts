@@ -2,19 +2,32 @@
  * URLs already published in 11 locales. The regular rule would change them:
  * `ERR_ABORTED` / `ERR_TIMEOUT` are constants, `STRUCT` is a type,
  * `ClientProvider` is a function, and `withXSRF` keeps its root slug after
- * moving to `@defjs/core/xsrf`.
+ * moving to `@ecospec/defjs/xsrf`.
  */
 export const slugExceptions: Readonly<Record<string, string>> = {
-  "@defjs/core:ERR_ABORTED": "core/err-aborted-type",
-  "@defjs/core:ERR_TIMEOUT": "core/err-timeout-type",
-  "@defjs/core:STRUCT": "core/struct-symbol-type",
-  "@defjs/core/xsrf:withXSRF": "core/withxsrf",
-  "@defjs/react:ClientProvider": "react/clientprovider-type",
+  "@ecospec/defjs:ERR_ABORTED": "core/err-aborted-type",
+  "@ecospec/defjs:ERR_TIMEOUT": "core/err-timeout-type",
+  "@ecospec/defjs:STRUCT": "core/struct-symbol-type",
+  "@ecospec/defjs/xsrf:withXSRF": "core/withxsrf",
+  "@ecospec/defjs-react:ClientProvider": "react/clientprovider-type",
 };
+
+// These URL prefixes were published before the npm packages were renamed.
+const packagePaths = new Map([
+  ["@ecospec/defjs", "core"],
+  ["@ecospec/defjs/concurrent", "core/concurrent"],
+  ["@ecospec/defjs/port", "core/port"],
+  ["@ecospec/defjs/port/webext", "core/port/webext"],
+  ["@ecospec/defjs/xsrf", "core/xsrf"],
+  ["@ecospec/defjs-cli", "cli"],
+  ["@ecospec/defjs-react", "react"],
+  ["@ecospec/defjs-vue", "vue"],
+  ["@ecospec/defjs-otel-server", "opentelemetry-server"],
+]);
 
 /** `<package>/<lowercase name>` with `.` and `_` replaced by `-`, plus `-type` for types. */
 export function regularSlug(pkg: string, name: string, kind: string): string {
-  const short = pkg.startsWith("@defjs/") ? pkg.slice("@defjs/".length) : pkg;
+  const short = packagePaths.get(pkg) ?? pkg.replace(/^@ecospec\//, "");
   const base = `${short}/${name.toLowerCase().replaceAll(".", "-").replaceAll("_", "-")}`;
   return kind === "type" ? `${base}-type` : base;
 }

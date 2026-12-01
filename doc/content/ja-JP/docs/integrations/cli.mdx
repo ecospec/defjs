@@ -1,16 +1,16 @@
 ---
 title: CLI & OpenAPI ジェネレーター
-description: "@defjs/cli を使用して、Swagger 2.0 および OpenAPI 3.0–3.2 仕様からステートレスな ESM の @defjs/core 定義と struct スキーマを生成します。"
+description: "@ecospec/defjs-cli を使用して、Swagger 2.0 および OpenAPI 3.0–3.2 仕様からステートレスな ESM の @ecospec/defjs 定義と struct スキーマを生成します。"
 ---
 
 # CLI & OpenAPI ジェネレーター
 
-`@defjs/cli` は、実行時依存関係ゼロの単一ファイル ESM バンドル（`@defjs/core` は任意の peer dependency）として提供される開発用 Node.js（`>= 22.18.0`）／Bun CLI で、組み込みの 2 スペース AST プリンターを用い、Swagger 2.0 および OpenAPI 3.0–3.2 仕様（同梱された `@scalar/openapi-parser` ベース）を **ステートレスな ESM** の `@defjs/core` 定義と `struct` スキーマに変換します。生成されるモジュールはクライアントをキャプチャせず、クラスを作成せず、純粋な宣言に `/*#__PURE__*/` アノテーションを付与します。
+`@ecospec/defjs-cli` は、実行時依存関係ゼロの単一ファイル ESM バンドル（`@ecospec/defjs` は任意の peer dependency）として提供される開発用 Node.js（`>= 22.18.0`）／Bun CLI で、組み込みの 2 スペース AST プリンターを用い、Swagger 2.0 および OpenAPI 3.0–3.2 仕様（同梱された `@scalar/openapi-parser` ベース）を **ステートレスな ESM** の `@ecospec/defjs` 定義と `struct` スキーマに変換します。生成されるモジュールはクライアントをキャプチャせず、クラスを作成せず、純粋な宣言に `/*#__PURE__*/` アノテーションを付与します。
 
 開発用依存関係としてインストールします。
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 引数を指定せずに `defjs` を実行すると、ヘルプを表示して正常終了します。
@@ -80,8 +80,8 @@ bun add -D @defjs/cli
 その後、CLI からコード生成または CI での差分検出（drift check）を実行します。
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## 主なフラグと Defjs のガードレール

@@ -2,15 +2,15 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@defjs/cli": ["./packages/cli/src"],
-      "@defjs/core": ["./packages/core/src"],
-      "@defjs/core/concurrent": ["./packages/core/src/concurrent"],
-      "@defjs/core/xsrf": ["./packages/core/src/xsrf"],
-      "@defjs/core/port": ["./packages/core/src/port"],
-      "@defjs/core/port/webext": ["./packages/core/src/port/webext"],
-      "@defjs/opentelemetry-server": ["./packages/opentelemetry-server/src"],
-      "@defjs/react": ["./packages/react/src"],
-      "@defjs/vue": ["./packages/vue/src"]
+      "@ecospec/defjs-cli": ["./packages/cli/src"],
+      "@ecospec/defjs": ["./packages/core/src"],
+      "@ecospec/defjs/concurrent": ["./packages/core/src/concurrent"],
+      "@ecospec/defjs/xsrf": ["./packages/core/src/xsrf"],
+      "@ecospec/defjs/port": ["./packages/core/src/port"],
+      "@ecospec/defjs/port/webext": ["./packages/core/src/port/webext"],
+      "@ecospec/defjs-otel-server": ["./packages/opentelemetry-server/src"],
+      "@ecospec/defjs-react": ["./packages/react/src"],
+      "@ecospec/defjs-vue": ["./packages/vue/src"]
     },
     "jsx": "react-jsx"
   },

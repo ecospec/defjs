@@ -1,5 +1,5 @@
-import type { WebSocketCloseInfo, WebSocketSessionLike } from "@defjs/core";
-import { createWebSocketInterceptor } from "@defjs/core";
+import type { WebSocketCloseInfo, WebSocketSessionLike } from "@ecospec/defjs";
+import { createWebSocketInterceptor } from "@ecospec/defjs";
 import { carrierSetter } from "../propagation/carrier";
 import type { ConnectionClientMetrics } from "../telemetry/metrics";
 import { resolveWebSocketUrl } from "../telemetry/url";

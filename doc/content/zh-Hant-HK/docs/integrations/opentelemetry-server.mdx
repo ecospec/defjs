@@ -5,9 +5,9 @@ description: 喺伺服器應用程式嘅 client 上觀測 SDK 呼叫，tracer、
 
 # OpenTelemetry 伺服器端
 
-`@defjs/opentelemetry-server` 幫伺服器端應用程式嘅 client 監測對外發出嘅 HTTP、SSE 同 WebSocket 操作，同時令你嘅 SDK 定義完全獨立於任何 OpenTelemetry 設定。
+`@ecospec/defjs-otel-server` 幫伺服器端應用程式嘅 client 監測對外發出嘅 HTTP、SSE 同 WebSocket 操作，同時令你嘅 SDK 定義完全獨立於任何 OpenTelemetry 設定。
 
-`withOpenTelemetryServer(options)` 會回傳一個 `@defjs/core` 嘅 [`ClientOption`](/zh-Hant-HK/api/core/clientoption-type)，追加一個[操作攔截器](/zh-Hant-HK/docs/interceptors#operation-interceptors)，再為每種啟用咗嘅傳輸層（HTTP、SSE、WebSocket）分別追加一個攔截器。佢**唔會**初始化 OpenTelemetry SDK，亦**唔會**監測傳入伺服器嘅 inbound 請求。
+`withOpenTelemetryServer(options)` 會回傳一個 `@ecospec/defjs` 嘅 [`ClientOption`](/zh-Hant-HK/api/core/clientoption-type)，追加一個[操作攔截器](/zh-Hant-HK/docs/interceptors#operation-interceptors)，再為每種啟用咗嘅傳輸層（HTTP、SSE、WebSocket）分別追加一個攔截器。佢**唔會**初始化 OpenTelemetry SDK，亦**唔會**監測傳入伺服器嘅 inbound 請求。
 
 套用一次，用喺每個呼叫都經過嘅 client 上。之後每個呼叫，例如 `getOrder(client, input)`，由被呼叫嗰一刻直至 tuple 結算都會被觀察到，包括 input 驗證同 response 解碼，所以呼叫端唔使自己記錄失敗。
 

@@ -1,4 +1,4 @@
-import type { DerivableClient } from "@defjs/core";
+import type { DerivableClient } from "@ecospec/defjs";
 import type { useClient } from "./index";
 
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;

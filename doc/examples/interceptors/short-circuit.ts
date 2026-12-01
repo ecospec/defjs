@@ -1,5 +1,5 @@
 // #region example
-import { createHttpInterceptor, makeResponse } from "@defjs/core";
+import { createHttpInterceptor, makeResponse } from "@ecospec/defjs";
 
 function isMaintenanceWindow(): boolean {
   return false;

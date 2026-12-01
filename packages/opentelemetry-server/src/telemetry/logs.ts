@@ -53,7 +53,7 @@ export function emitClientException(
   } catch {
     try {
       diag.error(
-        "@defjs/opentelemetry-server: failed to emit client diagnostic log",
+        "@ecospec/defjs-otel-server: failed to emit client diagnostic log",
       );
     } catch {
       // Diagnostic reporting must not replace the transport outcome either.

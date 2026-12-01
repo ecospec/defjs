@@ -8,7 +8,7 @@ test("the regular rule and the five historical exceptions reproduce every catalo
   expect(catalog.map((entry) => entry.name)).not.toContain("ClientState");
   for (const entry of catalog)
     expect(apiSlug(entry.package, entry.name, entry.kind)).toBe(entry.slug);
-  expect(apiSlug("@defjs/vue", "HTTP_CLIENT", "constant")).toBe(
+  expect(apiSlug("@ecospec/defjs-vue", "HTTP_CLIENT", "constant")).toBe(
     "vue/http-client",
   );
   expect(regularSlug("vue", "HTTP_CLIENT", "constant")).toBe("vue/http-client");
@@ -23,4 +23,20 @@ test("the regular rule and the five historical exceptions reproduce every catalo
       entry.slug,
     );
   }
+});
+
+test("renamed packages keep the published API paths", () => {
+  expect(regularSlug("@ecospec/defjs", "createClient", "function")).toBe(
+    "core/createclient",
+  );
+  expect(
+    regularSlug("@ecospec/defjs/concurrent", "concurrentMap", "function"),
+  ).toBe("core/concurrent/concurrentmap");
+  expect(
+    regularSlug(
+      "@ecospec/defjs-otel-server",
+      "withOpenTelemetryServer",
+      "function",
+    ),
+  ).toBe("opentelemetry-server/withopentelemetryserver");
 });

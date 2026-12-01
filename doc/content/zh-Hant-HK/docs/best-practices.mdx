@@ -51,7 +51,7 @@ export const getOrder = defineRequest({
 喺 `schema/*.ts` 入面，用**同一個名**同時匯出 runtime `struct` schema 同埋佢推導出嚟嘅 TypeScript 型別。TypeScript 會自動合併同一個作用域入面嘅值宣告同型別宣告，呼叫端只需要 import 一個名，就可以同時用喺 runtime 驗證同靜態型別標註：
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

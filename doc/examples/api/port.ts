@@ -1,7 +1,7 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
-import { attachPortHost, withPortTransport } from "@defjs/core/port";
-import { fromWebExtPort, type WebExtPort } from "@defjs/core/port/webext";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { attachPortHost, withPortTransport } from "@ecospec/defjs/port";
+import { fromWebExtPort, type WebExtPort } from "@ecospec/defjs/port/webext";
 
 const channel = new MessageChannel();
 using host = attachPortHost(channel.port1, {

@@ -12,17 +12,17 @@ Defjs skill은 SDK 정의와 애플리케이션 실행 계약을 어시스턴트
 Skill을 사용할 프로젝트에서 다음 명령을 실행합니다. CLI는 기본적으로 현재 프로젝트에 설치하며 현재 에이전트를 자동 감지하거나 선택을 요청할 수 있습니다. `-a`로 직접 지정할 수도 있습니다.
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-게시된 뒤의 skill 설명은 [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md)에서 읽을 수 있습니다. GitHub 소스는 기본 브랜치이며, 프로젝트에 설치된 `@defjs/core` 버전과 다를 수 있습니다.
+게시된 뒤의 skill 설명은 [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md)에서 읽을 수 있습니다. GitHub 소스는 기본 브랜치이며, 프로젝트에 설치된 `@ecospec/defjs` 버전과 다를 수 있습니다.
 
 ## 작업 하나 요청하기 [#prompt]
 
 도우미에게 작업을 하나 줍니다. 다음 프롬프트는 타입화된 `GET /orders/:id`와 애플리케이션에 두는 클라이언트를 요청합니다.
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

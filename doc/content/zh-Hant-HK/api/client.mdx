@@ -57,7 +57,7 @@ description: createClient、選項輔助函式，同 Client 型別。
 1. 預設值係起始嘅 header 集合。
 2. request builder 回傳嘅 `headers` 會取代同名嘅預設值。嗰個名嘅第一個值取代預設，之後同一個名嘅值，無論嚟自 `[name, value]` array 定 `Headers` 實例，都會追加落去。record 值係單一值：array 會用 JavaScript 嘅方式以逗號連接。其他預設名保留。
 3. 攔截器收到合併後嘅 headers，可以修改。
-4. 用 `@defjs/core/xsrf` 嘅話，XSRF header 最後先加，而且只喺仍然未有嘅時候先加（見 `withXSRF`）。
+4. 用 `@ecospec/defjs/xsrf` 嘅話，XSRF header 最後先加，而且只喺仍然未有嘅時候先加（見 `withXSRF`）。
 
 每個 request 都會變嘅值，例如刷新後嘅 Bearer token，或者對序列化 body 計算嘅 HMAC，請用攔截器。
 
@@ -85,7 +85,7 @@ description: createClient、選項輔助函式，同 Client 型別。
 
 <ApiSignature name="withXSRF" />
 
-為瀏覽器入面嘅 HTTP request 加上 XSRF token header。由 `@defjs/core/xsrf` 匯入。`options` 係 `XSRFOptions`：`cookieName`（預設 `XSRF-TOKEN`）同 `headerName`（預設 `X-XSRF-TOKEN`）。唔傳參數呼叫 `withXSRF()` 會啟用呢啲預設值；缺少 `location` 或者 `document` 時（包括 Worker）會拋錯。同構程式只喺瀏覽器入面加呢個 option。令牌嚟自別處時，用攔截器設定。SSE 同 WebSocket request 唔受影響。
+為瀏覽器入面嘅 HTTP request 加上 XSRF token header。由 `@ecospec/defjs/xsrf` 匯入。`options` 係 `XSRFOptions`：`cookieName`（預設 `XSRF-TOKEN`）同 `headerName`（預設 `X-XSRF-TOKEN`）。唔傳參數呼叫 `withXSRF()` 會啟用呢啲預設值；缺少 `location` 或者 `document` 時（包括 Worker）會拋錯。同構程式只喺瀏覽器入面加呢個 option。令牌嚟自別處時，用攔截器設定。SSE 同 WebSocket request 唔受影響。
 
 只會喺以下條件全部成立時加 header：method 唔係 `GET`、`HEAD`、`OPTIONS` 或者 `TRACE`；request 本身未有該 header；解析後嘅 request origin 等於頁面 origin；而且 `document.cookie` 入面有非空嘅 token。跨 origin request 唔會讀 cookie。讀 cookie 時拋錯當作冇 token。空 token 唔會設定呢個 header。無效嘅 `headerName`，或者唔係有效 header 值嘅 cookie 值，會喺任何 request 送出之前令該次呼叫以 `EXT_HOOK_FAILED` 失敗。
 
@@ -260,7 +260,7 @@ HTTP 預算歸 client 所有，而且係 Finagle 風格。預設係 20%，再加
 
 balancer 只見到中立結果；每種傳輸層會將自己嘅事實翻譯成 `DoneInfo.code`。預設嘅 outlier detection 將每個帶 code 嘅結果都計為失敗，包括 `NET_TIMEOUT` 同 `NET_BODY_INCOMPLETE`。原始嘅 `DoneInfo.status` 只留給自訂 balancer，內建策略從不讀取佢。`PickInfo` 包含單次 pick 嘅候選 `endpoints`、`members`（client 嘅完整端點清單，每次嘗試都一樣）同可選嘅 `meta`，冇 transport 判別欄位。
 
-## 並發（`@defjs/core/concurrent`）
+## 並發（`@ecospec/defjs/concurrent`）
 
 喺共用或派生嘅 `Client` 上並行執行同質批次或異質任務，支援可選嘅並發上限同快速失敗取消機制。
 

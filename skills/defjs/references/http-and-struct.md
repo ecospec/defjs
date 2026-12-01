@@ -8,7 +8,7 @@ For full English guide pages on the official site (no locale prefix), fetch `htt
 
 ## 1. Struct schemas and modifiers
 
-Every protocol boundary (`input`, `output`, `error`, SSE `events`, WebSocket `incoming`/`outgoing`) accepts only `@defjs/core` structs. `struct` declares structure only—string lengths, regexes, number ranges, and business rules belong in application code after parsing.
+Every protocol boundary (`input`, `output`, `error`, SSE `events`, WebSocket `incoming`/`outgoing`) accepts only `@ecospec/defjs` structs. `struct` declares structure only—string lengths, regexes, number ranges, and business rules belong in application code after parsing.
 
 | Constructor                                                               | Accepts                                                                  |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -33,7 +33,7 @@ Chainable modifiers on every struct:
 ### Best practice: declare reusable schemas and infer TypeScript types
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const OrderItem = struct.object({
   sku: struct.string(),
@@ -69,7 +69,7 @@ Structs have **no** instance `.parse()` method and **no** `struct.encode`. Alway
 ### Best practice: standalone parsing and keeping typed objects intact in `builder`
 
 ```ts
-import { defineRequest, struct } from "@defjs/core";
+import { defineRequest, struct } from "@ecospec/defjs";
 
 const NewOrder = struct.object({
   status: struct.string(),
@@ -112,7 +112,7 @@ A self-referential type references itself through a `get` property on the shape 
 ### Best practice: recursive schema definition
 
 ```ts
-import { struct, type Struct } from "@defjs/core";
+import { struct, type Struct } from "@ecospec/defjs";
 
 export interface Category {
   name: string;
@@ -133,14 +133,19 @@ export const CategoryStruct: Struct<Category> = struct.object({
 
 `defineRequest` declares a single HTTP operation. Keep one operation per definition so consumers can tree-shake unused endpoints.
 
-- **`meta`**: Optional `{ [key: string]: unknown }`, application-defined context such as `{ operation: "orders.update" }`. It reaches interceptors (`request.meta`) and balancers (`PickInfo.meta`) as one read-only object shared by every call, so keep per-call state in the interceptor's closure. Defjs core never sends it with the request, and `@defjs/opentelemetry-server` reports each key as a `defjs.meta.<key>` span and log attribute, so keep secrets out of it.
+- **`meta`**: Optional `{ [key: string]: unknown }`, application-defined context such as `{ operation: "orders.update" }`. It reaches interceptors (`request.meta`) and balancers (`PickInfo.meta`) as one read-only object shared by every call, so keep per-call state in the interceptor's closure. Defjs core never sends it with the request, and `@ecospec/defjs-otel-server` reports each key as a `defjs.meta.<key>` span and log attribute, so keep secrets out of it.
 - **`output` and `error`**: `output` decodes `2xx` responses; `error` decodes non-`2xx` responses. Only one side is ever read. If `output` or `error` is omitted, that side's response body is not read at all.
 - **Empty responses (`HEAD`, `204`, `205`, `304`)**: Read as zero bytes. `struct.string()` yields `""`, `struct.arrayBuffer()` yields an empty `ArrayBuffer`, and `struct.blob()` yields an empty `Blob`. A JSON struct still checks for a JSON `Content-Type` first (`RES_MEDIA_TYPE_INVALID` if missing) and then fails on empty bytes with `RES_DECODE_FAILED`—omit `output` on a `204 No Content` endpoint instead of declaring a JSON object.
 
 ### Best practice: PATCH request with path + body placement and typed output/error
 
 ```ts
-import { createClient, defineRequest, struct, withEndpoint } from "@defjs/core";
+import {
+  createClient,
+  defineRequest,
+  struct,
+  withEndpoint,
+} from "@ecospec/defjs";
 
 const Order = struct.object({
   id: struct.number(),
@@ -228,7 +233,11 @@ defineRequest({
 ### Best practice: custom query serializer for nested filter objects
 
 ```ts
-import { createClient, withEndpoint, withQuerySerializer } from "@defjs/core";
+import {
+  createClient,
+  withEndpoint,
+  withQuerySerializer,
+} from "@ecospec/defjs";
 
 export const client = createClient(
   withEndpoint("https://api.example.com"),
@@ -268,7 +277,7 @@ export const client = createClient(
 ### Best practice: multipart `FormData` upload with `struct.formData`
 
 ```ts
-import { defineRequest, struct } from "@defjs/core";
+import { defineRequest, struct } from "@ecospec/defjs";
 
 export const uploadInvoice = defineRequest({
   method: "POST",
@@ -301,7 +310,7 @@ import {
   struct,
   withEndpoint,
   type AnyFault,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const getReport = defineRequest({
   method: "GET",
@@ -391,7 +400,7 @@ import {
   struct,
   withEndpoint,
   type AnyFault,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const OrderError = struct.discriminatedUnion("kind", [
   struct.object({

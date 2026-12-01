@@ -7,12 +7,12 @@ description: 匯出你的第一個 SDK 操作，從獨立的應用程式呼叫�
 
 在本指南中，你將建立一個定義 `GET /orders/:id` 的 SDK 模組，並分別從兩個獨立的應用程式模組呼叫它：一個使用離線的模擬傳輸層，另一個則直接指向實際運作的 API。
 
-## 1. 安裝 `@defjs/core`
+## 1. 安裝 `@ecospec/defjs`
 
-`@defjs/core` 是一個零依賴的 ESM 套件，可在瀏覽器、Bun 以及 Node.js 目前 LTS 中執行。請確保你的 `package.json` 中已設定 `"type": "module"`。
+`@ecospec/defjs` 是一個零依賴的 ESM 套件，可在瀏覽器、Bun 以及 Node.js 目前 LTS 中執行。請確保你的 `package.json` 中已設定 `"type": "module"`。
 
 ```sh
-bun add @defjs/core
+bun add @ecospec/defjs
 ```
 
 ## 2. 定義 SDK 並從應用程式呼叫

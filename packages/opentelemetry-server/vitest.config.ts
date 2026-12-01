@@ -12,7 +12,7 @@ export function baseConfig({ runtime, test }: RuntimeProject): UserConfig {
     root: packageRoot,
     resolve: {
       alias: {
-        "@defjs/core": `${packageRoot}/../core/src`,
+        "@ecospec/defjs": `${packageRoot}/../core/src`,
       },
     },
     test: {

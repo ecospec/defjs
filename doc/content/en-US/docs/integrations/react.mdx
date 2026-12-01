@@ -5,15 +5,15 @@ description: Consume a framework-independent SDK with a React-provided client an
 
 # React
 
-`@defjs/react` wires an application-owned `@defjs/core` client into a React 18+ component tree via React Context and `useClient()`. Your SDK definitions stay pure `@defjs/core` modules with zero React dependencies.
+`@ecospec/defjs-react` wires an application-owned `@ecospec/defjs` client into a React 18+ component tree via React Context and `useClient()`. Your SDK definitions stay pure `@ecospec/defjs` modules with zero React dependencies.
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## What `@defjs/react` owns vs. what you own
+## What `@ecospec/defjs-react` owns vs. what you own
 
-- **Provided by `@defjs/react`**: `ClientProvider` and `useClient(overrideClient?)`.
+- **Provided by `@ecospec/defjs-react`**: `ClientProvider` and `useClient(overrideClient?)`.
 - **Owned by your application**: creating the [`DerivableClient`](/api/core/derivableclient-type), canceling in-flight requests on unmount or dependency change (`AbortController`), closing SSE/WebSocket handles, and integrating query caches such as TanStack Query.
 - **Important**: `useClient()` returns the `DerivableClient` function-object. Call `client({ signal })` where the operation runs (`getOrder(client({ signal }), input)`). Never pass `client` directly to `setState(client)` because React treats a function argument to a state setter as an updater function.
 
@@ -55,7 +55,7 @@ Create the client at the application boundary, wrap your tree in `<ClientProvide
 
 ## 3. Integrate with TanStack Query
 
-`@defjs/react` is dependency injection only and does **not** ship a `useRequest` hook. When using a data-fetching library such as TanStack Query, forward the query function's `signal` via `client({ signal })` and convert the error-first tuple inside the query adapter:
+`@ecospec/defjs-react` is dependency injection only and does **not** ship a `useRequest` hook. When using a data-fetching library such as TanStack Query, forward the query function's `signal` via `client({ signal })` and convert the error-first tuple inside the query adapter:
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

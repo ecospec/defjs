@@ -3,21 +3,21 @@ import { apiEntries, filterApiEntries } from "./api-catalog";
 import type { ApiEntry } from "./api-catalog";
 const entries: ApiEntry[] = [
   {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     slug: "core/create-client",
     description: "Creates.",
   },
   {
-    package: "@defjs/react",
+    package: "@ecospec/defjs-react",
     name: "createClient",
     kind: "function",
     slug: "react/create-client",
     description: "Creates.",
   },
   {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "ClientOption",
     kind: "type",
     slug: "core/client-option",
@@ -26,7 +26,7 @@ const entries: ApiEntry[] = [
 ];
 test("API search ignores case and combines package and category filters", () => {
   expect(
-    filterApiEntries(entries, "CREATE", "@defjs/core", "function").map(
+    filterApiEntries(entries, "CREATE", "@ecospec/defjs", "function").map(
       (entry) => entry.slug,
     ),
   ).toEqual(["core/create-client"]);
@@ -46,23 +46,26 @@ test("API search matches ASCII identifiers independently of Turkish locale foldi
       filterApiEntries(
         apiEntries,
         "interceptor",
-        "@defjs/core",
+        "@ecospec/defjs",
         "function",
       ).map((entry) => entry.name),
     ).toContain("createHttpInterceptor");
     expect(
-      filterApiEntries(entries, "CREATECLIENT", "@defjs/core", "function").map(
+      filterApiEntries(
+        entries,
+        "CREATECLIENT",
+        "@ecospec/defjs",
+        "function",
+      ).map((entry) => entry.slug),
+    ).toEqual(["core/create-client"]);
+    expect(
+      filterApiEntries(entries, "I", "@ecospec/defjs", "function").map(
         (entry) => entry.slug,
       ),
     ).toEqual(["core/create-client"]);
     expect(
-      filterApiEntries(entries, "I", "@defjs/core", "function").map(
-        (entry) => entry.slug,
-      ),
-    ).toEqual(["core/create-client"]);
-    expect(filterApiEntries(entries, "ı", "@defjs/core", "function")).toEqual(
-      [],
-    );
+      filterApiEntries(entries, "ı", "@ecospec/defjs", "function"),
+    ).toEqual([]);
   } finally {
     turkishFold.mockRestore();
   }

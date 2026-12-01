@@ -4,7 +4,7 @@ import {
   defineRequest,
   struct,
   type Client,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 export const submitOrder = defineRequest({
   method: "POST",

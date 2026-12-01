@@ -41,7 +41,7 @@ description: 配置业务应用如何调用接口操作，与接口契约定义�
 ### 配置项叠加顺序
 
 - 配置按参数**从左到右**依次生效。
-- 覆盖型选项（`withEndpoint`、`withHeaders`、`withQuerySerializer`、`withCredentials` 以及 `@defjs/core/xsrf` 的 `withXSRF`）会用后面的配置**直接替换**前面的同款选项。
+- 覆盖型选项（`withEndpoint`、`withHeaders`、`withQuerySerializer`、`withCredentials` 以及 `@ecospec/defjs/xsrf` 的 `withXSRF`）会用后面的配置**直接替换**前面的同款选项。
 - `withInterceptors(...items)` 会不断**追加**到拦截器队列里。调用时，`operation` 拦截器包住整次调用，里面只跑当前传输协议对应的拦截器（`http`、`sse` 或 `web-socket`）。
 
 ## 2. 给某一次请求单独加配置（`client(options)`）
@@ -116,7 +116,7 @@ description: 配置业务应用如何调用接口操作，与接口契约定义�
 | `withInterceptors(...items)`                                                       | 按洋葱模型追加 HTTP、SSE、WebSocket 或操作拦截器                                                                                                                                                      |
 | `withQuerySerializer(fn)`                                                          | 自定义 Query 序列化格式（例如支持嵌套方括号写法）                                                                                                                                                     |
 | `withCredentials(boolean)`                                                         | 为 `true` 时给 HTTP 和 SSE 开启 `credentials: "include"`                                                                                                                                              |
-| `withXSRF(options?)`                                                               | 来自 `@defjs/core/xsrf`。浏览器内自动将 XSRF Cookie 带到同源变更请求头里；在 Node/Bun/Worker 里会抛错，同构项目注意判断环境后再挂载                                                                   |
+| `withXSRF(options?)`                                                               | 来自 `@ecospec/defjs/xsrf`。浏览器内自动将 XSRF Cookie 带到同源变更请求头里；在 Node/Bun/Worker 里会抛错，同构项目注意判断环境后再挂载                                                                |
 | `withBalancer(balancer)`                                                           | 切换节点选择策略（`pickFirstBalancer`、`roundRobinBalancer`、`p2cBalancer`）                                                                                                                          |
 | `withRetry(options?)`                                                              | 配置 HTTP / SSE / WebSocket 的主动启用重试：重试次数、退避、状态码（默认 `[429, 502, 503, 504]`）、RFC 9110 `Retry-After` 处理、方法白名单、单次尝试超时、`shouldRetry` 函数与 HTTP Client 级重试预算 |
 | `withSSEOnInvalidEvent`                                                            | 监听 SSE 推过来但未过 `struct` 校验的异常事件                                                                                                                                                         |

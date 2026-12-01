@@ -69,7 +69,7 @@ export function seeTarget(text: string): string {
   const trimmed = text.trim();
   const link = /^\{@link\s+([^}|]+?)(?:\s*\|[^}]*)?\}$/.exec(trimmed);
   if (link) return defined(link[1], "see target").trim();
-  const identity = /^@defjs\/[a-z0-9-]+:(.+)$/.exec(trimmed);
+  const identity = /^@ecospec\/[a-z0-9-]+:(.+)$/.exec(trimmed);
   if (identity) return defined(identity[1], "see identity").trim();
   if (/^[A-Za-z0-9_.]+$/.test(trimmed)) return trimmed;
   throw new Error(`invalid @see: ${text}`);

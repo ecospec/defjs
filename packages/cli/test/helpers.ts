@@ -66,7 +66,7 @@ export async function loadGeneratedModule(
     optimizeDeps: { noDiscovery: true },
     resolve: {
       alias: {
-        "@defjs/core": coreSrcDir,
+        "@ecospec/defjs": coreSrcDir,
       },
     },
   });

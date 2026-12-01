@@ -1,4 +1,4 @@
-import type { HttpRequest } from "@defjs/core";
+import type { HttpRequest } from "@ecospec/defjs";
 import {
   createClient,
   createHttpInterceptor,
@@ -9,7 +9,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import {

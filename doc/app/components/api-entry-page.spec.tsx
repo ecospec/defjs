@@ -9,7 +9,7 @@ import { TestI18nProvider } from "./test-i18n";
 
 function view(overrides: Partial<RenderedApiEntry> = {}): RenderedApiEntry {
   return {
-    packageName: "@defjs/core",
+    packageName: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     summary: "Creates a client.",
@@ -46,7 +46,7 @@ const render = (entry: RenderedApiEntry, locale: Locale = "en-US") =>
 test("an entry page shows signature, then prose, fields, examples and the overview title", () => {
   const html = render(view());
   const marks = [
-    "@defjs/core",
+    "@ecospec/defjs",
     getTranslator("en-US")("api.signature"),
     "BODY",
     getTranslator("en-US")("api.parameters"),

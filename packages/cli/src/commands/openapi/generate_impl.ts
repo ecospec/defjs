@@ -38,7 +38,7 @@ export async function generateOpenApiImpl(
   const mode = target.mode ?? "sync";
   const errorStrategy = target.errorStrategy ?? "none";
   const mixed2xxStrategy = target.mixed2xxStrategy ?? "omit";
-  const coreImport = target.output.coreImport ?? "@defjs/core";
+  const coreImport = target.output.coreImport ?? "@ecospec/defjs";
   const outDir = resolve(cwd, target.output.dir);
 
   const parsed = await loadOpenApiDocument({

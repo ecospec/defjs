@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { loadViewer } from "./load-viewer.ts";
 
 // Stands in for the server: a viewer, then two envelopes that carry `errors`.

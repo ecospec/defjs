@@ -1,14 +1,14 @@
-# `@defjs/cli`
+# `@ecospec/defjs-cli`
 
 Development-time CLI and OpenAPI code generator for Defjs.
 
-Generates stateless ESM `@defjs/core` `struct`, `defineRequest`, and `defineEventStream` definitions from Swagger 2.0 and OpenAPI 3.0 / 3.1 / 3.2 documents via `@scalar/openapi-parser`. Ships as a single-file ESM CLI bundle with zero runtime dependencies and a built-in 2-space TypeScript AST printer, emitting a shared `util` module only when operations use non-default query, path, or header parameter serializers. Calling a generated operation still requires an application-owned client: `createClient(withEndpoint(...))`.
+Generates stateless ESM `@ecospec/defjs` `struct`, `defineRequest`, and `defineEventStream` definitions from Swagger 2.0 and OpenAPI 3.0 / 3.1 / 3.2 documents via `@scalar/openapi-parser`. Ships as a single-file ESM CLI bundle with zero runtime dependencies and a built-in 2-space TypeScript AST printer, emitting a shared `util` module only when operations use non-default query, path, or header parameter serializers. Calling a generated operation still requires an application-owned client: `createClient(withEndpoint(...))`.
 
 ## Installation
 
 ```bash
-npm install -D @defjs/cli
-npm install @defjs/core
+npm install -D @ecospec/defjs-cli
+npm install @ecospec/defjs
 ```
 
 ## Quick Start
@@ -23,7 +23,7 @@ npx defjs openapi generate --input ./openapi/orders.yaml --output ./src/api/orde
 Or configure one or more targets in `defjs.config.ts` (supports native `import` of local JSON/TS OpenAPI documents on Node >= 22.18 and Bun):
 
 ```ts
-import { defineConfig } from "@defjs/cli";
+import { defineConfig } from "@ecospec/defjs-cli";
 import ordersSpec from "./openapi/orders.json" with { type: "json" };
 
 export default defineConfig({

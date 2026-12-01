@@ -5,15 +5,15 @@ description: 喺 React 入面提供應用程式自己嘅 Client，並執行 SDK 
 
 # React
 
-`@defjs/react` 透過 React Context 同 `useClient()`，將應用程式自設嘅 `@defjs/core` client 接駁到 React 18+ 元件樹入面。你嘅 SDK 定義依然保持純粹嘅 `@defjs/core` 模組，完全零 React 依賴。
+`@ecospec/defjs-react` 透過 React Context 同 `useClient()`，將應用程式自設嘅 `@ecospec/defjs` client 接駁到 React 18+ 元件樹入面。你嘅 SDK 定義依然保持純粹嘅 `@ecospec/defjs` 模組，完全零 React 依賴。
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## `@defjs/react` 負責乜嘢 vs. 你負責乜嘢
+## `@ecospec/defjs-react` 負責乜嘢 vs. 你負責乜嘢
 
-- **`@defjs/react` 提供**：`ClientProvider` 與 `useClient(overrideClient?)`。
+- **`@ecospec/defjs-react` 提供**：`ClientProvider` 與 `useClient(overrideClient?)`。
 - **由你嘅應用程式負責**：建立 [`DerivableClient`](/zh-Hant-HK/api/core/derivableclient-type)、喺元件卸載或者依賴項改變時取消進行中嘅請求（`AbortController`）、關閉 SSE/WebSocket handle，以及整合 TanStack Query 等非同步狀態快取庫。
 - **重要提醒**：`useClient()` 回傳嘅係一個可呼叫嘅 `DerivableClient` 函式物件。請喺呼叫具體操作嘅地方使用 `client({ signal })`（例如 `getOrder(client({ signal }), input)`）。切忌直接將 `client` 傳入 `setState(client)`，因為 React 會將傳入 state setter 嘅函式當成 updater 執行。
 
@@ -55,7 +55,7 @@ bun add @defjs/core @defjs/react react
 
 ## 3. 與 TanStack Query 整合
 
-`@defjs/react` 純粹負責依賴注入，**唔會**自帶 `useRequest` hook。當配合 TanStack Query 等資料快取函式庫使用嗰陣，可以透過 `client({ signal })` 轉發 query 函式提供嘅 `signal`，並喺 query adapter 入面轉換 error-first tuple：
+`@ecospec/defjs-react` 純粹負責依賴注入，**唔會**自帶 `useRequest` hook。當配合 TanStack Query 等資料快取函式庫使用嗰陣，可以透過 `client({ signal })` 轉發 query 函式提供嘅 `signal`，並喺 query adapter 入面轉換 error-first tuple：
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

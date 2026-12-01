@@ -1,5 +1,5 @@
 // #region example
-import { struct, type Struct } from "@defjs/core";
+import { struct, type Struct } from "@ecospec/defjs";
 
 interface Category {
   name: string;

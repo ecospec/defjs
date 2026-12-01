@@ -116,7 +116,7 @@ function openMessageChannel(): MessageChannel {
   return channel;
 }
 
-describe("@defjs/core/port", () => {
+describe("@ecospec/defjs/port", () => {
   let baseUrl: string;
   let token: string;
 

@@ -1,5 +1,5 @@
 // #region example
-import { struct } from "@defjs/core";
+import { struct } from "@ecospec/defjs";
 import { Order } from "../sdk/schema.ts";
 
 function main() {

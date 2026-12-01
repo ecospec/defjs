@@ -4,5 +4,5 @@ import manifest from "./package.json" with { type: "json" };
 
 export default defineConfig({
   ...libraryConfig(manifest, { index: "src/index.ts" }),
-  deps: { neverBundle: ["vue", "@defjs/core"] },
+  deps: { neverBundle: ["vue", "@ecospec/defjs"] },
 });

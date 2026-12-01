@@ -62,6 +62,6 @@ test("injected links navigate only for an unmodified primary click on a same-ori
     clientNavigationPath(click({ href: "javascript:alert(1)" })),
   ).toBeNull();
   expect(
-    clientNavigationPath(click({ href: "https://github.com/defjs/defjs" })),
+    clientNavigationPath(click({ href: "https://github.com/ecospec/defjs" })),
   ).toBeNull();
 });

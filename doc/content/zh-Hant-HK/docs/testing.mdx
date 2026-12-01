@@ -5,7 +5,7 @@ description: 教你在自己嘅專案入面為 Defjs 請求定義、struct 結�
 
 # 測試
 
-`@defjs/core` 本身已經把底層傳輸、重試同編解碼引擎測到好足。喺你嘅業務應用或者 SDK 專案用 Defjs 嗰陣，寫測試係為咗驗證**你自己寫出嚟嗰部分程式碼**：`builder` 參數有冇擺錯位、`.alias()` 網絡欄位名有冇對應錯、`struct` 解唔解得出後端資料、認證／Refresh Token 攔截器點運作、業務函式點樣轉換錯誤碼，同埋 UI 元件卸載時有冇取消未完成請求。
+`@ecospec/defjs` 本身已經把底層傳輸、重試同編解碼引擎測到好足。喺你嘅業務應用或者 SDK 專案用 Defjs 嗰陣，寫測試係為咗驗證**你自己寫出嚟嗰部分程式碼**：`builder` 參數有冇擺錯位、`.alias()` 網絡欄位名有冇對應錯、`struct` 解唔解得出後端資料、認證／Refresh Token 攔截器點運作、業務函式點樣轉換錯誤碼，同埋 UI 元件卸載時有冇取消未完成請求。
 
 ## 專案入面要測啲咩——點解唔好用 `vi.mock`
 
@@ -55,7 +55,7 @@ description: 教你在自己嘅專案入面為 Defjs 請求定義、struct 結�
   - **斷網 / 連線失敗（`NET_UNREACHABLE`）**：**唔好**喺 `withHTTPHandle` 回傳 `Response.error()`——只要返咗 `Response` 實例（就算 status 係 `0`），Defjs 都會當成收到 HTTP 回應而產生 `HTTP_STATUS`。要模擬斷網或底層連線失敗，直接 `return Promise.reject(new TypeError("fetch failed"))`（或者直接拋錯）：
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { createOrder } from "./sdk/orders.ts";
 
@@ -109,7 +109,7 @@ import {
   withHTTPHandle,
   withInterceptors,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { submitOrder } from "./src/checkout.ts";
 
@@ -216,8 +216,8 @@ test("攔截器遇到 401 時刷新 Token 並重送 next()", async () => {
 <Tab>
 
 ```tsx
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { OrderCard } from "./OrderCard.tsx";
@@ -243,8 +243,8 @@ test("透過 ClientProvider 注入測試 Client 並渲染訂單", async () => {
 <Tab>
 
 ```ts
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { expect, test } from "vitest";
 import OrderView from "./OrderView.vue";

@@ -1,4 +1,4 @@
-import type { DerivableClient } from "@defjs/core";
+import type { DerivableClient } from "@ecospec/defjs";
 import type { InjectionKey } from "vue";
 import type { injectClient } from "./index";
 

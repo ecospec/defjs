@@ -22,7 +22,7 @@ import {
   defineEventStream,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 export const followDeployLog = defineEventStream({
   method: "GET",
@@ -76,7 +76,7 @@ import {
   defineEventStream,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const client = createClient(withEndpoint("https://api.example.com"));
 
@@ -120,7 +120,11 @@ export async function consumeWithHandshakeDeadline(
 - **Observing invalid events**: Undeclared or struct-invalid SSE events do not kill the stream; observe them with `withSSEOnInvalidEvent`:
 
 ```ts
-import { createClient, withEndpoint, withSSEOnInvalidEvent } from "@defjs/core";
+import {
+  createClient,
+  withEndpoint,
+  withSSEOnInvalidEvent,
+} from "@ecospec/defjs";
 
 export const sseClient = createClient(
   withEndpoint("https://api.example.com"),
@@ -147,7 +151,7 @@ import {
   defineWebSocket,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const IncomingFrame = struct.discriminatedUnion("type", [
   struct.object({
@@ -241,7 +245,7 @@ import {
   struct,
   withEndpoint,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const PingPongSocket = defineWebSocket({
   meta: { operation: "quotes.heartbeat" },

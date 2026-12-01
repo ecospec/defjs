@@ -5,15 +5,15 @@ description: Consume un SDK independiente del framework con un cliente que aport
 
 # React
 
-`@defjs/react` conecta un cliente `@defjs/core` propiedad de la aplicación en un árbol de componentes de React 18+ mediante React Context y `useClient()`. Tus definiciones de SDK se mantienen como módulos puros de `@defjs/core` con cero dependencias de React.
+`@ecospec/defjs-react` conecta un cliente `@ecospec/defjs` propiedad de la aplicación en un árbol de componentes de React 18+ mediante React Context y `useClient()`. Tus definiciones de SDK se mantienen como módulos puros de `@ecospec/defjs` con cero dependencias de React.
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## Lo que aporta `@defjs/react` frente a lo que controlas tú
+## Lo que aporta `@ecospec/defjs-react` frente a lo que controlas tú
 
-- **Aportado por `@defjs/react`**: `ClientProvider` y `useClient(overrideClient?)`.
+- **Aportado por `@ecospec/defjs-react`**: `ClientProvider` y `useClient(overrideClient?)`.
 - **Bajo el control de tu aplicación**: crear el [`DerivableClient`](/es-ES/api/core/derivableclient-type), cancelar peticiones en curso al desmontar o ante cambios de dependencias (`AbortController`), cerrar handles de SSE/WebSocket e integrar cachés de consultas como TanStack Query.
 - **Importante**: `useClient()` devuelve la función-objeto `DerivableClient`. Llama a `client({ signal })` donde se ejecuta la operación (`getOrder(client({ signal }), input)`). Nunca pases `client` directamente a `setState(client)` porque React trata cualquier argumento de función pasado a un setter de estado como una función de actualización.
 
@@ -55,7 +55,7 @@ Crea el cliente en el límite de la aplicación, envuelve tu árbol con `<Client
 
 ## 3. Integración con TanStack Query
 
-`@defjs/react` se limita a la inyección de dependencias y **no** incluye un hook `useRequest`. Al utilizar una biblioteca de obtención de datos como TanStack Query, reenvía la señal `signal` de la función de consulta mediante `client({ signal })` y convierte la tupla con error por delante dentro del adaptador de la consulta:
+`@ecospec/defjs-react` se limita a la inyección de dependencias y **no** incluye un hook `useRequest`. Al utilizar una biblioteca de obtención de datos como TanStack Query, reenvía la señal `signal` de la función de consulta mediante `client({ signal })` y convierte la tupla con error por delante dentro del adaptador de la consulta:
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

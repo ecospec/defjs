@@ -139,7 +139,7 @@ test("build fingerprint changes when only a dependency version changes", async (
         devDependencies: {
           "fumadocs-ui": "catalog:",
           "@types/react-dom": "catalog:",
-          "@defjs/core": "workspace:^",
+          "@ecospec/defjs": "workspace:^",
         },
       }),
     );

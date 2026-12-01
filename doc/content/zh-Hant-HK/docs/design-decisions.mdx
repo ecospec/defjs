@@ -5,7 +5,7 @@ description: Defjs 將 SDK 定義同應用程式執行分離，令 SDK 更容易
 
 # 核心架構
 
-Defjs 圍繞住一個基本邊界建立：**SDK 負責定義網絡契約；接入嘅應用程式負責掌握執行。** `@defjs/core` 入面嘅每項設計規則，都係由呢個核心分離原則延伸出嚟。
+Defjs 圍繞住一個基本邊界建立：**SDK 負責定義網絡契約；接入嘅應用程式負責掌握執行。** `@ecospec/defjs` 入面嘅每項設計規則，都係由呢個核心分離原則延伸出嚟。
 
 ## 1. 定義 vs. 執行
 
@@ -38,7 +38,7 @@ SDK 套件匯出操作（`defineRequest`、`defineEventStream`、`defineWebSocke
 正因為 `getOrder` 完全冇捕獲任何 client 狀態：
 
 - 無論係瀏覽器 UI、背景工作、SSR 請求處理常式，定係單元測試，都可以用唔同嘅 `Client` 設定呼叫同一個 `getOrder` 操作。
-- 框架外掛（`@defjs/react`、`@defjs/vue`）同可觀測性中介層外掛（`@defjs/opentelemetry-server`）只會掛落應用程式嘅 `Client`，令發佈出去嘅 SDK 套件保持 100% 零第三方依賴。
+- 框架外掛（`@ecospec/defjs-react`、`@ecospec/defjs-vue`）同可觀測性中介層外掛（`@ecospec/defjs-otel-server`）只會掛落應用程式嘅 `Client`，令發佈出去嘅 SDK 套件保持 100% 零第三方依賴。
 
 ## 2. 明確嘅 Input 放置與雙向 Alias
 
@@ -103,16 +103,16 @@ Client 只負責帶住設定，唔會持有活躍連線。發起 HTTP 請求、S
 
 其他 HTTP 客戶端入面嘅幾種模式，Defjs 刻意冇提供。請用右欄嘅替代做法。
 
-| 唔提供                                               | 替代做法                                                                                                       |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 全域 Client 單例                                     | 由應用程式擁有、並傳俾操作嘅 `createClient(...)`                                                               |
-| 由 Client 方法執行操作                               | 直接呼叫操作：`getOrder(client, input)`                                                                        |
-| Client 層級嘅預設逾時，或者 `timeout` / `abort` 選項 | `client({ signal: AbortSignal.timeout(ms) })` 或者 `AbortController`                                           |
-| `defineRequest` 上面嘅 `responseType` 欄位           | `output` 嘅 struct 種類（`string`、`blob`、`arrayBuffer` 或者 JSON）                                           |
-| struct 實例上面嘅 `.parse()`，或者 `struct.encode`   | `struct.parse(schema, value)` 同 `builder` 放置                                                                |
-| 自訂 WebSocket 握手標頭                              | Cookie、短期查詢票據或者 `protocols`                                                                           |
-| WebSocket 訊息對映或者類型信封                       | `struct.discriminatedUnion` 同 `session.onRuntimeError`                                                        |
-| `@defjs/core` 內建／執行期 OpenAPI 程式碼生成        | 喺開發期使用 [`@defjs/cli`](/zh-Hant-HK/docs/integrations/cli) 輸出無狀態 ESM 定義，或者喺邊界用 `struct` 驗證 |
+| 唔提供                                               | 替代做法                                                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 全域 Client 單例                                     | 由應用程式擁有、並傳俾操作嘅 `createClient(...)`                                                                       |
+| 由 Client 方法執行操作                               | 直接呼叫操作：`getOrder(client, input)`                                                                                |
+| Client 層級嘅預設逾時，或者 `timeout` / `abort` 選項 | `client({ signal: AbortSignal.timeout(ms) })` 或者 `AbortController`                                                   |
+| `defineRequest` 上面嘅 `responseType` 欄位           | `output` 嘅 struct 種類（`string`、`blob`、`arrayBuffer` 或者 JSON）                                                   |
+| struct 實例上面嘅 `.parse()`，或者 `struct.encode`   | `struct.parse(schema, value)` 同 `builder` 放置                                                                        |
+| 自訂 WebSocket 握手標頭                              | Cookie、短期查詢票據或者 `protocols`                                                                                   |
+| WebSocket 訊息對映或者類型信封                       | `struct.discriminatedUnion` 同 `session.onRuntimeError`                                                                |
+| `@ecospec/defjs` 內建／執行期 OpenAPI 程式碼生成     | 喺開發期使用 [`@ecospec/defjs-cli`](/zh-Hant-HK/docs/integrations/cli) 輸出無狀態 ESM 定義，或者喺邊界用 `struct` 驗證 |
 
 ## 延伸閱讀
 

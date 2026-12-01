@@ -73,10 +73,10 @@ Am Beispiel eines zu Amazon S3 kompatiblen Objektspeicher-SDKs (`@company/s3-sdk
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ Am Beispiel eines zu Amazon S3 kompatiblen Objektspeicher-SDKs (`@company/s3-sdk
   </Tab>
 </Tabs>
 
-- **Reine Funktionen, niemals `Service`-Klassen**: Jede Operation (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) wird als eigenständiger `defineRequest`-Wert exportiert. Kapsle sie nicht in einer `class` oder einem Namespace-Objekt – eigenständige Funktionen halten die Aufrufkonvention identisch zu `@defjs/core` (`await putObject(client, input)`) und erlauben Bundlern, ungenutzte Endpunkte per Tree-Shaking zu entfernen, wenn `"sideEffects": false` gesetzt ist.
+- **Reine Funktionen, niemals `Service`-Klassen**: Jede Operation (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) wird als eigenständiger `defineRequest`-Wert exportiert. Kapsle sie nicht in einer `class` oder einem Namespace-Objekt – eigenständige Funktionen halten die Aufrufkonvention identisch zu `@ecospec/defjs` (`await putObject(client, input)`) und erlauben Bundlern, ungenutzte Endpunkte per Tree-Shaking zu entfernen, wenn `"sideEffects": false` gesetzt ist.
 - **Leere vs. binäre vs. strukturierte Antworten**: `listBuckets` und `listObjectsV2` dekodieren JSON-Structs mit `.alias()`-Wire-Mappings; `getObject` dekodiert ein binäres `Blob` (`output: struct.blob()`); `putObject`, `headObject` und `deleteObject` lassen `output` für leere Antwort-Bodys weg, stellen aber weiterhin `response.headers` (wie `etag`) im dritten Tupel-Eintrag bereit.
-- **Externe Laufzeit-Peer-Dependency**: `@defjs/core` bleibt eine `peerDependency`, die mit der konsumierenden Anwendung geteilt wird.
+- **Externe Laufzeit-Peer-Dependency**: `@ecospec/defjs` bleibt eine `peerDependency`, die mit der konsumierenden Anwendung geteilt wird.
 
 ---
 
@@ -123,10 +123,10 @@ bun pm pack
 
 ## 3. Das SDK in einer Anwendung konsumieren
 
-Installiere dein SDK zusammen mit `@defjs/core`:
+Installiere dein SDK zusammen mit `@ecospec/defjs`:
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 Da das SDK keinen Client bindet, besitzt die konsumierende Anwendung den Endpunkt (AWS S3, Cloudflare R2 oder MinIO), den Signatur-Interceptor und die Retry-Richtlinie und ruft jede importierte Operation direkt als reine Funktion auf. Da `syncReport` drei Aufrufe macht, benennt die Funktion jeden Fehler nach seinem Schritt (`putErr`, `listErr`, `getErr`) und gibt ein Error-first-Tupel zurück, dessen Fehler den fehlgeschlagenen Schritt umhüllt, wie Gos `fmt.Errorf("put object: %w", err)`. Nur `main` protokolliert ihn:

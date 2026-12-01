@@ -4,7 +4,7 @@ import {
   createOperationInterceptor,
   withEndpoint,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const timing = createOperationInterceptor(async (call, next) => {
   const started = performance.now();

@@ -5,15 +5,15 @@ description: Вызывайте независимый от фреймворко
 
 # Vue
 
-Пакет `@defjs/vue` подключает клиент `@defjs/core`, принадлежащий приложению, к приложению Vue 3 или новее с помощью `createClientPlugin(client)`, константы `HTTP_CLIENT` и функции `injectClient()`. При этом определения вашего SDK остаются чистыми модулями `@defjs/core` без каких-либо зависимостей от Vue. Самому плагину нужны только `provide` / `inject`; в примерах ниже используются `<script setup>` и `onScopeDispose`, для которых нужен Vue 3.2 или новее.
+Пакет `@ecospec/defjs-vue` подключает клиент `@ecospec/defjs`, принадлежащий приложению, к приложению Vue 3 или новее с помощью `createClientPlugin(client)`, константы `HTTP_CLIENT` и функции `injectClient()`. При этом определения вашего SDK остаются чистыми модулями `@ecospec/defjs` без каких-либо зависимостей от Vue. Самому плагину нужны только `provide` / `inject`; в примерах ниже используются `<script setup>` и `onScopeDispose`, для которых нужен Vue 3.2 или новее.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## Зоны ответственности: что даёт `@defjs/vue`, а чем владеете вы
+## Зоны ответственности: что даёт `@ecospec/defjs-vue`, а чем владеете вы
 
-- **Предоставляет `@defjs/vue`**: функции `createClientPlugin(client)`, константы `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) и функции `injectClient(key?)`.
+- **Предоставляет `@ecospec/defjs-vue`**: функции `createClientPlugin(client)`, константы `HTTP_CLIENT` (`InjectionKey<DerivableClient>`) и функции `injectClient(key?)`.
 - **Владеет ваше приложение**: создание экземпляра [`DerivableClient`](/ru-RU/api/core/derivableclient-type), отмена выполняемой работы в вотчерах (`onCleanup`) или компосаблах (`onScopeDispose`), закрытие хэндлов SSE/WebSocket и интеграция с библиотеками запросов (например, Vue Query).
 - **Важно**: функция `injectClient()` возвращает объект-функцию `DerivableClient`. Вызывайте `client({ signal })` непосредственно там, где выполняется операция (`getOrder(client({ signal }), input)`). Никогда не передавайте `client` первым аргументом в `watch(client, ...)` или `computed(client)`, так как Vue воспринимает переданную функцию как реактивный геттер.
 

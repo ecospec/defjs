@@ -8,7 +8,7 @@ import {
   withInterceptors,
   withRetry,
   type FetchHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const handle: FetchHandle = (input, init) => {
   const request = new Request(input, init);

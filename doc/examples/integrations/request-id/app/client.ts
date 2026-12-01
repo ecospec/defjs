@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
+import { createClient, withEndpoint } from "@ecospec/defjs";
 import { withRequestIdHeader } from "../plugins/request-id.ts";
 
 export const client = createClient(

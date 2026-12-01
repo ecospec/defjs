@@ -39,7 +39,11 @@ export const arrayConfig: DefjsConfig = defineConfig({
     },
     {
       input: asyncLoader,
-      output: { dir: "./src/events", format: "mjs", coreImport: "@defjs/core" },
+      output: {
+        dir: "./src/events",
+        format: "mjs",
+        coreImport: "@ecospec/defjs",
+      },
       mode: "scaffold",
       errorStrategy: "union",
       mixed2xxStrategy: "split",

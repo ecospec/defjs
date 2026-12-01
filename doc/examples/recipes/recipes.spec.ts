@@ -8,7 +8,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { expect, test } from "vitest";
 import { createServer } from "node:http";
 import type { Pool } from "undici";

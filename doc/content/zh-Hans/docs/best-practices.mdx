@@ -51,7 +51,7 @@ export const getOrder = defineRequest({
 在 `schema/*.ts` 里，用**同一个名字**同时导出运行时的 `struct` schema 和 `Infer<typeof ...>` 静态类型。TypeScript 会自动把同一作用域里的值声明和类型声明合并到一起，业务代码只需要 `import { Order }` 一次，运行时校验解析和类型标注就全有了：
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

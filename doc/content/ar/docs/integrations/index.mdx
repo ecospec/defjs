@@ -5,7 +5,7 @@ description: وسّع عميل Defjs المملوك للتطبيق بحقن أط
 
 # نظرة عامة على التكاملات
 
-يُوسّع التكامل عميل التطبيق `Client` عند نقاط تمديد محددة بدقة دون تعديل حزمة `@defjs/core` ودون ربط تعريفات SDK بأي إطار عمل أو حزمة قياس ومراقبة. تبقى تعريفات SDK لديك وحدات ESM نقية تتبع `@defjs/core` فقط؛ بينما يختار التطبيق المستهلك التكاملات التي يرغب في تثبيتها واستخدامها.
+يُوسّع التكامل عميل التطبيق `Client` عند نقاط تمديد محددة بدقة دون تعديل حزمة `@ecospec/defjs` ودون ربط تعريفات SDK بأي إطار عمل أو حزمة قياس ومراقبة. تبقى تعريفات SDK لديك وحدات ESM نقية تتبع `@ecospec/defjs` فقط؛ بينما يختار التطبيق المستهلك التكاملات التي يرغب في تثبيتها واستخدامها.
 
 تخضع كل إضافة في Defjs لـ **عقد الإضافات الخفيفة (thin plugin contract)**:
 
@@ -17,19 +17,19 @@ description: وسّع عميل Defjs المملوك للتطبيق بحقن أط
 
 ## التكاملات والأدوات المنشورة
 
-| المجال                                                                        | الحزمة / المورد                  | الفئة                            | ما توفره الإضافة                                                                                    | ما يبقى ملكاً للتطبيق                                                                     |
-| ----------------------------------------------------------------------------- | -------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [CLI](/ar/docs/integrations/cli)                                              | `@defjs/cli`                     | أداة سطر أوامر للتطوير           | `defjs openapi generate` و`defineConfig` لتوليد وحدات `@defjs/core` بنمط ESM عديم الحالة عبر Scalar | نقاط النهاية وبيانات الاعتماد والمعترضات وربط التنفيذ داخل التطبيق                        |
-| [React](/ar/docs/integrations/react)                                          | `@defjs/react`                   | إضافة إطار عمل                   | موفر `ClientProvider` وخطاف `useClient(overrideClient?)` لـ React 18+                               | إنشاء العميل، تنظيف `AbortController`، تخزين الاستعلامات مؤقتاً (مثل TanStack Query)      |
-| [Vue](/ar/docs/integrations/vue)                                              | `@defjs/vue`                     | إضافة إطار عمل                   | إضافة `createClientPlugin`، والرمز `HTTP_CLIENT`، ودالة `injectClient(key?)` لـ Vue 3 أو أحدث       | إنشاء العميل، إلغاء الطلبات عبر `onCleanup` / `onScopeDispose`، حالة الاستعلامات          |
-| [خادم OpenTelemetry](/ar/docs/integrations/opentelemetry-server)              | `@defjs/opentelemetry-server`    | إضافة برمجيات وسيطة (Middleware) | خيار `withOpenTelemetryServer(...)` لتتبع طلبات HTTP وSSE وWebSocket وتوليد القياسات والسجلات       | تهيئة حزمة OpenTelemetry SDK، والمصدّرات، وأخذ العينات، وتنقيح البيانات الحساسة، والتفريغ |
-| [مهارة الذكاء الاصطناعي (AI Skill)](/ar/docs/ai) و[llms.txt](/ar/docs/ai-api) | مهارة `defjs/defjs` و`/llms.txt` | أدوات الذكاء الاصطناعي           | مهارة المساعد الذكي (`SKILL.md`) وتوثيق Markdown المقروء آلياً                                      | التحقق مقابل إصدار `@defjs/core` المثبت في المشروع ومجموعة اختباراته                      |
+| المجال                                                                        | الحزمة / المورد                    | الفئة                            | ما توفره الإضافة                                                                                       | ما يبقى ملكاً للتطبيق                                                                     |
+| ----------------------------------------------------------------------------- | ---------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| [CLI](/ar/docs/integrations/cli)                                              | `@ecospec/defjs-cli`               | أداة سطر أوامر للتطوير           | `defjs openapi generate` و`defineConfig` لتوليد وحدات `@ecospec/defjs` بنمط ESM عديم الحالة عبر Scalar | نقاط النهاية وبيانات الاعتماد والمعترضات وربط التنفيذ داخل التطبيق                        |
+| [React](/ar/docs/integrations/react)                                          | `@ecospec/defjs-react`             | إضافة إطار عمل                   | موفر `ClientProvider` وخطاف `useClient(overrideClient?)` لـ React 18+                                  | إنشاء العميل، تنظيف `AbortController`، تخزين الاستعلامات مؤقتاً (مثل TanStack Query)      |
+| [Vue](/ar/docs/integrations/vue)                                              | `@ecospec/defjs-vue`               | إضافة إطار عمل                   | إضافة `createClientPlugin`، والرمز `HTTP_CLIENT`، ودالة `injectClient(key?)` لـ Vue 3 أو أحدث          | إنشاء العميل، إلغاء الطلبات عبر `onCleanup` / `onScopeDispose`، حالة الاستعلامات          |
+| [خادم OpenTelemetry](/ar/docs/integrations/opentelemetry-server)              | `@ecospec/defjs-otel-server`       | إضافة برمجيات وسيطة (Middleware) | خيار `withOpenTelemetryServer(...)` لتتبع طلبات HTTP وSSE وWebSocket وتوليد القياسات والسجلات          | تهيئة حزمة OpenTelemetry SDK، والمصدّرات، وأخذ العينات، وتنقيح البيانات الحساسة، والتفريغ |
+| [مهارة الذكاء الاصطناعي (AI Skill)](/ar/docs/ai) و[llms.txt](/ar/docs/ai-api) | مهارة `ecospec/defjs` و`/llms.txt` | أدوات الذكاء الاصطناعي           | مهارة المساعد الذكي (`SKILL.md`) وتوثيق Markdown المقروء آلياً                                         | التحقق مقابل إصدار `@ecospec/defjs` المثبت في المشروع ومجموعة اختباراته                   |
 
 ---
 
 ## بنيتان أساسيتان لتطوير الإضافات
 
-### 1. إضافات أطر العمل (`@defjs/react`، `@defjs/vue`)
+### 1. إضافات أطر العمل (`@ecospec/defjs-react`، `@ecospec/defjs-vue`)
 
 تمرر إضافة إطار العمل عميل [`DerivableClient`](/ar/api/core/derivableclient-type) الحالي عبر شجرة المكونات باستخدام آليات حقن الاعتمادية الأصلية (React Context أو Vue `provide` / `inject`):
 
@@ -54,7 +54,7 @@ description: وسّع عميل Defjs المملوك للتطبيق بحقن أط
   </Tab>
 </Tabs>
 
-### 2. إضافات البرمجيات الوسيطة (`@defjs/opentelemetry-server`)
+### 2. إضافات البرمجيات الوسيطة (`@ecospec/defjs-otel-server`)
 
 إضافة البرمجيات الوسيطة هي دالة مصنع تُرجع خيار عميل [`ClientOption`](/ar/api/core/clientoption-type). وعند تمريرها إلى `createClient(...)`، تقوم بإلحاق معترض العمليات ومعترضات HTTP وSSE و/أو WebSocket عبر `withInterceptors`:
 

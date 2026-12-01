@@ -24,7 +24,7 @@ import {
   type Infer,
   type StructInput,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const Order = struct.object({
   id: struct.number(),
@@ -210,7 +210,7 @@ import {
   struct,
   withEndpoint,
   withHTTPHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const OrderBody = struct.object({
   id: struct.number().alias("order_id"),
@@ -390,7 +390,7 @@ Objects, arrays, records, tuples, and the like stop at the first error; a partia
 When an operation executes, the corresponding transport wraps Struct errors again. For example, a structural failure of an HTTP input becomes `REQ_INPUT_INVALID`, and a response body that does not match the declaration becomes `RES_STRUCT_MISMATCH`. The branching conditions are in the HTTP documentation; this step belongs to the transport layer, not to Struct itself.
 
 ```typescript
-import { StructError } from "@defjs/core";
+import { StructError } from "@ecospec/defjs";
 
 const [err] = await getOrder(client, { id: 1 });
 
@@ -423,4 +423,4 @@ The following sources describe the current public API and actual usage:
 - [`doc/content/en-US/docs/struct.mdx`](../../../../doc/content/en-US/docs/struct.mdx): Struct documentation for users.
 - [`doc/content/en-US/docs/http.mdx`](../../../../doc/content/en-US/docs/http.mdx): request input, the explicit builder, and transport constraints.
 
-If historical documents or research materials contain examples of `tag.*`, `RuntimeStruct`, `TypeOf`, `InputOf`, or of importing internal modules such as `codec` directly, they do not represent the current `@defjs/core` public API; the current root-entry exports, type tests, and the sources above are authoritative.
+If historical documents or research materials contain examples of `tag.*`, `RuntimeStruct`, `TypeOf`, `InputOf`, or of importing internal modules such as `codec` directly, they do not represent the current `@ecospec/defjs` public API; the current root-entry exports, type tests, and the sources above are authoritative.

@@ -1,5 +1,5 @@
 // #region example
-import { createWebSocketInterceptor } from "@defjs/core";
+import { createWebSocketInterceptor } from "@ecospec/defjs";
 
 const preserveSession = createWebSocketInterceptor(async (request, next) => {
   const session = await next(request);

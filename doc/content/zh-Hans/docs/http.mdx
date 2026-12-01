@@ -41,7 +41,7 @@ description: 使用 defineRequest 声明 HTTP 接口，并由应用自主控制�
 - **需要给拦截器或均衡器传自定义上下文时用 `meta`**：
   - `meta` 形状是 `{ [key: string]: unknown }`，例如 `{ operation: "orders.read" }`，在拦截器（`request.meta`）和负载均衡器（`PickInfo.meta`）里都能读到。
   - 每个操作只共享同一份浅只读 `meta` 对象，所以请求级别的临时状态不要塞在 `meta` 里，而要放在拦截器执行时的闭包变量中；给 `meta` 声明类型时请用 `type` 别名而不是 `interface`（TS 不会把 `interface` 赋值给索引签名）。
-  - Defjs 内核不会私自发掉 `meta`，也不会把它拼进 URL 或请求头；但 `@defjs/opentelemetry-server` 会把每个键值记成 `defjs.meta.<key>` 上报到 Span 和日志里，所以切勿往 `meta` 放 Token、密码或隐私字段。
+  - Defjs 内核不会私自发掉 `meta`，也不会把它拼进 URL 或请求头；但 `@ecospec/defjs-otel-server` 会把每个键值记成 `defjs.meta.<key>` 上报到 Span 和日志里，所以切勿往 `meta` 放 Token、密码或隐私字段。
 - **绝不在定义文件里塞 `Client`**：定义文件只导出操作、`struct` schema 和类型。
 
 ## 2. 路径拼接与占位符规则
@@ -135,7 +135,7 @@ JSON 表达不了的值（比如 `NaN`、`±Infinity`、`Map`、`Set`、函数�
 ## 6. 凭据、XSRF 与上传下载进度
 
 - **`withCredentials(true)`**：同时为 HTTP 与 SSE 请求开启 Fetch `credentials: "include"`。
-- **`withXSRF(options?)`**（从 `@defjs/core/xsrf` 导入）：
+- **`withXSRF(options?)`**（从 `@ecospec/defjs/xsrf` 导入）：
   - 在浏览器中自动读取 XSRF Cookie（默认 `XSRF-TOKEN`），并对同源的变更类请求（`POST`、`PUT`、`PATCH`、`DELETE`）自动带上请求头（默认 `X-XSRF-TOKEN`）。
   - **非浏览器环境注意**：缺少 `location` 或 `document` 时（包括 Node、Bun 和 Web Worker）调用 `withXSRF()` 会直接抛错，同构项目请先判断运行环境再挂载（自定义读取 Token 请改用拦截器）。另外，同源校验只检查请求构造出来的 URL；如果接口发生跨源 `30x` 重定向，原生 `fetch` 不会自动帮你剥除这个头（它只删 `Authorization`），需要严禁跨源携带请见 [`withXSRF`](/zh-Hans/api/core/withxsrf)。
 - **`onDownloadProgress` / `onUploadProgress`**（通过 `client({ onDownloadProgress, onUploadProgress })` 传入）：

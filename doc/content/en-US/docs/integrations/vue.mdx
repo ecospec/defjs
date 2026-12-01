@@ -5,15 +5,15 @@ description: Consume a framework-independent SDK with an application-provided Vu
 
 # Vue
 
-`@defjs/vue` wires an application-owned `@defjs/core` client into a Vue 3 or later application via `createClientPlugin(client)`, `HTTP_CLIENT`, and `injectClient()`. Your SDK definitions remain pure `@defjs/core` modules with zero Vue dependencies. The plugin itself needs only `provide` / `inject`; the examples below use `<script setup>` and `onScopeDispose`, which need Vue 3.2 or later.
+`@ecospec/defjs-vue` wires an application-owned `@ecospec/defjs` client into a Vue 3 or later application via `createClientPlugin(client)`, `HTTP_CLIENT`, and `injectClient()`. Your SDK definitions remain pure `@ecospec/defjs` modules with zero Vue dependencies. The plugin itself needs only `provide` / `inject`; the examples below use `<script setup>` and `onScopeDispose`, which need Vue 3.2 or later.
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## What `@defjs/vue` owns vs. what you own
+## What `@ecospec/defjs-vue` owns vs. what you own
 
-- **Provided by `@defjs/vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`), and `injectClient(key?)`.
+- **Provided by `@ecospec/defjs-vue`**: `createClientPlugin(client)`, `HTTP_CLIENT` (`InjectionKey<DerivableClient>`), and `injectClient(key?)`.
 - **Owned by your application**: creating the [`DerivableClient`](/api/core/derivableclient-type), aborting in-flight work in watchers (`onCleanup`) or composables (`onScopeDispose`), closing SSE/WebSocket handles, and integrating query libraries (such as Vue Query).
 - **Important**: `injectClient()` returns the `DerivableClient` function-object. Call `client({ signal })` where the operation runs (`getOrder(client({ signal }), input)`). Never pass `client` as the first argument to `watch(client, ...)` or `computed(client)` because Vue treats a function argument as a reactive getter.
 

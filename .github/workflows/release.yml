@@ -7,23 +7,23 @@ on:
   workflow_dispatch:
     inputs:
       cli:
-        description: Publish @defjs/cli to npm
+        description: Publish @ecospec/defjs-cli to npm
         type: boolean
         default: false
       core:
-        description: Publish @defjs/core to npm
+        description: Publish @ecospec/defjs to npm
         type: boolean
         default: false
       opentelemetry-server:
-        description: Publish @defjs/opentelemetry-server to npm
+        description: Publish @ecospec/defjs-otel-server to npm
         type: boolean
         default: false
       react:
-        description: Publish @defjs/react to npm
+        description: Publish @ecospec/defjs-react to npm
         type: boolean
         default: false
       vue:
-        description: Publish @defjs/vue to npm
+        description: Publish @ecospec/defjs-vue to npm
         type: boolean
         default: false
 
@@ -101,7 +101,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun ci
       # The build type-checks against ../core/dist (tsconfig.build.json), so Core is built first.
-      - name: Build @defjs/core
+      - name: Build @ecospec/defjs
         run: bun --bun run build
         working-directory: packages/core
       - run: bun --bun run build
@@ -127,7 +127,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun ci
       # The build type-checks against ../core/dist (tsconfig.build.json), so Core is built first.
-      - name: Build @defjs/core
+      - name: Build @ecospec/defjs
         run: bun --bun run build
         working-directory: packages/core
       - run: bun --bun run build
@@ -153,7 +153,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun ci
       # The build type-checks against ../core/dist (tsconfig.build.json), so Core is built first.
-      - name: Build @defjs/core
+      - name: Build @ecospec/defjs
         run: bun --bun run build
         working-directory: packages/core
       - run: bun --bun run build

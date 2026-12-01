@@ -1,5 +1,5 @@
 // #region example
-import { struct, type Fault } from "@defjs/core";
+import { struct, type Fault } from "@ecospec/defjs";
 
 const ApiError = struct.or(
   struct.object({ message: struct.string() }),

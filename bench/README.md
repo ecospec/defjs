@@ -4,10 +4,10 @@ This directory is an isolated, non-workspace benchmark subproject (`"private": t
 
 ## Suites
 
-1. [`src/struct.bench.ts`](./src/struct.bench.ts) — `mitata` microbenchmarks comparing `@defjs/core` (`struct.parse`) against `zod`, `valibot`, and `arktype` on flat objects, 3-level nested alias + `Date` decoding, 1,000-item arrays, and fail-fast invalid inputs.
-2. [`src/bundle-size.ts`](./src/bundle-size.ts) — `esbuild` browser ESM tree-shaking measurements (raw minified, gzip-9, brotli-11) comparing `@defjs/core` slices against `ky`, `ofetch`, `axios`, `openapi-fetch + zod`, and `@orpc/client + zod`.
-3. [`src/http-overhead.ts`](./src/http-overhead.ts) — Loopback Hono HTTP keep-alive benchmark (500 warmup + 5,000 measured requests, sequential and concurrency 16) comparing `native fetch`, `@defjs/core` (Fetch & `undici.Pool` + `struct` validation), `ky`, `ofetch`, `axios`, and `openapi-fetch`.
-4. [`src/resilience.ts`](./src/resilience.ts) — Seeded (`SEED=20261124`) 3-upstream fault/long-tail simulation comparing bare `fetch`, `ky`, and `@defjs/core` (`p2cBalancer` + `outlierDetection({ consecutiveFailures: 2, minPenaltyMs: 1_500, maxPenaltyMs: 10_000, halfOpen: true, maxEjectionPercent: 50 })` + `withRetry({ maxRetries: 2, delayMs: 25, maxDelayMs: 1_500 })` with native `429` / `Retry-After`).
+1. [`src/struct.bench.ts`](./src/struct.bench.ts) — `mitata` microbenchmarks comparing `@ecospec/defjs` (`struct.parse`) against `zod`, `valibot`, and `arktype` on flat objects, 3-level nested alias + `Date` decoding, 1,000-item arrays, and fail-fast invalid inputs.
+2. [`src/bundle-size.ts`](./src/bundle-size.ts) — `esbuild` browser ESM tree-shaking measurements (raw minified, gzip-9, brotli-11) comparing `@ecospec/defjs` slices against `ky`, `ofetch`, `axios`, `openapi-fetch + zod`, and `@orpc/client + zod`.
+3. [`src/http-overhead.ts`](./src/http-overhead.ts) — Loopback Hono HTTP keep-alive benchmark (500 warmup + 5,000 measured requests, sequential and concurrency 16) comparing `native fetch`, `@ecospec/defjs` (Fetch & `undici.Pool` + `struct` validation), `ky`, `ofetch`, `axios`, and `openapi-fetch`.
+4. [`src/resilience.ts`](./src/resilience.ts) — Seeded (`SEED=20261124`) 3-upstream fault/long-tail simulation comparing bare `fetch`, `ky`, and `@ecospec/defjs` (`p2cBalancer` + `outlierDetection({ consecutiveFailures: 2, minPenaltyMs: 1_500, maxPenaltyMs: 10_000, halfOpen: true, maxEjectionPercent: 50 })` + `withRetry({ maxRetries: 2, delayMs: 25, maxDelayMs: 1_500 })` with native `429` / `Retry-After`).
 
 ## How to Run
 

@@ -1,6 +1,6 @@
 // #region example
-import { defineRequest, struct } from "@defjs/core";
-import { useClient } from "@defjs/react";
+import { defineRequest, struct } from "@ecospec/defjs";
+import { useClient } from "@ecospec/defjs-react";
 
 const health = defineRequest({
   method: "GET",

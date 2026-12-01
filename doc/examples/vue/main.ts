@@ -1,6 +1,6 @@
 // #region example
-import { createClient, withEndpoint } from "@defjs/core";
-import { createClientPlugin } from "@defjs/vue";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { createClientPlugin } from "@ecospec/defjs-vue";
 import { createApp } from "vue";
 import OrderView from "./basic-setup.vue";
 

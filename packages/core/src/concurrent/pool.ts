@@ -6,7 +6,7 @@ import type { OperationResult } from "../interceptor/interceptor";
 import { followAbort, resolveAbortedFault } from "../internal/abort";
 
 /**
- * Execution bounds and cancellation options shared by helpers in `@defjs/core/concurrent`.
+ * Execution bounds and cancellation options shared by helpers in `@ecospec/defjs/concurrent`.
  *
  * `concurrency` caps how many operations run in parallel (`Infinity` by default).
  * `signal` cancels the whole batch, propagating alongside any `signal` already

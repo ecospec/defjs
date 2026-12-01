@@ -12,17 +12,17 @@ Skill Defjs передаёт ассистенту контракт между о
 Запустите команду в нужном проекте. По умолчанию CLI устанавливает skill в текущий проект и может определить текущего агента или предложить выбор; используйте `-a`, чтобы указать агента явно.
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-После публикации инструкции skill можно прочитать в [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md). Исходный код на GitHub — это ветка по умолчанию, и она может не совпадать с версией `@defjs/core`, установленной в проекте.
+После публикации инструкции skill можно прочитать в [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md). Исходный код на GitHub — это ветка по умолчанию, и она может не совпадать с версией `@ecospec/defjs`, установленной в проекте.
 
 ## Запрос одной операции [#prompt]
 
 Дайте помощнику одну задачу. Этот запрос просит типизированный `GET /orders/:id`, клиент которого остаётся в приложении:
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

@@ -9,8 +9,8 @@ description: TypeScript SDK & Resilient Client Kit — define reusable HTTP, SSE
 
 Defjs separates the two sides of a TypeScript SDK:
 
-- **SDK Definition (`@defjs/core`, `@defjs/cli`)** — Declare typed HTTP, SSE, and WebSocket operations alongside their `struct` schemas (hand-written or generated as stateless ESM from OpenAPI 2.0/3.0/3.1/3.2 specs). A definition is pure data: importing it starts no network call and binds no global client.
-- **Resilient Application Execution (`@defjs/core`)** — Applications create their own `Client` (`createClient(withEndpoint(...))`), attach credentials and interceptors (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), configure P2C load balancing and `outlierDetection` (`halfOpen`, `maxEjectionPercent`), enable `429`/`Retry-After` retries, fan out via `@defjs/core/concurrent`, or bridge workers/extensions with `@defjs/core/port`.
+- **SDK Definition (`@ecospec/defjs`, `@ecospec/defjs-cli`)** — Declare typed HTTP, SSE, and WebSocket operations alongside their `struct` schemas (hand-written or generated as stateless ESM from OpenAPI 2.0/3.0/3.1/3.2 specs). A definition is pure data: importing it starts no network call and binds no global client.
+- **Resilient Application Execution (`@ecospec/defjs`)** — Applications create their own `Client` (`createClient(withEndpoint(...))`), attach credentials and interceptors (`basicAuth*`, `idempotencyKeyHttpInterceptor`, `concurrencyLimitHttpInterceptor`), configure P2C load balancing and `outlierDetection` (`halfOpen`, `maxEjectionPercent`), enable `429`/`Retry-After` retries, fan out via `@ecospec/defjs/concurrent`, or bridge workers/extensions with `@ecospec/defjs/port`.
 
 ## Quick look: SDK definition vs. application execution
 
@@ -64,13 +64,13 @@ On an HTTP failure, the tuple is `[err, undefined, undefined]` because `err` alr
 
 ## Official packages
 
-| Package                       | Role                                                                                            | Guide                                                           |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `@defjs/core`                 | Zero-dependency SDK definitions, `struct`, client, resilience, middleware, `concurrent`, `port` | [Quick start](/docs/start)                                      |
-| `@defjs/cli`                  | Development CLI generating stateless ESM definitions from OpenAPI 2.0–3.2 specs                 | [CLI integration](/docs/integrations/cli)                       |
-| `@defjs/react`                | `ClientProvider` and `useClient()` context injection for React 18+                              | [React integration](/docs/integrations/react)                   |
-| `@defjs/vue`                  | `createClientPlugin`, `HTTP_CLIENT`, and `injectClient()` for Vue 3 or later                    | [Vue integration](/docs/integrations/vue)                       |
-| `@defjs/opentelemetry-server` | Server-side outbound spans, metrics, and diagnostic logs                                        | [OpenTelemetry Server](/docs/integrations/opentelemetry-server) |
+| Package                      | Role                                                                                            | Guide                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `@ecospec/defjs`             | Zero-dependency SDK definitions, `struct`, client, resilience, middleware, `concurrent`, `port` | [Quick start](/docs/start)                                      |
+| `@ecospec/defjs-cli`         | Development CLI generating stateless ESM definitions from OpenAPI 2.0–3.2 specs                 | [CLI integration](/docs/integrations/cli)                       |
+| `@ecospec/defjs-react`       | `ClientProvider` and `useClient()` context injection for React 18+                              | [React integration](/docs/integrations/react)                   |
+| `@ecospec/defjs-vue`         | `createClientPlugin`, `HTTP_CLIENT`, and `injectClient()` for Vue 3 or later                    | [Vue integration](/docs/integrations/vue)                       |
+| `@ecospec/defjs-otel-server` | Server-side outbound spans, metrics, and diagnostic logs                                        | [OpenTelemetry Server](/docs/integrations/opentelemetry-server) |
 
 ## Popular cookbook recipes
 

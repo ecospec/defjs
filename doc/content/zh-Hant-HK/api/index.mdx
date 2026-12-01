@@ -13,26 +13,26 @@ description: 查閱 SDK 定義 API、應用程式 client 設定，以及帶型�
 
 ## 套件
 
-| 套件                                                                  | 查閱內容                                                                                                        |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [`@defjs/core`](/zh-Hant-HK/api/client)                               | `createClient`, `defineRequest`, `struct`, HTTP / SSE / WebSocket, `@defjs/core/concurrent`, `@defjs/core/port` |
-| [`@defjs/cli`](/zh-Hant-HK/api/cli)                                   | `defineConfig`, `generateOpenApi`, `runCli`, OpenAPI 目標選項                                                   |
-| [`@defjs/vue`](/zh-Hant-HK/api/vue)                                   | `createClientPlugin`, `injectClient`, `HTTP_CLIENT`                                                             |
-| [`@defjs/react`](/zh-Hant-HK/api/react)                               | `ClientProvider`, `useClient`                                                                                   |
-| [`@defjs/opentelemetry-server`](/zh-Hant-HK/api/opentelemetry-server) | `withOpenTelemetryServer`, 各傳輸層選項                                                                         |
+| 套件                                                                 | 查閱內容                                                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`@ecospec/defjs`](/zh-Hant-HK/api/client)                           | `createClient`, `defineRequest`, `struct`, HTTP / SSE / WebSocket, `@ecospec/defjs/concurrent`, `@ecospec/defjs/port` |
+| [`@ecospec/defjs-cli`](/zh-Hant-HK/api/cli)                          | `defineConfig`, `generateOpenApi`, `runCli`, OpenAPI 目標選項                                                         |
+| [`@ecospec/defjs-vue`](/zh-Hant-HK/api/vue)                          | `createClientPlugin`, `injectClient`, `HTTP_CLIENT`                                                                   |
+| [`@ecospec/defjs-react`](/zh-Hant-HK/api/react)                      | `ClientProvider`, `useClient`                                                                                         |
+| [`@ecospec/defjs-otel-server`](/zh-Hant-HK/api/opentelemetry-server) | `withOpenTelemetryServer`, 各傳輸層選項                                                                               |
 
-## @defjs/core
+## @ecospec/defjs
 
-| 頁面                                         | 查閱內容                                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [Client](/zh-Hant-HK/api/client)             | `createClient`, `with*` 選項, `Client`, `@defjs/core/concurrent`                      |
-| [HTTP](/zh-Hant-HK/api/http)                 | `defineRequest`, `HttpExecuteOptions`, `HttpRequest` / `HttpResponse`                 |
-| [Struct](/zh-Hant-HK/api/struct)             | `struct.*`, `Infer`, `StructError`                                                    |
-| [Errors](/zh-Hant-HK/api/errors)             | `Fault` 變體同工廠函式                                                                |
-| [Interceptors](/zh-Hant-HK/api/interceptors) | HTTP / SSE / WebSocket / 內建攔截器輔助函式                                           |
-| [SSE](/zh-Hant-HK/api/sse)                   | `defineEventStream`, 事件流 handle                                                    |
-| [WebSocket](/zh-Hant-HK/api/web-socket)      | `defineWebSocket`, 會話                                                               |
-| [Port](/zh-Hant-HK/api/port)                 | `withPortTransport`, `attachPortHost`, `createPort*Handle`, `@defjs/core/port/webext` |
+| 頁面                                         | 查閱內容                                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Client](/zh-Hant-HK/api/client)             | `createClient`, `with*` 選項, `Client`, `@ecospec/defjs/concurrent`                      |
+| [HTTP](/zh-Hant-HK/api/http)                 | `defineRequest`, `HttpExecuteOptions`, `HttpRequest` / `HttpResponse`                    |
+| [Struct](/zh-Hant-HK/api/struct)             | `struct.*`, `Infer`, `StructError`                                                       |
+| [Errors](/zh-Hant-HK/api/errors)             | `Fault` 變體同工廠函式                                                                   |
+| [Interceptors](/zh-Hant-HK/api/interceptors) | HTTP / SSE / WebSocket / 內建攔截器輔助函式                                              |
+| [SSE](/zh-Hant-HK/api/sse)                   | `defineEventStream`, 事件流 handle                                                       |
+| [WebSocket](/zh-Hant-HK/api/web-socket)      | `defineWebSocket`, 會話                                                                  |
+| [Port](/zh-Hant-HK/api/port)                 | `withPortTransport`, `attachPortHost`, `createPort*Handle`, `@ecospec/defjs/port/webext` |
 
 ## 相關
 

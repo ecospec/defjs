@@ -7,12 +7,12 @@ description: 导出你的第一个操作定义，在独立的应用代码里调�
 
 跟着这篇指南，你会写一个定义 `GET /orders/:id` 的操作模块，然后分别用两种方式跑通它：先用本地内存句柄离线跑一次，再连到真实后端服务。
 
-## 1. 安装 `@defjs/core`
+## 1. 安装 `@ecospec/defjs`
 
-`@defjs/core` 是一个零运行时依赖的 ESM 包，浏览器、Bun 和当前 LTS 版本的 Node.js 都能直接跑。请确认项目的 `package.json` 里配置了 `"type": "module"`。
+`@ecospec/defjs` 是一个零运行时依赖的 ESM 包，浏览器、Bun 和当前 LTS 版本的 Node.js 都能直接跑。请确认项目的 `package.json` 里配置了 `"type": "module"`。
 
 ```sh
-bun add @defjs/core
+bun add @ecospec/defjs
 ```
 
 ## 2. 拆开写接口定义和调用代码

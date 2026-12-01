@@ -16,14 +16,14 @@ const targets = new Map([
 
 function entry(overrides: Partial<ApiReferenceEntry> = {}): ApiReferenceEntry {
   return {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     slug: "core/createclient",
     source: "packages/core/src/client/client.ts",
     group: "client",
     description: "Creates a {@link Client}.\n\nMore.",
-    related: ["@defjs/core:Client"],
+    related: ["@ecospec/defjs:Client"],
     exampleFiles: [
       {
         path: "examples/api/create-client.ts",
@@ -65,7 +65,7 @@ function markdown(item: ApiReferenceEntry, locale: Locale): string {
 
 test("markdown includes the signature, fields, prose, examples, related pages and overview", () => {
   const text = markdown(entry(), "en-US");
-  expect(text).toContain("@defjs/core · function");
+  expect(text).toContain("@ecospec/defjs · function");
   expect(text).toContain("```ts\nfunction createClient(): Client;\n```");
   expect(text).toContain("## Parameters");
   expect(text).toContain(

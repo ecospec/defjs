@@ -1,22 +1,22 @@
-# @defjs/react
+# @ecospec/defjs-react
 
-Thin React plugin for `@defjs/core`: it provides an application-owned client through React Context. It adds no query layer, cache, Suspense integration, or state management, and never creates, replaces, or disposes a client.
+Thin React plugin for `@ecospec/defjs`: it provides an application-owned client through React Context. It adds no query layer, cache, Suspense integration, or state management, and never creates, replaces, or disposes a client.
 
 Keeping SDK definitions in their own package means the SDK needs no React dependency. Requires React 18 or later; the published entry is marked `'use client'`.
 
 ## Install
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-The package is ESM and requires `@defjs/core` as a peer in the `^0.9.0` range.
+The package is ESM and requires `@ecospec/defjs` as a peer in the `^0.9.0` range.
 
 ## Quick start
 
 ```tsx
 // api.ts — reusable definition
-import { defineRequest, struct } from "@defjs/core";
+import { defineRequest, struct } from "@ecospec/defjs";
 
 export const getOrder = defineRequest({
   method: "GET",
@@ -29,8 +29,8 @@ export const getOrder = defineRequest({
 
 ```tsx
 // app.tsx
-import { createClient, withEndpoint } from "@defjs/core";
-import { ClientProvider } from "@defjs/react";
+import { createClient, withEndpoint } from "@ecospec/defjs";
+import { ClientProvider } from "@ecospec/defjs-react";
 import { OrderProfile } from "./order-profile";
 
 const client = createClient(withEndpoint("https://api.example.com"));
@@ -48,7 +48,7 @@ Read the client with `useClient()` and own request cleanup where the work starts
 
 ```tsx
 import { useEffect, useState } from "react";
-import { useClient } from "@defjs/react";
+import { useClient } from "@ecospec/defjs-react";
 import { getOrder } from "./api";
 
 export function OrderProfile({ id }: { id: number }) {
@@ -91,7 +91,7 @@ Returns `overrideClient` when supplied, otherwise the nearest provided client. T
 - `useClient()` returns the `DerivableClient` that was supplied, a function. Call it with request options where the operation runs to derive a `Client` value. Do not pass it to `useState` or a state setter: React calls a function argument as a lazy initializer or an updater and will invoke it. A derived `Client` value is not accepted by `ClientProvider` or `useClient`.
 - Create request-specific clients (SSR with per-request credentials, cookies, or tenant state) at the application boundary.
 - The owner that creates a client also owns its requests, SSE streams, and WebSocket sessions. Provider unmount does not clean them up.
-- Import `createClient`, `withEndpoint`, `withInterceptors`, and other client options from `@defjs/core`.
+- Import `createClient`, `withEndpoint`, `withInterceptors`, and other client options from `@ecospec/defjs`.
 
 ## Documentation
 

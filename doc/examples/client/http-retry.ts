@@ -7,7 +7,7 @@ import {
   withEndpoint,
   withBalancer,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const getOrder = defineRequest({
   method: "GET",

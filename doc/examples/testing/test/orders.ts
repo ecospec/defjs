@@ -1,6 +1,6 @@
 // #region example
 import { expect, test } from "vitest";
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { getOrder } from "../sdk/orders.ts";
 
 function makeTestClient() {

@@ -57,7 +57,7 @@ description: createClient、选项辅助函数，以及 Client 类型。
 1. 默认请求头是起始集合。
 2. 请求 builder 返回的 `headers` 会替换同名默认值。该名称的第一个值替换默认值，来自 `[name, value]` 数组或 `Headers` 实例的该名称的后续值会追加到它上面。record 的值是一个值：数组会按 JavaScript 的方式用逗号连接。其他默认名称保留。
 3. 拦截器收到合并后的请求头，并可以修改它们。
-4. 使用 `@defjs/core/xsrf` 时，XSRF 请求头最后添加，且仅在仍然缺失时添加（见 `withXSRF`）。
+4. 使用 `@ecospec/defjs/xsrf` 时，XSRF 请求头最后添加，且仅在仍然缺失时添加（见 `withXSRF`）。
 
 随请求变化的值（例如刷新后的 Bearer 令牌，或对序列化 body 计算的 HMAC）请用拦截器处理。
 
@@ -85,7 +85,7 @@ description: createClient、选项辅助函数，以及 Client 类型。
 
 <ApiSignature name="withXSRF" />
 
-为浏览器中的 HTTP 请求添加 XSRF 令牌请求头。从 `@defjs/core/xsrf` 导入。`options` 是 `XSRFOptions`：`cookieName`（默认 `XSRF-TOKEN`）和 `headerName`（默认 `X-XSRF-TOKEN`）。不带参数调用 `withXSRF()` 会启用这些默认值；缺少 `location` 或 `document` 时（包括 Worker）会抛错。同构代码只在浏览器里添加这个选项。令牌来自别处时，用拦截器设置。SSE 和 WebSocket 请求不受影响。
+为浏览器中的 HTTP 请求添加 XSRF 令牌请求头。从 `@ecospec/defjs/xsrf` 导入。`options` 是 `XSRFOptions`：`cookieName`（默认 `XSRF-TOKEN`）和 `headerName`（默认 `X-XSRF-TOKEN`）。不带参数调用 `withXSRF()` 会启用这些默认值；缺少 `location` 或 `document` 时（包括 Worker）会抛错。同构代码只在浏览器里添加这个选项。令牌来自别处时，用拦截器设置。SSE 和 WebSocket 请求不受影响。
 
 只在以下条件全部成立时设置该请求头：方法不是 `GET`、`HEAD`、`OPTIONS` 或 `TRACE`；请求尚未带有该请求头；解析后的请求源等于页面 origin；并且 `document.cookie` 中有非空令牌。跨源请求不会读取 cookie。读取 cookie 时抛错视为没有令牌。空令牌不设置该请求头。无效的 `headerName`，或不是合法请求头值的 cookie 值，会在任何请求发出之前以 `EXT_HOOK_FAILED` 使调用失败。
 
@@ -260,7 +260,7 @@ HTTP 预算归 Client 所有，采用 Finagle 风格。它默认为 20%，外加
 
 均衡器只看到中立结果；每种传输把自己的事实转换成 `DoneInfo.code`。默认离群检测把每个带 code 的结果都计为失败，包括 `NET_TIMEOUT` 和 `NET_BODY_INCOMPLETE`。原始 `DoneInfo.status` 只保留给自定义均衡器，内置策略从不读取。`PickInfo` 包含一次 pick 的候选 `endpoints`、`members`（client 的完整端点列表，每次尝试都相同）和可选的 `meta`，没有传输类型判别字段。
 
-## 并发（`@defjs/core/concurrent`）
+## 并发（`@ecospec/defjs/concurrent`）
 
 在共享或派生的 `Client` 上并发执行同构批次或异构任务，支持可选的并发上限与快速失败取消。
 

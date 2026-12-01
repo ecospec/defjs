@@ -57,7 +57,7 @@ Precedencia para una solicitud:
 1. Los valores por defecto son el conjunto inicial de cabeceras.
 2. Las `headers` que devuelve el builder de la solicitud sustituyen un valor por defecto del mismo nombre. El primer valor de ese nombre sustituye al valor por defecto, y los valores posteriores de ese nombre, de un array `[name, value]` o de una instancia de `Headers`, se añaden a él. Un valor de record es un solo valor: un array se une con una coma a la manera de JavaScript. Los demás nombres por defecto se quedan.
 3. Los interceptores reciben las cabeceras fusionadas y pueden cambiarlas.
-4. Con `@defjs/core/xsrf`, la cabecera XSRF se añade al final, solo cuando sigue ausente (consulta `withXSRF`).
+4. Con `@ecospec/defjs/xsrf`, la cabecera XSRF se añade al final, solo cuando sigue ausente (consulta `withXSRF`).
 
 Usa un interceptor para valores que cambian por solicitud: un Bearer token renovado, o un HMAC sobre el cuerpo serializado.
 
@@ -85,7 +85,7 @@ Cuando es `true`, Fetch usa `credentials: 'include'` para HTTP y SSE. Por defect
 
 <ApiSignature name="withXSRF" />
 
-Añade una cabecera de token XSRF a las solicitudes HTTP del navegador. Impórtalo desde `@defjs/core/xsrf`. `options` es un valor `XSRFOptions`: `cookieName` (por defecto `XSRF-TOKEN`) y `headerName` (por defecto `X-XSRF-TOKEN`). Llamar a `withXSRF()` sin argumento activa esos valores por defecto, y lanza si faltan `location` o `document`, también en un Worker. El código isomórfico añade esta opción solo en el navegador. Un token de otra fuente se establece con un interceptor. Las solicitudes SSE y WebSocket no se ven afectadas.
+Añade una cabecera de token XSRF a las solicitudes HTTP del navegador. Impórtalo desde `@ecospec/defjs/xsrf`. `options` es un valor `XSRFOptions`: `cookieName` (por defecto `XSRF-TOKEN`) y `headerName` (por defecto `X-XSRF-TOKEN`). Llamar a `withXSRF()` sin argumento activa esos valores por defecto, y lanza si faltan `location` o `document`, también en un Worker. El código isomórfico añade esta opción solo en el navegador. Un token de otra fuente se establece con un interceptor. Las solicitudes SSE y WebSocket no se ven afectadas.
 
 La cabecera se establece cuando se cumple todo esto: el método no es `GET`, `HEAD`, `OPTIONS` ni `TRACE`; la solicitud no tiene ya esa cabecera; el origen resuelto de la solicitud es igual al origen de la página; y `document.cookie` contiene un token no vacío. Las solicitudes de origen cruzado no leen la cookie. Un fallo al leer la cookie cuenta como ausencia de token. Un token vacío no establece la cabecera. Un `headerName` no válido, o un valor de cookie que no es un valor de cabecera válido, hace fallar la llamada con `EXT_HOOK_FAILED` antes de enviar ninguna solicitud.
 
@@ -260,7 +260,7 @@ El presupuesto HTTP es propio del cliente y al estilo de Finagle. Vale por defec
 
 El balanceador solo ve resultados neutros; cada transporte traduce sus propios hechos a `DoneInfo.code`. La detección de valores atípicos por defecto cuenta todo resultado con código como un fallo, incluidos `NET_TIMEOUT` y `NET_BODY_INCOMPLETE`. El `DoneInfo.status` crudo se conserva solo para balanceadores personalizados y las estrategias integradas nunca lo leen. `PickInfo` contiene los `endpoints` candidatos de un pick, `members` (la lista completa de endpoints del cliente, la misma en cada intento) y un `meta` opcional, sin discriminador de transporte.
 
-## Concurrencia (`@defjs/core/concurrent`)
+## Concurrencia (`@ecospec/defjs/concurrent`)
 
 Ejecuta lotes homogéneos o tareas heterogéneas de forma concurrente sobre un `Client` compartido o derivado, con límites de concurrencia opcionales y cancelación fail-fast.
 

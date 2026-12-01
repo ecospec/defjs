@@ -137,14 +137,14 @@ test("model helpers keep stable names, kinds, and parameter rows", () => {
 
 test("serialized reference JSON uses a fixed field order", () => {
   const entry: ApiReferenceEntry = {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "Client",
     kind: "type",
     slug: "core/client-type",
     source: "packages/core/src/client/client.ts",
     group: "client",
     description: "A client.",
-    related: ["@defjs/core:HttpAwaitResult"],
+    related: ["@ecospec/defjs:HttpAwaitResult"],
     exampleFiles: [
       {
         path: "examples/api/create-client.ts",
@@ -238,7 +238,7 @@ test("member tables drop tuple indexes, undocumented symbols and internal rows",
 
 test("the catalog keeps the first paragraph and the reference records its source file", () => {
   const entry: ApiReferenceEntry = {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "Client",
     kind: "type",
     slug: "core/client-type",

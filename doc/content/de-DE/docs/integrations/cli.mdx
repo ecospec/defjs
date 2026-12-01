@@ -1,16 +1,16 @@
 ---
 title: CLI & OpenAPI-Generator
-description: Zustandslose ESM-@defjs/core-Definitionen und Struct-Schemas mit @defjs/cli aus Swagger-2.0- und OpenAPI-3.0–3.2-Spezifikationen generieren.
+description: Zustandslose ESM-@ecospec/core-Definitionen und Struct-Schemas mit @ecospec/defjs-cli aus Swagger-2.0- und OpenAPI-3.0–3.2-Spezifikationen generieren.
 ---
 
 # CLI & OpenAPI-Generator
 
-`@defjs/cli` ist eine Entwicklungs-CLI für Node.js (`>= 22.18.0`) und Bun – ausgeliefert als Single-File-ESM-Bundle ohne Laufzeitabhängigkeiten und mit `@defjs/core` als optionaler Peer-Abhängigkeit –, die Swagger-2.0- und OpenAPI-3.0–3.2-Spezifikationen (über gebündeltes `@scalar/openapi-parser`) mithilfe eines eingebauten AST-Printers mit 2 Leerzeichen Einrückung in **zustandslose ESM**-`@defjs/core`-Definitionen und `struct`-Schemas umwandelt. Generierte Module erfassen keinen Client, erzeugen keine Klassen und versehen reine Deklarationen mit `/*#__PURE__*/`.
+`@ecospec/defjs-cli` ist eine Entwicklungs-CLI für Node.js (`>= 22.18.0`) und Bun – ausgeliefert als Single-File-ESM-Bundle ohne Laufzeitabhängigkeiten und mit `@ecospec/defjs` als optionaler Peer-Abhängigkeit –, die Swagger-2.0- und OpenAPI-3.0–3.2-Spezifikationen (über gebündeltes `@scalar/openapi-parser`) mithilfe eines eingebauten AST-Printers mit 2 Leerzeichen Einrückung in **zustandslose ESM**-`@ecospec/defjs`-Definitionen und `struct`-Schemas umwandelt. Generierte Module erfassen keinen Client, erzeugen keine Klassen und versehen reine Deklarationen mit `/*#__PURE__*/`.
 
 Als Entwicklungsabhängigkeit installieren:
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 Der Aufruf von `defjs` ohne Argumente gibt die Hilfe aus und beendet sich sauber.
@@ -80,8 +80,8 @@ Konfiguriere Ziele in `defjs.config.ts` (oder `.mts` / `.mjs` / `.js`, geladen �
 Führe anschließend die Generierung oder eine Drift-Prüfung in der CI per CLI aus:
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## Wichtige Flags und Defjs-Leitplanken

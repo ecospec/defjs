@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@defjs/core": ["../core/src"]
+      "@ecospec/defjs": ["../core/src"]
     }
   },
   "include": ["*.ts", "src/**/*.ts"],

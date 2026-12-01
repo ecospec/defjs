@@ -1,5 +1,9 @@
 // #region example
-import { createClient, withEndpoint, withSSEOnInvalidEvent } from "@defjs/core";
+import {
+  createClient,
+  withEndpoint,
+  withSSEOnInvalidEvent,
+} from "@ecospec/defjs";
 
 const client = createClient(
   withEndpoint("https://api.example.com"),

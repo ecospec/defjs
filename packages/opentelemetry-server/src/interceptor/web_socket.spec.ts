@@ -3,7 +3,7 @@ import {
   ERR_ABORTED,
   ERR_TIMEOUT,
   type HttpRequest,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import type {
   Context,
   TextMapGetter,

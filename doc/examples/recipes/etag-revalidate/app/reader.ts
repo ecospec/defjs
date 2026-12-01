@@ -1,5 +1,5 @@
 // #region example
-import type { DerivableClient } from "@defjs/core";
+import type { DerivableClient } from "@ecospec/defjs";
 import { readProduct, type Product } from "../sdk/catalog.ts";
 
 export function createReader(client: DerivableClient) {

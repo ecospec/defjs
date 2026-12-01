@@ -65,7 +65,7 @@ function wakeCredits(channel: HostHttpChannel): void {
 function ignoreError(): void {}
 
 /**
- * Attaches the network-capable host side of a multiplexed `@defjs/core/port` channel.
+ * Attaches the network-capable host side of a multiplexed `@ecospec/defjs/port` channel.
  *
  * Evaluates target scheme, embedded credential, `allowedOrigins`, and `allowRequest` policies before executing HTTP, SSE, or WebSocket operations.
  * Hosts fail closed and throw a `RangeError` unless `allowedOrigins`, `allowRequest`, or `allowAnyOrigin: true` is supplied.

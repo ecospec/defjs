@@ -12,9 +12,9 @@ interface BundleTarget {
 
 const TARGETS: readonly BundleTarget[] = [
   {
-    label: "@defjs/core (minimal: defineRequest + struct)",
+    label: "@ecospec/defjs (minimal: defineRequest + struct)",
     code: `
-      import { createClient, defineRequest, struct, withEndpoint } from "@defjs/core";
+      import { createClient, defineRequest, struct, withEndpoint } from "@ecospec/defjs";
       export const Order = struct.object({ id: struct.string(), total: struct.number() });
       export const getOrder = defineRequest({
         method: "GET",
@@ -30,7 +30,7 @@ const TARGETS: readonly BundleTarget[] = [
   },
   {
     label:
-      "@defjs/core (resilient: p2c + outlierDetection + retry + middleware)",
+      "@ecospec/defjs (resilient: p2c + outlierDetection + retry + middleware)",
     code: `
       import {
         concurrencyLimitHttpInterceptor,
@@ -44,7 +44,7 @@ const TARGETS: readonly BundleTarget[] = [
         withEndpoint,
         withInterceptors,
         withRetry,
-      } from "@defjs/core";
+      } from "@ecospec/defjs";
       export const Order = struct.object({ id: struct.string(), total: struct.number() });
       export const getOrder = defineRequest({
         method: "GET",
@@ -67,9 +67,9 @@ const TARGETS: readonly BundleTarget[] = [
     `,
   },
   {
-    label: "@defjs/core (full root entry)",
+    label: "@ecospec/defjs (full root entry)",
     code: `
-      import * as core from "@defjs/core";
+      import * as core from "@ecospec/defjs";
       export { core };
     `,
   },

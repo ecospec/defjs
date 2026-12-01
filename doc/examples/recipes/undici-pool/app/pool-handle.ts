@@ -1,5 +1,5 @@
 // #region example
-import type { FetchHandle } from "@defjs/core";
+import type { FetchHandle } from "@ecospec/defjs";
 import type { Dispatcher, Pool } from "undici";
 
 function toHttpMethod(method: string): Dispatcher.HttpMethod {

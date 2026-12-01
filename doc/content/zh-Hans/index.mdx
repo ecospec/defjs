@@ -9,8 +9,8 @@ description: TypeScript SDK 与弹性客户端工具包（Resilient Client Kit�
 
 无论你是发布独立的 npm SDK，还是只想把团队内部项目的前后端接口层整理清楚，Defjs 都把接口的两端职责拆开：
 
-- **SDK 契约定义（`@defjs/core`、`@defjs/cli`）** —— 使用 `defineRequest`、`defineEventStream` 和 `defineWebSocket` 声明带类型的 HTTP、SSE 与 WebSocket 操作及其 `struct` schema（既可手写，也可从 OpenAPI 2.0/3.0/3.1/3.2 规范生成为无状态 ESM 模块）。定义本身是纯数据：只导入它不会发起任何网络调用，也不会绑定全局 Client。
-- **应用弹性执行（`@defjs/core`）** —— 应用在自身边界处创建 `Client`（`createClient(withEndpoint(...))`），挂上凭据与拦截器（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`），配置 P2C 负载均衡与 `outlierDetection`（`halfOpen`、`maxEjectionPercent`），开启 `429`/`Retry-After` 重试，通过 `@defjs/core/concurrent` 并发扇出，或借助 `@defjs/core/port` 桥接 Worker 与浏览器扩展。
+- **SDK 契约定义（`@ecospec/defjs`、`@ecospec/defjs-cli`）** —— 使用 `defineRequest`、`defineEventStream` 和 `defineWebSocket` 声明带类型的 HTTP、SSE 与 WebSocket 操作及其 `struct` schema（既可手写，也可从 OpenAPI 2.0/3.0/3.1/3.2 规范生成为无状态 ESM 模块）。定义本身是纯数据：只导入它不会发起任何网络调用，也不会绑定全局 Client。
+- **应用弹性执行（`@ecospec/defjs`）** —— 应用在自身边界处创建 `Client`（`createClient(withEndpoint(...))`），挂上凭据与拦截器（`basicAuth*`、`idempotencyKeyHttpInterceptor`、`concurrencyLimitHttpInterceptor`），配置 P2C 负载均衡与 `outlierDetection`（`halfOpen`、`maxEjectionPercent`），开启 `429`/`Retry-After` 重试，通过 `@ecospec/defjs/concurrent` 并发扇出，或借助 `@ecospec/defjs/port` 桥接 Worker 与浏览器扩展。
 
 ## 快速浏览：接口定义 vs. 应用执行
 
@@ -64,13 +64,13 @@ HTTP 请求失败时，元组是 `[err, undefined, undefined]`，因为响应元
 
 ## 官方软件包
 
-| 软件包                        | 定位与能力                                                                               | 相关文档                                                                |
-| ----------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `@defjs/core`                 | 零依赖的 SDK 定义、`struct`、Client、弹性容错、中间件、`concurrent` 与 `port`            | [快速开始](/zh-Hans/docs/start)                                         |
-| `@defjs/cli`                  | 开发期 CLI，从 OpenAPI 2.0–3.2 规范生成无状态 ESM 定义                                   | [CLI 集成](/zh-Hans/docs/integrations/cli)                              |
-| `@defjs/react`                | 面向 React 18+ 的 `ClientProvider` 上下文与 `useClient()` Hook                           | [React 集成](/zh-Hans/docs/integrations/react)                          |
-| `@defjs/vue`                  | 面向 Vue 3 及以上版本的 `createClientPlugin` 插件、`HTTP_CLIENT` 标识与 `injectClient()` | [Vue 集成](/zh-Hans/docs/integrations/vue)                              |
-| `@defjs/opentelemetry-server` | 服务端出站 OpenTelemetry Trace Spans、指标与结构化诊断日志                               | [OpenTelemetry 服务端](/zh-Hans/docs/integrations/opentelemetry-server) |
+| 软件包                       | 定位与能力                                                                               | 相关文档                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `@ecospec/defjs`             | 零依赖的 SDK 定义、`struct`、Client、弹性容错、中间件、`concurrent` 与 `port`            | [快速开始](/zh-Hans/docs/start)                                         |
+| `@ecospec/defjs-cli`         | 开发期 CLI，从 OpenAPI 2.0–3.2 规范生成无状态 ESM 定义                                   | [CLI 集成](/zh-Hans/docs/integrations/cli)                              |
+| `@ecospec/defjs-react`       | 面向 React 18+ 的 `ClientProvider` 上下文与 `useClient()` Hook                           | [React 集成](/zh-Hans/docs/integrations/react)                          |
+| `@ecospec/defjs-vue`         | 面向 Vue 3 及以上版本的 `createClientPlugin` 插件、`HTTP_CLIENT` 标识与 `injectClient()` | [Vue 集成](/zh-Hans/docs/integrations/vue)                              |
+| `@ecospec/defjs-otel-server` | 服务端出站 OpenTelemetry Trace Spans、指标与结构化诊断日志                               | [OpenTelemetry 服务端](/zh-Hans/docs/integrations/opentelemetry-server) |
 
 ## 常见场景示例
 

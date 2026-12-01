@@ -111,7 +111,7 @@ function buildSmokeDoc(
   };
 }
 
-describe("@defjs/cli OpenAPI protocol version matrix", () => {
+describe("@ecospec/defjs-cli OpenAPI protocol version matrix", () => {
   test("parses, generates, and executes all Swagger/OpenAPI versions supported by @scalar/openapi-parser and rejects unsupported ones", async () => {
     const tmp = createTempDir("defjs-cli-version-matrix-");
     let expectedReplyVersion = "";

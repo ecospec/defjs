@@ -5,15 +5,15 @@ description: 通过 Vue 注入的 Client 调用与框架无关的 SDK，并由�
 
 # Vue
 
-`@defjs/vue` 通过 `createClientPlugin(client)`、`HTTP_CLIENT` 和 `injectClient()`，把应用自己的 `@defjs/core` Client 接入 Vue 3+ 应用。SDK 定义本身依然是纯 `@defjs/core` 模块，不依赖 Vue。插件底层只用到 `provide` / `inject`；下面例子里的 `<script setup>` 和 `onScopeDispose` 需要 Vue 3.2+。
+`@ecospec/defjs-vue` 通过 `createClientPlugin(client)`、`HTTP_CLIENT` 和 `injectClient()`，把应用自己的 `@ecospec/defjs` Client 接入 Vue 3+ 应用。SDK 定义本身依然是纯 `@ecospec/defjs` 模块，不依赖 Vue。插件底层只用到 `provide` / `inject`；下面例子里的 `<script setup>` 和 `onScopeDispose` 需要 Vue 3.2+。
 
 ```sh
-bun add @defjs/core @defjs/vue vue
+bun add @ecospec/defjs @ecospec/defjs-vue vue
 ```
 
-## `@defjs/vue` 管什么，应用管什么
+## `@ecospec/defjs-vue` 管什么，应用管什么
 
-- **`@defjs/vue` 提供**：`createClientPlugin(client)`、`HTTP_CLIENT`（`InjectionKey<DerivableClient>`）和 `injectClient(key?)`。
+- **`@ecospec/defjs-vue` 提供**：`createClientPlugin(client)`、`HTTP_CLIENT`（`InjectionKey<DerivableClient>`）和 `injectClient(key?)`。
 - **应用自己负责**：创建 [`DerivableClient`](/zh-Hans/api/core/derivableclient-type)、在 watcher（`onCleanup`）或组合式函数（`onScopeDispose`）里中止未完成的请求、关闭 SSE / WebSocket 句柄，以及对接 Vue Query 等查询库。
 - **注意避坑**：`injectClient()` 返回的 `DerivableClient` 本身是个可调用对象（带函数签名），发请求时调用 `client({ signal })` 就好（比如 `getOrder(client({ signal }), input)`）。**千万别**把 `client` 直接作为第一个参数传给 `watch(client, ...)` 或 `computed(client)`，因为 Vue 会把函数参数当成响应式 getter 来执行。
 

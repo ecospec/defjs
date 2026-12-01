@@ -121,7 +121,7 @@ function createStrictWebExtPair(name = "defjs-proxy"): StrictWebExtPair {
   };
 }
 
-describe("@defjs/core/port/webext", () => {
+describe("@ecospec/defjs/port/webext", () => {
   let baseUrl: string;
   let token: string;
 

@@ -76,7 +76,7 @@ type Provenance = { passthrough?: RuntimeStruct };
  * - At most **256 nested containers** (`object`, `array`, `record`, or `tuple`) are visited along a path, counting the root container as the first. The next container fails with `invalid_type` at its logical path, with `expected: 'value nested at most 256 levels deep'`. In a union, later candidates may still succeed; if none match, the union reports `invalid_union`. Cycles through declared container fields also reach this limit; shared non-cyclic children are allowed. Union and intersection branches do not add a container level, and `any`/`unknown` values remain opaque rather than being traversed.
  *
  * ```ts
- * import { struct } from "@defjs/core";
+ * import { struct } from "@ecospec/defjs";
  *
  * const Order = struct.object({ id: struct.number(), customerName: struct.string() });
  *

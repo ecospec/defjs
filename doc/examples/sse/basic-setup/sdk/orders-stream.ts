@@ -1,5 +1,5 @@
 // #region example
-import { defineEventStream, struct } from "@defjs/core";
+import { defineEventStream, struct } from "@ecospec/defjs";
 
 export const watchOrders = defineEventStream({
   path: "/orders/events",

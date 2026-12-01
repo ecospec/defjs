@@ -27,7 +27,7 @@ function assertClean(label: string, text: string): void {
 
 function entry(overrides: Partial<ApiEntryView> = {}): ApiEntryView {
   return {
-    package: "@defjs/core",
+    package: "@ecospec/defjs",
     name: "createClient",
     kind: "function",
     source: "packages/core/src/client/client.ts",

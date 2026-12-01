@@ -4,8 +4,8 @@ import {
   defineRequest,
   withEndpoint,
   withHTTPHandle,
-} from "@defjs/core";
-import { withOpenTelemetryServer } from "@defjs/opentelemetry-server";
+} from "@ecospec/defjs";
+import { withOpenTelemetryServer } from "@ecospec/defjs-otel-server";
 import {
   ConsoleLogRecordExporter,
   LoggerProvider,
@@ -26,7 +26,7 @@ async function main() {
         throw new Error("Demonstration transport failure");
       }),
       withOpenTelemetryServer({
-        logger: provider.getLogger("@defjs/opentelemetry-server"),
+        logger: provider.getLogger("@ecospec/defjs-otel-server"),
       }),
     );
     const readOrders = defineRequest({

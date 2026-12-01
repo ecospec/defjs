@@ -74,8 +74,8 @@ function collectEnvironment(seed: number): EnvironmentMeta {
   ] as const;
 
   const versions: Record<string, string> = {
-    "@defjs/core": readPackageVersion(
-      join(benchRoot, "node_modules/@defjs/core/dist/package.json"),
+    "@ecospec/defjs": readPackageVersion(
+      join(benchRoot, "node_modules/@ecospec/defjs/dist/package.json"),
     ),
   };
   for (const dep of trackedDeps) {
@@ -209,7 +209,7 @@ function renderMarkdownReport(report: BenchmarkReport): string {
     "",
     "## 1. `struct.parse` vs Schema Libraries (`mitata`)",
     "",
-    "> Methodology: `@defjs/core` `struct` declares structural decoding and key/date transformations (`{ aliases: true }`) without a general-purpose validation/refinement DSL; Zod, Valibot, and ArkType additionally offer constraint & refinement pipelines. All 4 libraries are verified to produce deep-equal canonical outputs on valid fixtures and to reject invalid fixtures before timing.",
+    "> Methodology: `@ecospec/defjs` `struct` declares structural decoding and key/date transformations (`{ aliases: true }`) without a general-purpose validation/refinement DSL; Zod, Valibot, and ArkType additionally offer constraint & refinement pipelines. All 4 libraries are verified to produce deep-equal canonical outputs on valid fixtures and to reject invalid fixtures before timing.",
     "",
     ...scenarios.map((scenario) => renderStructTable(scenario, report.struct)),
     "## 2. ESM Browser Bundle Size (`esbuild` minify + tree-shake)",
@@ -220,7 +220,7 @@ function renderMarkdownReport(report: BenchmarkReport): string {
     "",
     "## 3. HTTP Keep-Alive Request Overhead (Local `127.0.0.1` Hono Server)",
     "",
-    "> Methodology: 500 warmup requests followed by 5,000 timed requests over HTTP keep-alive on loopback. Both `@defjs/core` entries perform full runtime schema validation (`struct`) on every response; the other clients return unvalidated JSON.",
+    "> Methodology: 500 warmup requests followed by 5,000 timed requests over HTTP keep-alive on loopback. Both `@ecospec/defjs` entries perform full runtime schema validation (`struct`) on every response; the other clients return unvalidated JSON.",
     "",
     renderHttpTable(
       "sequential",
@@ -253,10 +253,10 @@ function renderBenchReadme(): string {
     "",
     "## Suites",
     "",
-    "1. [`src/struct.bench.ts`](./src/struct.bench.ts) — `mitata` microbenchmarks comparing `@defjs/core` (`struct.parse`) against `zod`, `valibot`, and `arktype` on flat objects, 3-level nested alias + `Date` decoding, 1,000-item arrays, and fail-fast invalid inputs.",
-    "2. [`src/bundle-size.ts`](./src/bundle-size.ts) — `esbuild` browser ESM tree-shaking measurements (raw minified, gzip-9, brotli-11) comparing `@defjs/core` slices against `ky`, `ofetch`, `axios`, `openapi-fetch + zod`, and `@orpc/client + zod`.",
-    "3. [`src/http-overhead.ts`](./src/http-overhead.ts) — Loopback Hono HTTP keep-alive benchmark (500 warmup + 5,000 measured requests, sequential and concurrency 16) comparing `native fetch`, `@defjs/core` (Fetch & `undici.Pool` + `struct` validation), `ky`, `ofetch`, `axios`, and `openapi-fetch`.",
-    "4. [`src/resilience.ts`](./src/resilience.ts) — Seeded (`SEED=20261124`) 3-upstream fault/long-tail simulation comparing bare `fetch`, `ky`, and `@defjs/core` (`p2cBalancer` + `outlierDetection({ consecutiveFailures: 2, minPenaltyMs: 1_500, maxPenaltyMs: 10_000, halfOpen: true, maxEjectionPercent: 50 })` + `withRetry({ maxRetries: 2, delayMs: 25, maxDelayMs: 1_500 })` with native `429` / `Retry-After`).",
+    "1. [`src/struct.bench.ts`](./src/struct.bench.ts) — `mitata` microbenchmarks comparing `@ecospec/defjs` (`struct.parse`) against `zod`, `valibot`, and `arktype` on flat objects, 3-level nested alias + `Date` decoding, 1,000-item arrays, and fail-fast invalid inputs.",
+    "2. [`src/bundle-size.ts`](./src/bundle-size.ts) — `esbuild` browser ESM tree-shaking measurements (raw minified, gzip-9, brotli-11) comparing `@ecospec/defjs` slices against `ky`, `ofetch`, `axios`, `openapi-fetch + zod`, and `@orpc/client + zod`.",
+    "3. [`src/http-overhead.ts`](./src/http-overhead.ts) — Loopback Hono HTTP keep-alive benchmark (500 warmup + 5,000 measured requests, sequential and concurrency 16) comparing `native fetch`, `@ecospec/defjs` (Fetch & `undici.Pool` + `struct` validation), `ky`, `ofetch`, `axios`, and `openapi-fetch`.",
+    "4. [`src/resilience.ts`](./src/resilience.ts) — Seeded (`SEED=20261124`) 3-upstream fault/long-tail simulation comparing bare `fetch`, `ky`, and `@ecospec/defjs` (`p2cBalancer` + `outlierDetection({ consecutiveFailures: 2, minPenaltyMs: 1_500, maxPenaltyMs: 10_000, halfOpen: true, maxEjectionPercent: 50 })` + `withRetry({ maxRetries: 2, delayMs: 25, maxDelayMs: 1_500 })` with native `429` / `Retry-After`).",
     "",
     "## How to Run",
     "",

@@ -1,4 +1,4 @@
-import type { HttpRequest } from "@defjs/core";
+import type { HttpRequest } from "@ecospec/defjs";
 import type { Attributes } from "@opentelemetry/api";
 import { context } from "@opentelemetry/api";
 import type { Logger } from "@opentelemetry/api-logs";

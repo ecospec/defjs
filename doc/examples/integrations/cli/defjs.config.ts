@@ -1,5 +1,5 @@
 // #region example
-import { defineConfig } from "@defjs/cli";
+import { defineConfig } from "@ecospec/defjs-cli";
 import ordersSpec from "./openapi/orders.json" with { type: "json" };
 
 export default defineConfig({

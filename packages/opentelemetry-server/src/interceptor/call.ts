@@ -1,4 +1,4 @@
-import type { HttpRequest } from "@defjs/core";
+import type { HttpRequest } from "@ecospec/defjs";
 import type {
   Attributes,
   Context,

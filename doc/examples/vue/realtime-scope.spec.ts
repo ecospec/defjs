@@ -12,11 +12,11 @@ async function visibleFailure(runtime: boolean): Promise<string> {
   })
     .content.replace("export default", "const Component =")
     .replaceAll(
-      'from "@defjs/core"',
+      'from "@ecospec/defjs"',
       `from ${JSON.stringify(new URL("../../../packages/core/src/index.ts", import.meta.url).href)}`,
     )
     .replaceAll(
-      'from "@defjs/vue"',
+      'from "@ecospec/defjs-vue"',
       `from ${JSON.stringify(new URL("../../../packages/vue/src/index.ts", import.meta.url).href)}`,
     )
     .replaceAll(

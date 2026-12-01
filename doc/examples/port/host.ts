@@ -1,5 +1,5 @@
 // #region example
-import { attachPortHost } from "@defjs/core/port";
+import { attachPortHost } from "@ecospec/defjs/port";
 
 export function mountOrdersPortHost(port: MessagePort) {
   return attachPortHost(port, {

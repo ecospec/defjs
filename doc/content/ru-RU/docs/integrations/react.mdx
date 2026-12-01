@@ -5,15 +5,15 @@ description: Вызывайте независимый от фреймворко
 
 # React
 
-Пакет `@defjs/react` подключает клиент `@defjs/core`, принадлежащий приложению, к дереву компонентов React 18+ через React Context и хук `useClient()`. При этом определения вашего SDK остаются чистыми модулями `@defjs/core` без каких-либо зависимостей от React.
+Пакет `@ecospec/defjs-react` подключает клиент `@ecospec/defjs`, принадлежащий приложению, к дереву компонентов React 18+ через React Context и хук `useClient()`. При этом определения вашего SDK остаются чистыми модулями `@ecospec/defjs` без каких-либо зависимостей от React.
 
 ```sh
-bun add @defjs/core @defjs/react react
+bun add @ecospec/defjs @ecospec/defjs-react react
 ```
 
-## Зоны ответственности: что даёт `@defjs/react`, а чем владеете вы
+## Зоны ответственности: что даёт `@ecospec/defjs-react`, а чем владеете вы
 
-- **Предоставляет `@defjs/react`**: компонент `ClientProvider` и хук `useClient(overrideClient?)`.
+- **Предоставляет `@ecospec/defjs-react`**: компонент `ClientProvider` и хук `useClient(overrideClient?)`.
 - **Владеет ваше приложение**: создание экземпляра [`DerivableClient`](/ru-RU/api/core/derivableclient-type), отмена выполняемых запросов при размонтировании или смене зависимостей (`AbortController`), закрытие хэндлов SSE/WebSocket и интеграция с библиотеками кэширования запросов (например, TanStack Query).
 - **Важно**: хук `useClient()` возвращает объект-функцию `DerivableClient`. Вызывайте `client({ signal })` непосредственно в месте выполнения операции (`getOrder(client({ signal }), input)`). Никогда не передавайте `client` напрямую в `setState(client)`, так как React воспринимает переданную функцию как функцию обновления состояния (updater).
 
@@ -55,7 +55,7 @@ bun add @defjs/core @defjs/react react
 
 ## 3. Интеграция с TanStack Query
 
-Пакет `@defjs/react` отвечает исключительно за внедрение зависимостей и **не** содержит встроенного хука `useRequest`. При использовании сторонних библиотек получения данных, таких как TanStack Query, пробрасывайте `signal` функции запроса через `client({ signal })` и преобразуйте error-first кортеж внутри адаптера:
+Пакет `@ecospec/defjs-react` отвечает исключительно за внедрение зависимостей и **не** содержит встроенного хука `useRequest`. При использовании сторонних библиотек получения данных, таких как TanStack Query, пробрасывайте `signal` функции запроса через `client({ signal })` и преобразуйте error-first кортеж внутри адаптера:
 
 <include cwd>examples/react/own-query-work.tsx#example</include>
 

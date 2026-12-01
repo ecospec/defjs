@@ -9,8 +9,8 @@ description: حزمة TypeScript SDK والعميل المرن — عرّف عق
 
 يفصل Defjs بين شقين أساسيين في حزم TypeScript SDK:
 
-- **تعريف SDK (`@defjs/core`، `@defjs/cli`)** — أعلن عن عمليات HTTP وSSE وWebSocket محددة الأنواع مع مخططات `struct` (مكتوبة يدوياً أو مولَّدة كوحدات ESM عديمة الحالة من مواصفات OpenAPI 2.0/3.0/3.1/3.2). التعريف بيانات خالصة: استيراده لا يطلق أي اتصال شبكي ولا يربط عميلاً عاماً.
-- **تنفيذ تطبيقي مرن (`@defjs/core`)** — تنشئ التطبيقات عميلها الخاص `Client` عبر `createClient(withEndpoint(...))`، وتربط بيانات الاعتماد والمعترضات (`basicAuth*`، `idempotencyKeyHttpInterceptor`، `concurrencyLimitHttpInterceptor`)، وتضبط موازنة الحمل P2C وكشف القيم الشاذة `outlierDetection` (`halfOpen`، `maxEjectionPercent`)، وتفعّل إعادة المحاولة لحالات `429`/`Retry-After`، وتوزّع الاستدعاءات المتوازية عبر `@defjs/core/concurrent`، أو تمد جسور التواصل مع الـ workers والملحقات عبر `@defjs/core/port`.
+- **تعريف SDK (`@ecospec/defjs`، `@ecospec/defjs-cli`)** — أعلن عن عمليات HTTP وSSE وWebSocket محددة الأنواع مع مخططات `struct` (مكتوبة يدوياً أو مولَّدة كوحدات ESM عديمة الحالة من مواصفات OpenAPI 2.0/3.0/3.1/3.2). التعريف بيانات خالصة: استيراده لا يطلق أي اتصال شبكي ولا يربط عميلاً عاماً.
+- **تنفيذ تطبيقي مرن (`@ecospec/defjs`)** — تنشئ التطبيقات عميلها الخاص `Client` عبر `createClient(withEndpoint(...))`، وتربط بيانات الاعتماد والمعترضات (`basicAuth*`، `idempotencyKeyHttpInterceptor`، `concurrencyLimitHttpInterceptor`)، وتضبط موازنة الحمل P2C وكشف القيم الشاذة `outlierDetection` (`halfOpen`، `maxEjectionPercent`)، وتفعّل إعادة المحاولة لحالات `429`/`Retry-After`، وتوزّع الاستدعاءات المتوازية عبر `@ecospec/defjs/concurrent`، أو تمد جسور التواصل مع الـ workers والملحقات عبر `@ecospec/defjs/port`.
 
 ## نظرة سريعة: تعريف SDK مقابل تنفيذ التطبيق
 
@@ -64,13 +64,13 @@ description: حزمة TypeScript SDK والعميل المرن — عرّف عق
 
 ## الحزم الرسمية
 
-| الحزمة                        | الدور                                                                                                     | الدليل                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `@defjs/core`                 | تعريفات SDK خالية من الاعتماديات، و`struct`، والعميل، والمرونة، والبرمجيات الوسيطة، و`concurrent` و`port` | [البدء السريع](/ar/docs/start)                                   |
-| `@defjs/cli`                  | أداة سطر أوامر للتطوير تولّد تعريفات ESM عديمة الحالة من مواصفات OpenAPI 2.0–3.2                          | [تكامل CLI](/ar/docs/integrations/cli)                           |
-| `@defjs/react`                | سياق العميل `ClientProvider` وحقنه عبر `useClient()` لتطبيقات React 18+                                   | [تكامل React](/ar/docs/integrations/react)                       |
-| `@defjs/vue`                  | إضافة `createClientPlugin` ورمز الحقن `HTTP_CLIENT` و`injectClient()` لتطبيقات Vue 3 أو أحدث              | [تكامل Vue](/ar/docs/integrations/vue)                           |
-| `@defjs/opentelemetry-server` | تتبع الطلبات الصادرة من الخادم وتوليد القياسات وسجلات التشخيص                                             | [خادم OpenTelemetry](/ar/docs/integrations/opentelemetry-server) |
+| الحزمة                       | الدور                                                                                                     | الدليل                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `@ecospec/defjs`             | تعريفات SDK خالية من الاعتماديات، و`struct`، والعميل، والمرونة، والبرمجيات الوسيطة، و`concurrent` و`port` | [البدء السريع](/ar/docs/start)                                   |
+| `@ecospec/defjs-cli`         | أداة سطر أوامر للتطوير تولّد تعريفات ESM عديمة الحالة من مواصفات OpenAPI 2.0–3.2                          | [تكامل CLI](/ar/docs/integrations/cli)                           |
+| `@ecospec/defjs-react`       | سياق العميل `ClientProvider` وحقنه عبر `useClient()` لتطبيقات React 18+                                   | [تكامل React](/ar/docs/integrations/react)                       |
+| `@ecospec/defjs-vue`         | إضافة `createClientPlugin` ورمز الحقن `HTTP_CLIENT` و`injectClient()` لتطبيقات Vue 3 أو أحدث              | [تكامل Vue](/ar/docs/integrations/vue)                           |
+| `@ecospec/defjs-otel-server` | تتبع الطلبات الصادرة من الخادم وتوليد القياسات وسجلات التشخيص                                             | [خادم OpenTelemetry](/ar/docs/integrations/opentelemetry-server) |
 
 ## أمثلة ووصفات شائعة
 

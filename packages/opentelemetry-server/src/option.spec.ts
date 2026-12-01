@@ -5,7 +5,7 @@ import {
   pickFirstBalancer,
   type SSEInterceptor,
   type WebSocketInterceptor,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import type { Context, Meter, TextMapPropagator } from "@opentelemetry/api";
 import { context, propagation, ROOT_CONTEXT, trace } from "@opentelemetry/api";
 import { logs } from "@opentelemetry/api-logs";

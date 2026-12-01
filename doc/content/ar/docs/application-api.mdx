@@ -63,7 +63,7 @@ src/
 
 ### نسخة المتصفح المفردة مقابل عميل SSR لكل طلب
 
-- **المتصفح / تطبيقات الصفحة الواحدة SPA (`apiClient`)**: صدِّر نسخة `createClient(...)` واحدة على مستوى الوحدة لكل أصل خلفي (origin). تضمن مشاركة هذه النسخة الحفاظ على حالة صحة موزّع الحمل وميزانية إعادة محاولة طلبات HTTP على مستوى العميل عبر تفاعلات الصفحة. وفي تطبيقات React أو Vue، وفِّر `apiClient` عند الجذر عبر [`@defjs/react`](/ar/docs/integrations/react) (`ClientProvider` / `useClient`) أو [`@defjs/vue`](/ar/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
+- **المتصفح / تطبيقات الصفحة الواحدة SPA (`apiClient`)**: صدِّر نسخة `createClient(...)` واحدة على مستوى الوحدة لكل أصل خلفي (origin). تضمن مشاركة هذه النسخة الحفاظ على حالة صحة موزّع الحمل وميزانية إعادة محاولة طلبات HTTP على مستوى العميل عبر تفاعلات الصفحة. وفي تطبيقات React أو Vue، وفِّر `apiClient` عند الجذر عبر [`@ecospec/defjs-react`](/ar/docs/integrations/react) (`ClientProvider` / `useClient`) أو [`@ecospec/defjs-vue`](/ar/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
 - **SSR / BFF (`createServerApiClient(accessToken)`)**: كلما اختلفت بيانات الاعتماد أو ملفات تعريف الارتباط أو ترويسات المستأجر لكل طلب HTTP وارد، استدعِ دالة مصنع داخل معالج طلبات الخادم لإنشاء `Client` معزول. وبما أن `getOrder` و`listOrders` و`createOrder` دوال نقية، فإن تعريفات `request/orders.ts` ذاتها تعمل مع كلٍّ من `apiClient` و`createServerApiClient(token)`.
 
 ### المهل الزمنية والإلغاء لكل استدعاء

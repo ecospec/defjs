@@ -51,7 +51,7 @@ Calling the exported operation directly (`await getOrder(client, { id: 42 })` or
 In `schema/*.ts`, export both the runtime `struct` schema and its inferred TypeScript type under the **same identifier**. TypeScript merges value and type declarations in the same scope, so callers import a single symbol for both runtime validation and static type annotations:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

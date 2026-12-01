@@ -1,5 +1,5 @@
 // #region example
-import { defineRequest } from "@defjs/core";
+import { defineRequest } from "@ecospec/defjs";
 
 export const getReport = defineRequest({
   method: "GET",

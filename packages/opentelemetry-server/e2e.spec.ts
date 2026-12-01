@@ -8,7 +8,7 @@ import {
   withHTTPHandle,
   withRetry,
   withSSEHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import { diag, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import {
   CompositePropagator,

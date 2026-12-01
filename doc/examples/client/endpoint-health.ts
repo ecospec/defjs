@@ -6,7 +6,7 @@ import {
   roundRobinBalancer,
   withEndpoint,
   withBalancer,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const endpoints = ["https://api-a.example.com", "https://api-b.example.com"];
 const getStatus = defineRequest({ method: "GET", path: "/status" });

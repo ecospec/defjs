@@ -5,7 +5,7 @@ description: 在明确的扩展点上扩展应用自有的 Defjs Client，接入
 
 # 集成概览
 
-集成在明确的扩展点上扩展应用自有的 `Client`，不修改 `@defjs/core`，也不把 SDK 定义耦合到某个框架或遥测栈。SDK 定义始终保持为纯 `@defjs/core` 模块；消费方应用自行选择安装哪些集成。
+集成在明确的扩展点上扩展应用自有的 `Client`，不修改 `@ecospec/defjs`，也不把 SDK 定义耦合到某个框架或遥测栈。SDK 定义始终保持为纯 `@ecospec/defjs` 模块；消费方应用自行选择安装哪些集成。
 
 每个 Defjs 插件都遵循**薄插件契约**：
 
@@ -17,19 +17,19 @@ description: 在明确的扩展点上扩展应用自有的 Defjs Client，接入
 
 ## 已发布的集成与工具
 
-| 领域                                                                    | 软件包 / 资源                      | 类别       | 提供的内容                                                                                   | 仍由应用负责的部分                                                 |
-| ----------------------------------------------------------------------- | ---------------------------------- | ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [CLI](/zh-Hans/docs/integrations/cli)                                   | `@defjs/cli`                       | 开发期 CLI | `defjs openapi generate` 与 `defineConfig`，通过 Scalar 生成无状态的 ESM `@defjs/core` 模块  | 服务端点、凭据、拦截器与执行接线由应用自身掌控                     |
-| [React](/zh-Hans/docs/integrations/react)                               | `@defjs/react`                     | 框架插件   | 面向 React 18+ 的 `ClientProvider` 与 `useClient(overrideClient?)`                           | Client 创建、`AbortController` 清理、查询缓存（如 TanStack Query） |
-| [Vue](/zh-Hans/docs/integrations/vue)                                   | `@defjs/vue`                       | 框架插件   | 面向 Vue 3 或更高版本的 `createClientPlugin`、`HTTP_CLIENT` 与 `injectClient(key?)`          | Client 创建、`onCleanup` / `onScopeDispose` 取消、查询状态         |
-| [OpenTelemetry 服务端](/zh-Hans/docs/integrations/opentelemetry-server) | `@defjs/opentelemetry-server`      | 中间件插件 | `withOpenTelemetryServer(...)` ClientOption：出站 HTTP、SSE 和 WebSocket 的 Span、指标与日志 | OpenTelemetry SDK 初始化、exporter、采样、脱敏与 flush             |
-| [AI Skill](/zh-Hans/docs/ai) 与 [llms.txt](/zh-Hans/docs/ai-api)        | `defjs/defjs` skill 与 `/llms.txt` | AI 工具    | 智能体 skill（`SKILL.md`）与机器可读的 Markdown 文档                                         | 按项目已安装的 `@defjs/core` 版本和测试套件核对结果                |
+| 领域                                                                    | 软件包 / 资源                        | 类别       | 提供的内容                                                                                     | 仍由应用负责的部分                                                 |
+| ----------------------------------------------------------------------- | ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [CLI](/zh-Hans/docs/integrations/cli)                                   | `@ecospec/defjs-cli`                 | 开发期 CLI | `defjs openapi generate` 与 `defineConfig`，通过 Scalar 生成无状态的 ESM `@ecospec/defjs` 模块 | 服务端点、凭据、拦截器与执行接线由应用自身掌控                     |
+| [React](/zh-Hans/docs/integrations/react)                               | `@ecospec/defjs-react`               | 框架插件   | 面向 React 18+ 的 `ClientProvider` 与 `useClient(overrideClient?)`                             | Client 创建、`AbortController` 清理、查询缓存（如 TanStack Query） |
+| [Vue](/zh-Hans/docs/integrations/vue)                                   | `@ecospec/defjs-vue`                 | 框架插件   | 面向 Vue 3 或更高版本的 `createClientPlugin`、`HTTP_CLIENT` 与 `injectClient(key?)`            | Client 创建、`onCleanup` / `onScopeDispose` 取消、查询状态         |
+| [OpenTelemetry 服务端](/zh-Hans/docs/integrations/opentelemetry-server) | `@ecospec/defjs-otel-server`         | 中间件插件 | `withOpenTelemetryServer(...)` ClientOption：出站 HTTP、SSE 和 WebSocket 的 Span、指标与日志   | OpenTelemetry SDK 初始化、exporter、采样、脱敏与 flush             |
+| [AI Skill](/zh-Hans/docs/ai) 与 [llms.txt](/zh-Hans/docs/ai-api)        | `ecospec/defjs` skill 与 `/llms.txt` | AI 工具    | 智能体 skill（`SKILL.md`）与机器可读的 Markdown 文档                                           | 按项目已安装的 `@ecospec/defjs` 版本和测试套件核对结果             |
 
 ---
 
 ## 两种插件架构
 
-### 1. 框架插件（`@defjs/react`、`@defjs/vue`）
+### 1. 框架插件（`@ecospec/defjs-react`、`@ecospec/defjs-vue`）
 
 框架插件通过框架原生依赖注入（React Context 或 Vue 的 `provide` / `inject`），把应用自有的 [`DerivableClient`](/zh-Hans/api/core/derivableclient-type) 沿组件树向下传递：
 
@@ -54,7 +54,7 @@ description: 在明确的扩展点上扩展应用自有的 Defjs Client，接入
   </Tab>
 </Tabs>
 
-### 2. 中间件插件（`@defjs/opentelemetry-server`）
+### 2. 中间件插件（`@ecospec/defjs-otel-server`）
 
 中间件插件是一个返回 [`ClientOption`](/zh-Hans/api/core/clientoption-type) 的工厂函数。当传递给 `createClient(...)` 时，它会通过 `withInterceptors` 追加操作拦截器，以及 HTTP、SSE 和/或 WebSocket 拦截器：
 

@@ -1,5 +1,10 @@
 // #region example
-import { createClient, defineRequest, struct, withEndpoint } from "@defjs/core";
+import {
+  createClient,
+  defineRequest,
+  struct,
+  withEndpoint,
+} from "@ecospec/defjs";
 
 const client = createClient(withEndpoint("https://api.example.com"));
 const getOrder = defineRequest({

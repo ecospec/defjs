@@ -9,7 +9,7 @@ import {
   withBalancer,
   withEndpoint,
   withRetry,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import ky from "ky";
 import { createPrng, mean, percentile, resolveSeed, roundTo } from "./stats.ts";
 import type { ResilienceEntry } from "./types.ts";
@@ -250,7 +250,7 @@ export async function runResilienceBench(
     );
 
     const defEntry = await runResilientWorkload(
-      "@defjs/core (p2c + outlierDetection + withRetry)",
+      "@ecospec/defjs (p2c + outlierDetection + withRetry)",
       cluster,
       seed,
       async () => {
@@ -261,7 +261,7 @@ export async function runResilienceBench(
 
     if (defEntry.successRatePct <= bareFetchEntry.successRatePct) {
       throw new Error(
-        `Expected @defjs/core (${defEntry.successRatePct}%) to beat bare fetch (${bareFetchEntry.successRatePct}%)`,
+        `Expected @ecospec/defjs (${defEntry.successRatePct}%) to beat bare fetch (${bareFetchEntry.successRatePct}%)`,
       );
     }
 

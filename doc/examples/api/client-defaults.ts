@@ -5,7 +5,7 @@ import {
   struct,
   withEndpoint,
   withHeaders,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const client = createClient(
   withEndpoint("https://api.example.com"),

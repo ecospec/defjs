@@ -1,8 +1,8 @@
 ---
 name: defjs
-description: Use when a project imports @defjs/* (@defjs/core, @defjs/cli, @defjs/react, @defjs/vue, @defjs/opentelemetry-server), or when writing, reviewing, testing, or debugging code that uses Defjs, defineRequest, defineEventStream, defineWebSocket, struct, createClient, withEndpoint, withRetry, @defjs/core/concurrent, @defjs/core/port, withPortTransport, or defjs openapi generate.
+description: Use when a project uses Defjs packages (@ecospec/defjs, @ecospec/defjs-cli, @ecospec/defjs-react, @ecospec/defjs-vue, @ecospec/defjs-otel-server), or when writing, reviewing, testing, or debugging code that uses Defjs, defineRequest, defineEventStream, defineWebSocket, struct, createClient, withEndpoint, withRetry, @ecospec/defjs/concurrent, @ecospec/defjs/port, withPortTransport, or defjs openapi generate.
 license: MIT
-compatibility: Needs a TypeScript or JavaScript project with ESM and the @defjs packages installed.
+compatibility: Needs a TypeScript or JavaScript project with ESM and the relevant Defjs packages installed.
 metadata:
   author: defjs
   version: "0.9.0"
@@ -64,7 +64,7 @@ Keep definitions in an SDK module and execution in the application module:
 
 ```ts
 // sdk/orders.ts — pure definitions and schemas; no client, no I/O
-import { defineRequest, struct, type Infer } from "@defjs/core";
+import { defineRequest, struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),
@@ -91,7 +91,7 @@ export const getOrder = defineRequest({
 
 ```ts
 // app/main.ts — application owns endpoint, options, and error-first execution
-import { createClient, withEndpoint, withRetry } from "@defjs/core";
+import { createClient, withEndpoint, withRetry } from "@ecospec/defjs";
 import { getOrder } from "../sdk/orders.ts";
 
 const client = createClient(
@@ -122,16 +122,16 @@ void main();
 
 Load only the reference files that match your current task (combine them when tasks cross areas—for instance, load both `http-and-struct.md` and `integrations-and-testing.md` when testing HTTP retries, auth refresh interceptors, or `HTTP_STATUS` narrowing):
 
-| Task domain                                                                                                                                                                            | Reference file                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Schemas (`struct.*`, `.alias()`, `struct.parse`, recursive structs), `defineRequest`, `builder` placement, query/body codecs, cancellation, `Fault`                                    | [references/http-and-struct.md](references/http-and-struct.md)                     |
-| `createClient`, `RequestOptions`, XSRF, multi-endpoint load balancing (`withBalancer`), `withRetry`, HTTP interceptors, `@defjs/core/concurrent` (`concurrentMap`, `concurrentAll`)    | [references/client-retry-interceptors.md](references/client-retry-interceptors.md) |
-| SSE (`defineEventStream`) and WebSocket (`defineWebSocket`), `await using` / `closed` ownership, heartbeats, reconnects, subprotocols                                                  | [references/realtime-sse-ws.md](references/realtime-sse-ws.md)                     |
-| `@defjs/react`, `@defjs/vue`, `@defjs/opentelemetry-server`, `@defjs/cli` OpenAPI codegen, `@defjs/core/port`, offline `with*Handle` testing, app API layers (`src/api/`), public SDKs | [references/integrations-and-testing.md](references/integrations-and-testing.md)   |
+| Task domain                                                                                                                                                                                                      | Reference file                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Schemas (`struct.*`, `.alias()`, `struct.parse`, recursive structs), `defineRequest`, `builder` placement, query/body codecs, cancellation, `Fault`                                                              | [references/http-and-struct.md](references/http-and-struct.md)                     |
+| `createClient`, `RequestOptions`, XSRF, multi-endpoint load balancing (`withBalancer`), `withRetry`, HTTP interceptors, `@ecospec/defjs/concurrent` (`concurrentMap`, `concurrentAll`)                           | [references/client-retry-interceptors.md](references/client-retry-interceptors.md) |
+| SSE (`defineEventStream`) and WebSocket (`defineWebSocket`), `await using` / `closed` ownership, heartbeats, reconnects, subprotocols                                                                            | [references/realtime-sse-ws.md](references/realtime-sse-ws.md)                     |
+| `@ecospec/defjs-react`, `@ecospec/defjs-vue`, `@ecospec/defjs-otel-server`, `@ecospec/defjs-cli` OpenAPI codegen, `@ecospec/defjs/port`, offline `with*Handle` testing, app API layers (`src/api/`), public SDKs | [references/integrations-and-testing.md](references/integrations-and-testing.md)   |
 
 ## Official documentation lookup (English, no locale slug)
 
-1. **Check installed types first:** Inspect `node_modules/@defjs/*/dist/index.d.ts` for exact signatures and TSDoc matching the version installed in the project.
+1. **Check installed types first:** Inspect the declarations under `node_modules/@ecospec/defjs*/` for exact signatures and TSDoc matching the version installed in the project.
 2. **Search or fetch official English docs when needed:** When you need deeper edge-case behavior, full API reference tables, or additional examples, fetch the English documentation on `https://defjs.lyz.cloud` directly. Always use the root paths **without** a locale prefix (do not add `/en-US/` or `/zh-Hans/`):
    - **LLM page index (start here to discover slugs):** `https://defjs.lyz.cloud/llms.txt`
    - **Single page as clean Markdown:** `https://defjs.lyz.cloud/llms.mdx/<slug>/content.md`

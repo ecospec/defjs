@@ -16,7 +16,7 @@ Comienza con [Crear y publicar un SDK](/es-ES/recipes/publish-http-sdk) para con
 - [Solicitudes GraphQL](/es-ES/recipes/graphql-http-envelope) — envía una consulta GraphQL mediante HTTP `POST` y desempaqueta `errors[]` frente a datos `.nullish()` en una función auxiliar de la aplicación.
 - [Paginación por cursor](/es-ES/recipes/cursor-pagination) — transmite resultados de API paginados con un generador asíncrono y propaga la cancelación de `AbortSignal` por página.
 - [Claves de idempotencia](/es-ES/recipes/idempotency-key) — adjunta cabeceras `Idempotency-Key` automáticamente entre reintentos de `POST`/`PATCH` usando `idempotencyKeyHttpInterceptor`.
-- [Límites de concurrencia y llamadas agrupadas](/es-ES/recipes/concurrency-limit) — acota las solicitudes en curso con `concurrencyLimitHttpInterceptor` y las primitivas `@defjs/core/concurrent`.
+- [Límites de concurrencia y llamadas agrupadas](/es-ES/recipes/concurrency-limit) — acota las solicitudes en curso con `concurrencyLimitHttpInterceptor` y las primitivas `@ecospec/defjs/concurrent`.
 - [Handle HTTP con Undici Pool](/es-ES/recipes/undici-pool) — conecta `undici.Pool` a `withHTTPHandle` para mantener un pool de conexiones keep-alive en Node.js.
 
 ## Autenticación

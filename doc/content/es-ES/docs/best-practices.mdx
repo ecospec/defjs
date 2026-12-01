@@ -51,7 +51,7 @@ Invocar directamente la operación exportada (`await getOrder(client, { id: 42 }
 En `schema/*.ts`, exporta tanto el esquema `struct` de tiempo de ejecución como su tipo inferido de TypeScript bajo el **mismo identificador**. TypeScript fusiona las declaraciones de valor y de tipo en el mismo ámbito, de modo que los llamadores importan un único símbolo tanto para la validación en tiempo de ejecución como para las anotaciones de tipos estáticos:
 
 ```ts
-import { struct, type Infer } from "@defjs/core";
+import { struct, type Infer } from "@ecospec/defjs";
 
 export const Order = struct.object({
   id: struct.number(),

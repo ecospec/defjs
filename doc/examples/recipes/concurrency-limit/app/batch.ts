@@ -7,8 +7,8 @@ import {
   type AnyFault,
   type Client,
   type ClientOption,
-} from "@defjs/core";
-import { concurrentAll, concurrentMap } from "@defjs/core/concurrent";
+} from "@ecospec/defjs";
+import { concurrentAll, concurrentMap } from "@ecospec/defjs/concurrent";
 import {
   getItem,
   getSummary,

@@ -1,4 +1,4 @@
-import { isAbortCause, isTimeoutCause } from "@defjs/core";
+import { isAbortCause, isTimeoutCause } from "@ecospec/defjs";
 import type { Span } from "@opentelemetry/api";
 import { diag, SpanStatusCode } from "@opentelemetry/api";
 
@@ -109,7 +109,7 @@ export function endSpanAborted(
  *
  * An aborted `signal` alone is not cancellation: WebSocket `finish()` aborts that same signal
  * when a connect fails. Cancellation is a `NET_ABORTED` fault, an abort sentinel from any
- * `@defjs/core` copy, or an `AbortError`, on the rejection or on `signal.reason`. There is no
+ * `@ecospec/defjs` copy, or an `AbortError`, on the rejection or on `signal.reason`. There is no
  * `timeout` option.
  */
 export function isCallerCancellation(
@@ -149,7 +149,7 @@ export function recordSpanHookError(
     try {
       const { traceId, spanId } = span.spanContext();
       diag.error(
-        "@defjs/opentelemetry-server: span hook failed on a non-recording span",
+        "@ecospec/defjs-otel-server: span hook failed on a non-recording span",
         {
           "hook.name": hookName,
           "error.type": getErrorType(error),

@@ -63,7 +63,7 @@ src/
 
 ### Browser singleton vs. SSR per-request client
 
-- **Browser / SPA (`apiClient`)**: Export a single module-scoped `createClient(...)` instance per backend origin. Sharing that instance preserves load-balancer health state and the client-level HTTP retry budget across page interactions. In React or Vue apps, provide `apiClient` at the root via [`@defjs/react`](/docs/integrations/react) (`ClientProvider` / `useClient`) or [`@defjs/vue`](/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
+- **Browser / SPA (`apiClient`)**: Export a single module-scoped `createClient(...)` instance per backend origin. Sharing that instance preserves load-balancer health state and the client-level HTTP retry budget across page interactions. In React or Vue apps, provide `apiClient` at the root via [`@ecospec/defjs-react`](/docs/integrations/react) (`ClientProvider` / `useClient`) or [`@ecospec/defjs-vue`](/docs/integrations/vue) (`createClientPlugin` / `injectClient`).
 - **SSR / BFF (`createServerApiClient(accessToken)`)**: Whenever credentials, cookies, or tenant headers vary per incoming HTTP request, call a factory function inside your server request handler to create an isolated `Client`. Because `getOrder`, `listOrders`, and `createOrder` are pure functions, the exact same `request/orders.ts` definitions work with both `apiClient` and `createServerApiClient(token)`.
 
 ### Per-call timeouts and cancellation

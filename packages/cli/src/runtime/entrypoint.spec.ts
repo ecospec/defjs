@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { createTempDir } from "../../test/helpers.ts";
 import { isDirectExecution } from "./entrypoint.ts";
 
-describe("@defjs/cli entrypoint execution guard", () => {
+describe("@ecospec/defjs-cli entrypoint execution guard", () => {
   test("detects direct invocation and symlink aliases accurately", () => {
     const tmp = createTempDir("defjs-cli-entry-");
     const targetFile = join(tmp, "cli.js");

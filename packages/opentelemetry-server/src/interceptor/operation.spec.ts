@@ -1,4 +1,4 @@
-import type { OperationCall } from "@defjs/core";
+import type { OperationCall } from "@ecospec/defjs";
 import { describe, expect, test } from "vitest";
 import { operationName } from "./operation";
 

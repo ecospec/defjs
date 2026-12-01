@@ -1,5 +1,5 @@
 import type { Attributes } from "@opentelemetry/api";
-import { createResolvedRequestUrl } from "@defjs/core";
+import { createResolvedRequestUrl } from "@ecospec/defjs";
 
 export interface ResolvedUrl {
   url: string;

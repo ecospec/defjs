@@ -12,7 +12,7 @@
     "all": "bun run src/run-all.ts"
   },
   "dependencies": {
-    "@defjs/core": "link:../packages/core",
+    "@ecospec/defjs": "link:../packages/core",
     "@hono/node-server": "^2.1.11",
     "@orpc/client": "^1.16.5",
     "arktype": "^2.2.10",

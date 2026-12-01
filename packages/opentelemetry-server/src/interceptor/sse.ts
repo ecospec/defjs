@@ -1,5 +1,5 @@
-import type { EventStreamCloseInfo, EventStreamHandle } from "@defjs/core";
-import { createSSEInterceptor } from "@defjs/core";
+import type { EventStreamCloseInfo, EventStreamHandle } from "@ecospec/defjs";
+import { createSSEInterceptor } from "@ecospec/defjs";
 import { carrierSetter } from "../propagation/carrier";
 import type { ConnectionClientMetrics } from "../telemetry/metrics";
 import { resolveHttpUrl } from "../telemetry/url";

@@ -5,7 +5,7 @@ description: 說明將 API 定義與 Client 執行分離，為何能讓 SDK 更�
 
 # 核心架構
 
-Defjs 圍繞著一個核心邊界建構：**SDK 定義通訊契約；使用端應用程式掌控請求執行。** `@defjs/core` 中的所有設計原則皆源自這項分離。
+Defjs 圍繞著一個核心邊界建構：**SDK 定義通訊契約；使用端應用程式掌控請求執行。** `@ecospec/defjs` 中的所有設計原則皆源自這項分離。
 
 ## 1. 定義 vs. 執行
 
@@ -38,7 +38,7 @@ SDK 套件匯出各項操作（`defineRequest`、`defineEventStream`、`defineWe
 由於 `getOrder` 完全不捕捉任何 Client 狀態：
 
 - 瀏覽器介面、背景工作、SSR 請求處理常式與單元測試，都能以各自的 `Client` 設定呼叫同一個 `getOrder` 操作。
-- 框架外掛（`@defjs/react`、`@defjs/vue`）與可觀測性中介層外掛（`@defjs/opentelemetry-server`）只掛在應用程式的 `Client` 上，讓發布的 SDK 套件保持 100% 零依賴。
+- 框架外掛（`@ecospec/defjs-react`、`@ecospec/defjs-vue`）與可觀測性中介層外掛（`@ecospec/defjs-otel-server`）只掛在應用程式的 `Client` 上，讓發布的 SDK 套件保持 100% 零依賴。
 
 ## 2. 明確的輸入放置與雙向欄位別名
 
@@ -103,16 +103,16 @@ Client 只保存設定，不持有進行中的連線。發起 HTTP 請求、SSE 
 
 其他 HTTP 用戶端中的幾種模式在 Defjs 中被刻意省略。請使用右欄的替代做法。
 
-| 不提供                                             | 替代做法                                                                                                       |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 全域 Client 單例                                   | 由應用程式擁有、並傳給操作的 `createClient(...)`                                                               |
-| 由 Client 方法執行操作                             | 直接呼叫操作：`getOrder(client, input)`                                                                        |
-| Client 層級的預設逾時，或 `timeout` / `abort` 選項 | `client({ signal: AbortSignal.timeout(ms) })` 或 `AbortController`                                             |
-| `defineRequest` 上的 `responseType` 欄位           | `output` 的 struct 種類（`string`、`blob`、`arrayBuffer` 或 JSON）                                             |
-| struct 實例上的 `.parse()`，或 `struct.encode`     | `struct.parse(schema, value)` 與 `builder` 放置                                                                |
-| 自訂 WebSocket 交握標頭                            | Cookie、短期查詢票證或 `protocols`                                                                             |
-| WebSocket 訊息對映或型別信封                       | `struct.discriminatedUnion` 與 `session.onRuntimeError`                                                        |
-| `@defjs/core` 內建／執行時期 OpenAPI 程式碼產生    | 於開發期使用 [`@defjs/cli`](/zh-Hant-TW/docs/integrations/cli) 產生無狀態 ESM 定義，或在邊界處以 `struct` 驗證 |
+| 不提供                                             | 替代做法                                                                                                               |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 全域 Client 單例                                   | 由應用程式擁有、並傳給操作的 `createClient(...)`                                                                       |
+| 由 Client 方法執行操作                             | 直接呼叫操作：`getOrder(client, input)`                                                                                |
+| Client 層級的預設逾時，或 `timeout` / `abort` 選項 | `client({ signal: AbortSignal.timeout(ms) })` 或 `AbortController`                                                     |
+| `defineRequest` 上的 `responseType` 欄位           | `output` 的 struct 種類（`string`、`blob`、`arrayBuffer` 或 JSON）                                                     |
+| struct 實例上的 `.parse()`，或 `struct.encode`     | `struct.parse(schema, value)` 與 `builder` 放置                                                                        |
+| 自訂 WebSocket 交握標頭                            | Cookie、短期查詢票證或 `protocols`                                                                                     |
+| WebSocket 訊息對映或型別信封                       | `struct.discriminatedUnion` 與 `session.onRuntimeError`                                                                |
+| `@ecospec/defjs` 內建／執行時期 OpenAPI 程式碼產生 | 於開發期使用 [`@ecospec/defjs-cli`](/zh-Hant-TW/docs/integrations/cli) 產生無狀態 ESM 定義，或在邊界處以 `struct` 驗證 |
 
 ## 相關閱讀
 

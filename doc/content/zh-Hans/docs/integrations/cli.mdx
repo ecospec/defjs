@@ -1,16 +1,16 @@
 ---
 title: CLI 与 OpenAPI 生成器
-description: 使用 @defjs/cli 将 Swagger 2.0 与 OpenAPI 3.0–3.2 规范转换为无状态的 ESM @defjs/core 定义与 struct schema。
+description: 使用 @ecospec/defjs-cli 将 Swagger 2.0 与 OpenAPI 3.0–3.2 规范转换为无状态的 ESM @ecospec/defjs 定义与 struct schema。
 ---
 
 # CLI 与 OpenAPI 生成器
 
-`@defjs/cli` 是一个面向 Node.js（`>= 22.18.0`）和 Bun 的开发期 CLI 工具（以零运行时依赖的单文件 ESM 包发布，将 `@defjs/core` 作为可选 peer 依赖，并内嵌打包了 `@scalar/openapi-parser`），使用内置的 2 空格 AST 打印器将 Swagger 2.0 与 OpenAPI 3.0–3.2 规范转换为**无状态 ESM** 格式的 `@defjs/core` 接口定义与 `struct` schema。生成的模块不捕获任何 Client、不创建任何类，并为纯声明加上 `/*#__PURE__*/` 注解以利 Tree-shaking。
+`@ecospec/defjs-cli` 是一个面向 Node.js（`>= 22.18.0`）和 Bun 的开发期 CLI 工具（以零运行时依赖的单文件 ESM 包发布，将 `@ecospec/defjs` 作为可选 peer 依赖，并内嵌打包了 `@scalar/openapi-parser`），使用内置的 2 空格 AST 打印器将 Swagger 2.0 与 OpenAPI 3.0–3.2 规范转换为**无状态 ESM** 格式的 `@ecospec/defjs` 接口定义与 `struct` schema。生成的模块不捕获任何 Client、不创建任何类，并为纯声明加上 `/*#__PURE__*/` 注解以利 Tree-shaking。
 
 作为开发依赖安装：
 
 ```bash
-bun add -D @defjs/cli
+bun add -D @ecospec/defjs-cli
 ```
 
 不带任何参数运行 `defjs` 会打印帮助信息并正常退出。
@@ -80,8 +80,8 @@ bun add -D @defjs/cli
 随后通过 CLI 执行代码生成或 CI 漂移检查：
 
 ```bash
-npx @defjs/cli openapi generate
-npx @defjs/cli openapi generate --check
+npx @ecospec/defjs-cli openapi generate
+npx @ecospec/defjs-cli openapi generate --check
 ```
 
 ## 关键参数与 Defjs 护栏规则

@@ -57,7 +57,7 @@ Préséance pour une requête :
 1. Les défauts sont l’ensemble d’en-têtes de départ.
 2. Les `headers` renvoyés par le builder de requête remplacent un défaut du même nom. La première valeur de ce nom remplace le défaut, et les valeurs suivantes de ce nom, venues d’un tableau `[name, value]` ou d’une instance `Headers`, s’y ajoutent. Une valeur de record est une seule valeur : un tableau se joint par une virgule à la façon de JavaScript. Les autres noms par défaut restent.
 3. Les intercepteurs reçoivent les en-têtes fusionnés et peuvent les changer.
-4. Avec `@defjs/core/xsrf`, l’en-tête XSRF est ajouté en dernier, seulement s’il est encore absent (voir `withXSRF`).
+4. Avec `@ecospec/defjs/xsrf`, l’en-tête XSRF est ajouté en dernier, seulement s’il est encore absent (voir `withXSRF`).
 
 Utilisez un intercepteur pour les valeurs qui changent par requête : un jeton Bearer renouvelé, ou un HMAC sur le corps sérialisé.
 
@@ -85,7 +85,7 @@ Quand `true`, Fetch utilise `credentials: 'include'` pour HTTP et SSE. Le défau
 
 <ApiSignature name="withXSRF" />
 
-Ajoute un en-tête de jeton XSRF aux requêtes HTTP du navigateur. Importez-le depuis `@defjs/core/xsrf`. `options` est une valeur `XSRFOptions` : `cookieName` (défaut `XSRF-TOKEN`) et `headerName` (défaut `X-XSRF-TOKEN`). Appeler `withXSRF()` sans argument active ces défauts, et lève une erreur s'il manque `location` ou `document`, y compris dans un Worker. Le code isomorphe ajoute cette option seulement dans le navigateur. Un jeton venu d'une autre source se définit avec un intercepteur. Les requêtes SSE et WebSocket ne sont pas affectées.
+Ajoute un en-tête de jeton XSRF aux requêtes HTTP du navigateur. Importez-le depuis `@ecospec/defjs/xsrf`. `options` est une valeur `XSRFOptions` : `cookieName` (défaut `XSRF-TOKEN`) et `headerName` (défaut `X-XSRF-TOKEN`). Appeler `withXSRF()` sans argument active ces défauts, et lève une erreur s'il manque `location` ou `document`, y compris dans un Worker. Le code isomorphe ajoute cette option seulement dans le navigateur. Un jeton venu d'une autre source se définit avec un intercepteur. Les requêtes SSE et WebSocket ne sont pas affectées.
 
 L’en-tête est défini quand tout ceci est vrai : la méthode n’est pas `GET`, `HEAD`, `OPTIONS` ou `TRACE` ; la requête n’a pas déjà cet en-tête ; l’origine de la requête résolue est égale à l’origin de la page ; et `document.cookie` contient un jeton non vide. Les requêtes cross-origin ne lisent pas le cookie. Une exception pendant la lecture du cookie compte comme l’absence de jeton. Un jeton vide ne définit pas l’en-tête. Un `headerName` invalide, ou une valeur de cookie qui n’est pas une valeur d’en-tête valide, fait échouer l’appel avec `EXT_HOOK_FAILED` avant qu’aucune requête ne soit envoyée.
 
@@ -260,7 +260,7 @@ Le budget HTTP appartient au client et suit le style Finagle. Il vaut par défau
 
 Le répartiteur ne voit que des issues neutres ; chaque transport traduit ses propres faits en `DoneInfo.code`. La détection des anomalies par défaut compte toute issue codée comme un échec, y compris `NET_TIMEOUT` et `NET_BODY_INCOMPLETE`. Le `DoneInfo.status` brut n’est conservé que pour les répartiteurs personnalisés et n’est jamais lu par les stratégies intégrées. `PickInfo` contient les `endpoints` candidats d'un pick, `members` (la liste complète des endpoints du client, identique pour chaque tentative) et `meta` facultatif, sans discriminateur de transport.
 
-## Concurrence (`@defjs/core/concurrent`)
+## Concurrence (`@ecospec/defjs/concurrent`)
 
 Exécutez des lots homogènes ou des tâches hétérogènes simultanément sur un `Client` partagé ou dérivé, avec des limites de concurrence facultatives et une annulation fail-fast.
 

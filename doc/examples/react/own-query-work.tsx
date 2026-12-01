@@ -1,7 +1,7 @@
 // #region example
-import { defineRequest, struct } from "@defjs/core";
+import { defineRequest, struct } from "@ecospec/defjs";
 import { useCallback } from "react";
-import { useClient } from "@defjs/react";
+import { useClient } from "@ecospec/defjs-react";
 
 const getOrder = defineRequest({
   method: "GET",

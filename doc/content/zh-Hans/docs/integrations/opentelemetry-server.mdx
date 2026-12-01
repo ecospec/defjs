@@ -5,9 +5,9 @@ description: 在服务端应用的 Client 上为 SDK 请求插桩，同时让 AP
 
 # OpenTelemetry 服务端
 
-`@defjs/opentelemetry-server` 在服务端应用的 Client 上为出站 HTTP、SSE 和 WebSocket 操作插桩，同时让 SDK 定义完全独立于 OpenTelemetry。
+`@ecospec/defjs-otel-server` 在服务端应用的 Client 上为出站 HTTP、SSE 和 WebSocket 操作插桩，同时让 SDK 定义完全独立于 OpenTelemetry。
 
-`withOpenTelemetryServer(options)` 返回一个 `@defjs/core` 的 [`ClientOption`](/zh-Hans/api/core/clientoption-type)，追加一个[操作拦截器](/zh-Hans/docs/interceptors#operation-interceptors)，并为每种启用的传输（HTTP、SSE、WebSocket）追加一个拦截器。它**不会**初始化 OpenTelemetry SDK，也**不会**对入站服务端请求插桩。
+`withOpenTelemetryServer(options)` 返回一个 `@ecospec/defjs` 的 [`ClientOption`](/zh-Hans/api/core/clientoption-type)，追加一个[操作拦截器](/zh-Hans/docs/interceptors#operation-interceptors)，并为每种启用的传输（HTTP、SSE、WebSocket）追加一个拦截器。它**不会**初始化 OpenTelemetry SDK，也**不会**对入站服务端请求插桩。
 
 只需应用一次，应用到所有调用都经过的那个 Client 上。之后每次调用，例如 `getOrder(client, input)`，都会从被调用起一直观察到它的元组 resolve，输入校验和响应解码都包含在内，因此调用处不必自己记录失败。
 

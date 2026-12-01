@@ -1,5 +1,5 @@
 // #region example
-import { createClient, withEndpoint, withHTTPHandle } from "@defjs/core";
+import { createClient, withEndpoint, withHTTPHandle } from "@ecospec/defjs";
 import { createReader } from "./reader.ts";
 
 const etag = '"v7"';

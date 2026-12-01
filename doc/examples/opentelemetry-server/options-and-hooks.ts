@@ -3,8 +3,8 @@ import {
   createClient,
   createResolvedRequestUrl,
   withEndpoint,
-} from "@defjs/core";
-import { withOpenTelemetryServer } from "@defjs/opentelemetry-server";
+} from "@ecospec/defjs";
+import { withOpenTelemetryServer } from "@ecospec/defjs-otel-server";
 import { trace } from "@opentelemetry/api";
 
 const tracer = trace.getTracer("orders-service");

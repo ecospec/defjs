@@ -63,7 +63,7 @@ src/
 
 ### 브라우저 싱글턴 vs. SSR 요청별 클라이언트
 
-- **브라우저 / SPA (`apiClient`)**: 백엔드 오리진당 모듈 범위의 단일 `createClient(...)` 인스턴스를 export하세요. 이 인스턴스를 공유하면 페이지 상호작용 전반에서 로드 밸런서 상태와 클라이언트 수준 HTTP 재시도 예산이 유지됩니다. React나 Vue 앱에서는 [`@defjs/react`](/ko-KR/docs/integrations/react)(`ClientProvider` / `useClient`) 또는 [`@defjs/vue`](/ko-KR/docs/integrations/vue)(`createClientPlugin` / `injectClient`)를 통해 루트에서 `apiClient`를 제공하세요.
+- **브라우저 / SPA (`apiClient`)**: 백엔드 오리진당 모듈 범위의 단일 `createClient(...)` 인스턴스를 export하세요. 이 인스턴스를 공유하면 페이지 상호작용 전반에서 로드 밸런서 상태와 클라이언트 수준 HTTP 재시도 예산이 유지됩니다. React나 Vue 앱에서는 [`@ecospec/defjs-react`](/ko-KR/docs/integrations/react)(`ClientProvider` / `useClient`) 또는 [`@ecospec/defjs-vue`](/ko-KR/docs/integrations/vue)(`createClientPlugin` / `injectClient`)를 통해 루트에서 `apiClient`를 제공하세요.
 - **SSR / BFF (`createServerApiClient(accessToken)`)**: 들어오는 HTTP 요청마다 자격 증명, 쿠키 또는 테넌트 헤더가 달라지는 경우 서버 요청 핸들러 내부에서 팩토리 함수를 호출해 격리된 `Client`를 생성하세요. `getOrder`, `listOrders`, `createOrder`는 순수 함수이므로 동일한 `request/orders.ts` 정의가 `apiClient`와 `createServerApiClient(token)` 모두에서 그대로 동작합니다.
 
 ### 호출별 타임아웃 및 취소

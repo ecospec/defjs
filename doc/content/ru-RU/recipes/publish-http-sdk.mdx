@@ -73,10 +73,10 @@ SDK на базе Defjs объединяет общие модели `struct` (`
     "build": "tsdown --platform neutral"
   },
   "peerDependencies": {
-    "@defjs/core": "^0.9.0"
+    "@ecospec/defjs": "^0.9.0"
   },
   "devDependencies": {
-    "@defjs/core": "^0.9.0",
+    "@ecospec/defjs": "^0.9.0",
     "tsdown": "^0.23.3",
     "typescript": "^7.0.2"
   }
@@ -100,9 +100,9 @@ SDK на базе Defjs объединяет общие модели `struct` (`
   </Tab>
 </Tabs>
 
-- **Чистые функции, а не классы `Service`**: Каждая операция (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) экспортируется как независимое значение `defineRequest`. Не оборачивайте их в `class` или объект пространства имён — отдельные функции сохраняют соглашение о вызове идентичным `@defjs/core` (`await putObject(client, input)`) и позволяют бандлерам удалять неиспользуемые эндпоинты с помощью tree-shaking при установленном `"sideEffects": false`.
+- **Чистые функции, а не классы `Service`**: Каждая операция (`listBuckets`, `listObjectsV2`, `getObject`, `putObject`, `deleteObject`) экспортируется как независимое значение `defineRequest`. Не оборачивайте их в `class` или объект пространства имён — отдельные функции сохраняют соглашение о вызове идентичным `@ecospec/defjs` (`await putObject(client, input)`) и позволяют бандлерам удалять неиспользуемые эндпоинты с помощью tree-shaking при установленном `"sideEffects": false`.
 - **Пустые, бинарные и структурированные ответы**: `listBuckets` и `listObjectsV2` декодируют JSON-структуры с маппингом полей через `.alias()`; `getObject` декодирует бинарный `Blob` (`output: struct.blob()`); `putObject`, `headObject` и `deleteObject` опускают `output` для пустых тел ответа, сохраняя при этом доступ к `response.headers` (например, `etag`) в третьем элементе кортежа.
-- **Внешняя runtime-зависимость**: `@defjs/core` остаётся `peerDependency`, разделяемой с использующим приложением.
+- **Внешняя runtime-зависимость**: `@ecospec/defjs` остаётся `peerDependency`, разделяемой с использующим приложением.
 
 ---
 
@@ -123,10 +123,10 @@ bun pm pack
 
 ## 3. Использование SDK в приложении
 
-Установите ваш SDK вместе с `@defjs/core`:
+Установите ваш SDK вместе с `@ecospec/defjs`:
 
 ```sh
-bun add @company/s3-sdk @defjs/core@^0.9.0
+bun add @company/s3-sdk @ecospec/defjs@^0.9.0
 ```
 
 Поскольку SDK не привязывает клиент, использующее приложение само управляет эндпоинтом (AWS S3, Cloudflare R2 или MinIO), перехватчиком подписи запросов и политикой повторов, вызывая каждую импортированную операцию напрямую как чистую функцию. Поскольку `syncReport` делает три вызова, она называет каждую ошибку по шагу (`putErr`, `listErr`, `getErr`) и возвращает error-first кортеж, чья ошибка оборачивает сбойный шаг, как `fmt.Errorf("put object: %w", err)` в Go. В лог её пишет только `main`:

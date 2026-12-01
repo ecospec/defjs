@@ -34,7 +34,7 @@ function runAssertPack(dir: string) {
 test("accepts normalized object bin and ./ main entry", () => {
   const dir = createPackDir(
     {
-      name: "@defjs/tmp-bin-ok",
+      name: "@ecospec/tmp-bin-ok",
       version: "0.0.1",
       main: "./index.js",
       bin: { defjs: "index.js" },
@@ -49,7 +49,7 @@ test("accepts normalized object bin and ./ main entry", () => {
 test("accepts normalized string bin entry", () => {
   const dir = createPackDir(
     {
-      name: "@defjs/tmp-bin-str",
+      name: "@ecospec/tmp-bin-str",
       version: "0.0.1",
       bin: "bin/cli.js",
     },
@@ -63,7 +63,7 @@ test("accepts normalized string bin entry", () => {
 test("rejects bin entry with leading ./", () => {
   const dir = createPackDir(
     {
-      name: "@defjs/tmp-bin-dot-slash",
+      name: "@ecospec/tmp-bin-dot-slash",
       version: "0.0.1",
       bin: { defjs: "./index.js" },
     },
@@ -79,7 +79,7 @@ test("rejects bin entry with leading ./", () => {
 test("rejects traversal and non-string bin entries", () => {
   const traversalDir = createPackDir(
     {
-      name: "@defjs/tmp-bin-traversal",
+      name: "@ecospec/tmp-bin-traversal",
       version: "0.0.1",
       bin: { defjs: "../index.js" },
     },
@@ -93,7 +93,7 @@ test("rejects traversal and non-string bin entries", () => {
 
   const nonStringDir = createPackDir(
     {
-      name: "@defjs/tmp-bin-non-string",
+      name: "@ecospec/tmp-bin-non-string",
       version: "0.0.1",
       bin: { defjs: 123 },
     },
@@ -109,7 +109,7 @@ test("rejects traversal and non-string bin entries", () => {
 test("rejects missing normalized bin target file", () => {
   const dir = createPackDir(
     {
-      name: "@defjs/tmp-bin-missing",
+      name: "@ecospec/tmp-bin-missing",
       version: "0.0.1",
       bin: { defjs: "missing.js" },
     },

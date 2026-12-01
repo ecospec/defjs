@@ -4,7 +4,7 @@ import {
   createHttpInterceptor,
   withEndpoint,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const audit = createHttpInterceptor(async (request, next) => {
   const started = performance.now();

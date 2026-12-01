@@ -1,5 +1,5 @@
 // #region example
-import { struct, type Fault } from "@defjs/core";
+import { struct, type Fault } from "@ecospec/defjs";
 
 const ApiError = struct.discriminatedUnion("status", [
   struct.object({ status: struct.literal(404), resource: struct.string() }),

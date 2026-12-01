@@ -10,7 +10,7 @@ import {
 import type { ApiReferenceEntry, StoredEntry } from "./api-model";
 
 const client: ApiReferenceEntry = {
-  package: "@defjs/core",
+  package: "@ecospec/defjs",
   name: "Client",
   kind: "type",
   slug: "core/client-type",
@@ -45,33 +45,35 @@ test("a public export without a description lists every offender", () => {
   expect(() => assertDescribed([client])).not.toThrow();
   expect(() =>
     assertDescribed([
-      { package: "@defjs/core", name: "Missing", description: " " },
-      { package: "@defjs/core", name: "Also", description: "" },
+      { package: "@ecospec/defjs", name: "Missing", description: " " },
+      { package: "@ecospec/defjs", name: "Also", description: "" },
     ]),
   ).toThrow(
-    "public exports missing a description:\n@defjs/core:Also\n@defjs/core:Missing",
+    "public exports missing a description:\n@ecospec/defjs:Also\n@ecospec/defjs:Missing",
   );
 });
 
 test("related targets, groups, and slugs are checked after descriptions", () => {
   const identities = identityIndex([
     client,
-    { package: "@defjs/core", name: "Client" },
+    { package: "@ecospec/defjs", name: "Client" },
   ]);
-  expect(identities.get("Client")).toBe("@defjs/core:Client");
+  expect(identities.get("Client")).toBe("@ecospec/defjs:Client");
   expect(() =>
     identityIndex([
-      { package: "@defjs/core", name: "Client" },
-      { package: "@defjs/react", name: "Client" },
+      { package: "@ecospec/defjs", name: "Client" },
+      { package: "@ecospec/defjs-react", name: "Client" },
     ]),
   ).toThrow("duplicate API name: Client");
-  expect(resolveSee("{@link Client}", identities)).toBe("@defjs/core:Client");
+  expect(resolveSee("{@link Client}", identities)).toBe(
+    "@ecospec/defjs:Client",
+  );
   expect(
     resolveSee(
-      "@defjs/core:Client",
-      new Map([["@defjs/core:Client", "@defjs/core:Client"]]),
+      "@ecospec/defjs:Client",
+      new Map([["@ecospec/defjs:Client", "@ecospec/defjs:Client"]]),
     ),
-  ).toBe("@defjs/core:Client");
+  ).toBe("@ecospec/defjs:Client");
   expect(() => resolveSee("{@link Absent}", identities)).toThrow(
     "Unknown @see target",
   );
@@ -83,7 +85,7 @@ test("related targets, groups, and slugs are checked after descriptions", () => 
           description: "",
           group: "nope",
           slug: "wrong",
-          related: ["@defjs/core:Absent"],
+          related: ["@ecospec/defjs:Absent"],
         },
       ],
       identities,
@@ -96,7 +98,7 @@ test("related targets, groups, and slugs are checked after descriptions", () => 
           ...client,
           group: "nope",
           slug: "wrong",
-          related: ["@defjs/core:Absent"],
+          related: ["@ecospec/defjs:Absent"],
         },
       ],
       identities,
@@ -116,7 +118,7 @@ test("related targets, groups, and slugs are checked after descriptions", () => 
         [{ ...client, description: `See ${link}.` }],
         identities,
       ),
-    ).toThrow("root-relative site links in TSDoc:\n@defjs/core:Client");
+    ).toThrow("root-relative site links in TSDoc:\n@ecospec/defjs:Client");
 });
 
 test("site-link checks walk tags, parameters, tables, and overloads", () => {
@@ -147,6 +149,6 @@ test("site-link checks walk tags, parameters, tables, and overloads", () => {
         ],
       },
     ]),
-  ).toThrow("@defjs/core:Fault");
+  ).toThrow("@ecospec/defjs:Fault");
   expect(() => assertNoSiteLinks([])).not.toThrow();
 });

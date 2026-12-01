@@ -71,24 +71,24 @@ import {
 } from "./api-validate";
 
 const packages = [
-  { name: "@defjs/core", entry: "packages/core/src/index.ts" },
+  { name: "@ecospec/defjs", entry: "packages/core/src/index.ts" },
   {
-    name: "@defjs/core/concurrent",
+    name: "@ecospec/defjs/concurrent",
     entry: "packages/core/src/concurrent/index.ts",
   },
-  { name: "@defjs/core/xsrf", entry: "packages/core/src/xsrf/index.ts" },
-  { name: "@defjs/core/port", entry: "packages/core/src/port/index.ts" },
+  { name: "@ecospec/defjs/xsrf", entry: "packages/core/src/xsrf/index.ts" },
+  { name: "@ecospec/defjs/port", entry: "packages/core/src/port/index.ts" },
   {
-    name: "@defjs/core/port/webext",
+    name: "@ecospec/defjs/port/webext",
     entry: "packages/core/src/port/webext/index.ts",
   },
-  { name: "@defjs/react", entry: "packages/react/src/index.ts" },
-  { name: "@defjs/vue", entry: "packages/vue/src/index.ts" },
+  { name: "@ecospec/defjs-react", entry: "packages/react/src/index.ts" },
+  { name: "@ecospec/defjs-vue", entry: "packages/vue/src/index.ts" },
   {
-    name: "@defjs/opentelemetry-server",
+    name: "@ecospec/defjs-otel-server",
     entry: "packages/opentelemetry-server/src/index.ts",
   },
-  { name: "@defjs/cli", entry: "packages/cli/src/index.ts" },
+  { name: "@ecospec/defjs-cli", entry: "packages/cli/src/index.ts" },
 ] as const;
 
 const compilerOptions = {
@@ -104,21 +104,25 @@ const compilerOptions = {
   verbatimModuleSyntax: true,
   baseUrl: repoRoot,
   paths: {
-    "@defjs/core": [joinPath(repoRoot, "packages/core/src/index.ts")],
-    "@defjs/core/concurrent": [
+    "@ecospec/defjs": [joinPath(repoRoot, "packages/core/src/index.ts")],
+    "@ecospec/defjs/concurrent": [
       joinPath(repoRoot, "packages/core/src/concurrent/index.ts"),
     ],
-    "@defjs/core/port": [joinPath(repoRoot, "packages/core/src/port/index.ts")],
-    "@defjs/core/port/webext": [
+    "@ecospec/defjs/port": [
+      joinPath(repoRoot, "packages/core/src/port/index.ts"),
+    ],
+    "@ecospec/defjs/port/webext": [
       joinPath(repoRoot, "packages/core/src/port/webext/index.ts"),
     ],
-    "@defjs/core/xsrf": [joinPath(repoRoot, "packages/core/src/xsrf/index.ts")],
-    "@defjs/react": [joinPath(repoRoot, "packages/react/src/index.ts")],
-    "@defjs/vue": [joinPath(repoRoot, "packages/vue/src/index.ts")],
-    "@defjs/opentelemetry-server": [
+    "@ecospec/defjs/xsrf": [
+      joinPath(repoRoot, "packages/core/src/xsrf/index.ts"),
+    ],
+    "@ecospec/defjs-react": [joinPath(repoRoot, "packages/react/src/index.ts")],
+    "@ecospec/defjs-vue": [joinPath(repoRoot, "packages/vue/src/index.ts")],
+    "@ecospec/defjs-otel-server": [
       joinPath(repoRoot, "packages/opentelemetry-server/src/index.ts"),
     ],
-    "@defjs/cli": [joinPath(repoRoot, "packages/cli/src/index.ts")],
+    "@ecospec/defjs-cli": [joinPath(repoRoot, "packages/cli/src/index.ts")],
   },
 } satisfies RawCompilerOptions;
 
@@ -488,7 +492,7 @@ async function readStructMembers(
     const resolved = await resolveExport(context.checker, located);
     const { overloads } = await declarationShape(context, resolved);
     const page = pageDraft(
-      "@defjs/core",
+      "@ecospec/defjs",
       `struct.${name}`,
       "function",
       resolved,
@@ -670,7 +674,7 @@ async function loadApiEntries(): Promise<ApiReferenceEntry[]> {
       )) {
         const { page, resolved } = await readPage(context, pkg.name, exported);
         drafts.push(page);
-        if (pkg.name === "@defjs/core" && exported.name === "struct") {
+        if (pkg.name === "@ecospec/defjs" && exported.name === "struct") {
           const members = await readStructMembers(
             context,
             requireNode(

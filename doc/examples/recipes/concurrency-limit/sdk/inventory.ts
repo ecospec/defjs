@@ -1,5 +1,5 @@
 // #region example
-import { defineRequest, struct, type Infer } from "@defjs/core";
+import { defineRequest, struct, type Infer } from "@ecospec/defjs";
 
 export const Item = struct.object({
   id: struct.string(),

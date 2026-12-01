@@ -8,7 +8,7 @@ import {
   withWebSocketHandle,
   type Client,
   type WebSocketHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const liveQuotes = defineWebSocket({
   path: "/quotes",

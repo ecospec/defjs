@@ -1,5 +1,5 @@
-import type { HttpResponse } from "@defjs/core";
-import { createHttpInterceptor } from "@defjs/core";
+import type { HttpResponse } from "@ecospec/defjs";
+import { createHttpInterceptor } from "@ecospec/defjs";
 import type { Attributes } from "@opentelemetry/api";
 import { context } from "@opentelemetry/api";
 import { carrierSetter } from "../propagation/carrier";

@@ -5,7 +5,13 @@ import { extractApiData } from "../../scripts/extract-api";
 import { serializeCatalog, serializeReference } from "../../scripts/api-model";
 import { assertDescribed } from "../../scripts/api-validate";
 
-const packages = ["core", "react", "vue", "opentelemetry-server", "cli"];
+const packages = [
+  ["@ecospec/defjs", "core"],
+  ["@ecospec/defjs-react", "react"],
+  ["@ecospec/defjs-vue", "vue"],
+  ["@ecospec/defjs-otel-server", "opentelemetry-server"],
+  ["@ecospec/defjs-cli", "cli"],
+] as const;
 const entryOf = (pkg: string) =>
   `${import.meta.dirname}/../../../packages/${pkg}/src/index.ts`;
 
@@ -75,18 +81,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 test.each(packages)(
-  "@defjs/%s catalog matches its public exports, in both directions, with the right kind",
-  async (pkg) => {
-    const loaded: unknown = await import(entryOf(pkg));
+  "%s catalog matches its public exports, in both directions, with the right kind",
+  async (pkg, directory) => {
+    const loaded: unknown = await import(entryOf(directory));
     if (!isRecord(loaded)) throw new Error(`missing exports for ${pkg}`);
     const runtime = loaded,
-      names = await sourceExports(entryOf(pkg)),
+      names = await sourceExports(entryOf(directory)),
       catalog = new Map(
         apiEntries
           .filter(
             (entry) =>
-              entry.package === `@defjs/${pkg}` &&
-              !entry.name.startsWith("struct."),
+              entry.package === pkg && !entry.name.startsWith("struct."),
           )
           .map((entry) => [entry.name, entry.kind]),
       );
@@ -103,15 +108,15 @@ test.each(packages)(
   },
 );
 
-test("@defjs/core/concurrent catalog matches its public exports, in both directions, with the right kind", async () => {
+test("@ecospec/defjs/concurrent catalog matches its public exports, in both directions, with the right kind", async () => {
   const file = `${import.meta.dirname}/../../../packages/core/src/concurrent/index.ts`;
   const loaded: unknown = await import(file);
   if (!isRecord(loaded))
-    throw new Error("missing exports for @defjs/core/concurrent");
+    throw new Error("missing exports for @ecospec/defjs/concurrent");
   const names = await sourceExports(file);
   const catalog = new Map(
     apiEntries
-      .filter((entry) => entry.package === "@defjs/core/concurrent")
+      .filter((entry) => entry.package === "@ecospec/defjs/concurrent")
       .map((entry) => [entry.name, entry.kind]),
   );
   expect([...names].filter((name) => !catalog.has(name))).toEqual([]);
@@ -123,15 +128,15 @@ test("@defjs/core/concurrent catalog matches its public exports, in both directi
   expect(wrongKinds).toEqual([]);
 });
 
-test("@defjs/core/xsrf catalog matches its public exports, in both directions, with the right kind", async () => {
+test("@ecospec/defjs/xsrf catalog matches its public exports, in both directions, with the right kind", async () => {
   const file = `${import.meta.dirname}/../../../packages/core/src/xsrf/index.ts`;
   const loaded: unknown = await import(file);
   if (!isRecord(loaded))
-    throw new Error("missing exports for @defjs/core/xsrf");
+    throw new Error("missing exports for @ecospec/defjs/xsrf");
   const names = await sourceExports(file);
   const catalog = new Map(
     apiEntries
-      .filter((entry) => entry.package === "@defjs/core/xsrf")
+      .filter((entry) => entry.package === "@ecospec/defjs/xsrf")
       .map((entry) => [entry.name, entry.kind]),
   );
   expect([...names].filter((name) => !catalog.has(name))).toEqual([]);
@@ -143,15 +148,15 @@ test("@defjs/core/xsrf catalog matches its public exports, in both directions, w
   expect(wrongKinds).toEqual([]);
 });
 
-test("@defjs/core/port catalog matches its public exports, in both directions, with the right kind", async () => {
+test("@ecospec/defjs/port catalog matches its public exports, in both directions, with the right kind", async () => {
   const file = `${import.meta.dirname}/../../../packages/core/src/port/index.ts`;
   const loaded: unknown = await import(file);
   if (!isRecord(loaded))
-    throw new Error("missing exports for @defjs/core/port");
+    throw new Error("missing exports for @ecospec/defjs/port");
   const names = await sourceExports(file);
   const catalog = new Map(
     apiEntries
-      .filter((entry) => entry.package === "@defjs/core/port")
+      .filter((entry) => entry.package === "@ecospec/defjs/port")
       .map((entry) => [entry.name, entry.kind]),
   );
   expect([...names].filter((name) => !catalog.has(name))).toEqual([]);
@@ -163,15 +168,15 @@ test("@defjs/core/port catalog matches its public exports, in both directions, w
   expect(wrongKinds).toEqual([]);
 });
 
-test("@defjs/core/port/webext catalog matches its public exports, in both directions, with the right kind", async () => {
+test("@ecospec/defjs/port/webext catalog matches its public exports, in both directions, with the right kind", async () => {
   const file = `${import.meta.dirname}/../../../packages/core/src/port/webext/index.ts`;
   const loaded: unknown = await import(file);
   if (!isRecord(loaded))
-    throw new Error("missing exports for @defjs/core/port/webext");
+    throw new Error("missing exports for @ecospec/defjs/port/webext");
   const names = await sourceExports(file);
   const catalog = new Map(
     apiEntries
-      .filter((entry) => entry.package === "@defjs/core/port/webext")
+      .filter((entry) => entry.package === "@ecospec/defjs/port/webext")
       .map((entry) => [entry.name, entry.kind]),
   );
   expect([...names].filter((name) => !catalog.has(name))).toEqual([]);
@@ -190,7 +195,7 @@ test("struct.* catalog entries are exactly the struct facade members", async () 
   const struct = loadedCore["struct"],
     members = apiEntries.filter(
       (entry) =>
-        entry.package === "@defjs/core" && entry.name.startsWith("struct."),
+        entry.package === "@ecospec/defjs" && entry.name.startsWith("struct."),
     );
   expect(
     members.map((entry) => entry.name.slice("struct.".length)).sort(),
@@ -212,7 +217,7 @@ test("regenerating the API data matches the committed JSON", async () => {
 test("generation lists public exports that have no description", () => {
   expect(() =>
     assertDescribed([
-      { package: "@defjs/core", name: "Missing", description: " " },
+      { package: "@ecospec/defjs", name: "Missing", description: " " },
     ]),
-  ).toThrow("public exports missing a description:\n@defjs/core:Missing");
+  ).toThrow("public exports missing a description:\n@ecospec/defjs:Missing");
 });

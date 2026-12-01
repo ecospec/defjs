@@ -4,7 +4,7 @@ import {
   defineWebSocket,
   struct,
   withEndpoint,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const client = createClient(withEndpoint("https://quotes.example.com"));
 const quotes = defineWebSocket({

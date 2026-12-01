@@ -5,7 +5,7 @@ description: Extend an application-owned Defjs client with framework injection, 
 
 # Integrations overview
 
-An integration extends the application's own `Client` at a defined extension point without modifying `@defjs/core` or coupling an SDK definition to a framework or telemetry stack. Your SDK definitions remain pure `@defjs/core` modules; the consuming application chooses which integrations to install.
+An integration extends the application's own `Client` at a defined extension point without modifying `@ecospec/defjs` or coupling an SDK definition to a framework or telemetry stack. Your SDK definitions remain pure `@ecospec/defjs` modules; the consuming application chooses which integrations to install.
 
 Every Defjs plugin obeys the **thin plugin contract**:
 
@@ -17,19 +17,19 @@ Every Defjs plugin obeys the **thin plugin contract**:
 
 ## Published integrations & tools
 
-| Area                                                            | Package / Resource                | Category          | What it provides                                                                                             | What stays in the application                                                     |
-| --------------------------------------------------------------- | --------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [CLI](/docs/integrations/cli)                                   | `@defjs/cli`                      | Development CLI   | `defjs openapi generate` and `defineConfig` generating stateless ESM `@defjs/core` modules via Scalar        | Endpoints, credentials, interceptors, and execution wiring in the app             |
-| [React](/docs/integrations/react)                               | `@defjs/react`                    | Framework plugin  | `ClientProvider` and `useClient(overrideClient?)` for React 18+                                              | Client creation, `AbortController` cleanup, query caching (e.g., TanStack Query)  |
-| [Vue](/docs/integrations/vue)                                   | `@defjs/vue`                      | Framework plugin  | `createClientPlugin`, `HTTP_CLIENT`, and `injectClient(key?)` for Vue 3 or later                             | Client creation, `onCleanup` / `onScopeDispose` cancellation, query state         |
-| [OpenTelemetry server](/docs/integrations/opentelemetry-server) | `@defjs/opentelemetry-server`     | Middleware plugin | `withOpenTelemetryServer(...)` `ClientOption` for outbound HTTP, SSE, and WebSocket spans, metrics, and logs | OpenTelemetry SDK initialization, exporters, sampling, redaction, and flush       |
-| [AI Skill](/docs/ai) & [llms.txt](/docs/ai-api)                 | `defjs/defjs` skill & `/llms.txt` | AI tooling        | Agent skill (`SKILL.md`) and machine-readable Markdown documentation                                         | Verification against the project's installed `@defjs/core` version and test suite |
+| Area                                                            | Package / Resource                  | Category          | What it provides                                                                                             | What stays in the application                                                        |
+| --------------------------------------------------------------- | ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [CLI](/docs/integrations/cli)                                   | `@ecospec/defjs-cli`                | Development CLI   | `defjs openapi generate` and `defineConfig` generating stateless ESM `@ecospec/defjs` modules via Scalar     | Endpoints, credentials, interceptors, and execution wiring in the app                |
+| [React](/docs/integrations/react)                               | `@ecospec/defjs-react`              | Framework plugin  | `ClientProvider` and `useClient(overrideClient?)` for React 18+                                              | Client creation, `AbortController` cleanup, query caching (e.g., TanStack Query)     |
+| [Vue](/docs/integrations/vue)                                   | `@ecospec/defjs-vue`                | Framework plugin  | `createClientPlugin`, `HTTP_CLIENT`, and `injectClient(key?)` for Vue 3 or later                             | Client creation, `onCleanup` / `onScopeDispose` cancellation, query state            |
+| [OpenTelemetry server](/docs/integrations/opentelemetry-server) | `@ecospec/defjs-otel-server`        | Middleware plugin | `withOpenTelemetryServer(...)` `ClientOption` for outbound HTTP, SSE, and WebSocket spans, metrics, and logs | OpenTelemetry SDK initialization, exporters, sampling, redaction, and flush          |
+| [AI Skill](/docs/ai) & [llms.txt](/docs/ai-api)                 | `ecospec/defjs` skill & `/llms.txt` | AI tooling        | Agent skill (`SKILL.md`) and machine-readable Markdown documentation                                         | Verification against the project's installed `@ecospec/defjs` version and test suite |
 
 ---
 
 ## Two plugin architectures
 
-### 1. Framework plugins (`@defjs/react`, `@defjs/vue`)
+### 1. Framework plugins (`@ecospec/defjs-react`, `@ecospec/defjs-vue`)
 
 A framework plugin passes an existing [`DerivableClient`](/api/core/derivableclient-type) down the component tree via native dependency injection (React Context or Vue `provide` / `inject`):
 
@@ -54,7 +54,7 @@ A framework plugin passes an existing [`DerivableClient`](/api/core/derivablecli
   </Tab>
 </Tabs>
 
-### 2. Middleware plugins (`@defjs/opentelemetry-server`)
+### 2. Middleware plugins (`@ecospec/defjs-otel-server`)
 
 A middleware plugin is a factory that returns a [`ClientOption`](/api/core/clientoption-type). When passed to `createClient(...)`, it appends operation, HTTP, SSE, and/or WebSocket interceptors through `withInterceptors`:
 

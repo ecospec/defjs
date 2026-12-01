@@ -8,7 +8,7 @@ import {
   withEndpoint,
   withHTTPHandle,
   type FetchHandle,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 import axios from "axios";
 import { Hono } from "hono";
 import ky from "ky";
@@ -193,7 +193,7 @@ export async function runHttpOverheadBench(): Promise<HttpOverheadEntry[]> {
         },
       },
       {
-        library: "@defjs/core (fetch + struct)",
+        library: "@ecospec/defjs (fetch + struct)",
         schemaValidated: true,
         call: async () => {
           const [err, order] = await getOrder(defFetchClient, { id: "ord-1" });
@@ -202,7 +202,7 @@ export async function runHttpOverheadBench(): Promise<HttpOverheadEntry[]> {
         },
       },
       {
-        library: "@defjs/core (undici.Pool + struct)",
+        library: "@ecospec/defjs (undici.Pool + struct)",
         schemaValidated: true,
         call: async () => {
           const [err, order] = await getOrder(defPoolClient, { id: "ord-1" });

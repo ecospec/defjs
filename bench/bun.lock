@@ -5,7 +5,7 @@
     "": {
       "name": "defjs-bench",
       "dependencies": {
-        "@defjs/core": "link:../packages/core",
+        "@ecospec/defjs": "link:../packages/core",
         "@hono/node-server": "^2.1.11",
         "@orpc/client": "^1.16.5",
         "arktype": "^2.2.10",
@@ -32,7 +32,7 @@
 
     "@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
 
-    "@defjs/core": ["@defjs/core@link:../packages/core", {}],
+    "@ecospec/defjs": ["@ecospec/defjs@link:../packages/core", {}],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 

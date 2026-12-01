@@ -12,17 +12,17 @@ El skill de Defjs transmite al asistente el contrato entre la definición del SD
 Ejecuta el comando en el proyecto que debe recibir el skill. La CLI instala en el proyecto actual por defecto y puede detectar el agente actual o pedirte que lo elijas; usa `-a` para indicar un agente de forma explícita.
 
 ```sh
-bunx skills add defjs/defjs --skill defjs
+bunx skills add ecospec/defjs --skill defjs
 ```
 
-Después de la publicación, las instrucciones del skill se leen en [skills/defjs/SKILL.md](https://github.com/defjs/defjs/blob/main/skills/defjs/SKILL.md). La fuente de GitHub es la rama predeterminada y puede no coincidir con la versión de `@defjs/core` instalada en un proyecto.
+Después de la publicación, las instrucciones del skill se leen en [skills/defjs/SKILL.md](https://github.com/ecospec/defjs/blob/main/skills/defjs/SKILL.md). La fuente de GitHub es la rama predeterminada y puede no coincidir con la versión de `@ecospec/defjs` instalada en un proyecto.
 
 ## Pedir una operación [#prompt]
 
 Dale al asistente una tarea. Este prompt pide una operación tipada `GET /orders/:id` cuyo cliente permanece en la aplicación:
 
 ```txt
-Use @defjs/core to define GET /orders/:id.
+Use @ecospec/defjs to define GET /orders/:id.
 The input is { id: number }; a successful response is { id: number, status: string }.
 Keep the SDK definition and application client in separate modules,
 and verify the result with the project’s existing tests.

@@ -23,7 +23,7 @@ import {
   requireRecord,
 } from "./diagnostics.ts";
 
-describe("@defjs/cli command tree and diagnostics", () => {
+describe("@ecospec/defjs-cli command tree and diagnostics", () => {
   test("matches package.json version", () => {
     const raw: unknown = JSON.parse(
       readFileSync(join(repoRoot, "packages/cli/package.json"), "utf8"),

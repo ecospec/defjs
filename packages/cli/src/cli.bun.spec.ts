@@ -261,7 +261,7 @@ function createTempDir(prefix: string): string {
   return dir;
 }
 
-describe("@defjs/cli (Bun verification)", () => {
+describe("@ecospec/defjs-cli (Bun verification)", () => {
   test.each(["ts", "tsx", "js", "mjs"] as const)(
     "emitted %s output passes bun check and TS/TSX passes repo oxlint",
     async (format) => {
@@ -290,7 +290,7 @@ describe("@defjs/cli (Bun verification)", () => {
             : "./generated/index";
       writeFileSync(
         consumerFile,
-        `import { createClient, withEndpoint } from "@defjs/core";
+        `import { createClient, withEndpoint } from "@ecospec/defjs";
 import {
   createCategory,
   getStyledItem,
@@ -367,7 +367,7 @@ export async function verify(): Promise<void> {
             types: [],
             ...(format === "tsx" ? { jsx: "react-jsx" } : {}),
             paths: {
-              "@defjs/core": [join(repoRoot, "packages/core/src")],
+              "@ecospec/defjs": [join(repoRoot, "packages/core/src")],
             },
           },
           include: [
@@ -395,7 +395,7 @@ export async function verify(): Promise<void> {
         const reqContent = readFileSync(join(outDir, reqRel), "utf8");
         expect(reqContent).not.toContain("struct.");
         expect(reqContent).not.toMatch(
-          /import\s*\{[^}]*\bstruct\b[^}]*\}\s*from\s*["']@defjs\/core["']/,
+          /import\s*\{[^}]*\bstruct\b[^}]*\}\s*from\s*["']@ecospec\/core["']/,
         );
       }
 
@@ -809,7 +809,7 @@ export async function verify(): Promise<void> {
           protoVersion === "3.2.0" ? ", purgeItems, watchItems" : "";
         writeFileSync(
           join(subDir, "verify.ts"),
-          `import { createClient, withEndpoint } from "@defjs/core";
+          `import { createClient, withEndpoint } from "@ecospec/defjs";
 import { getItem, uploadDoc${extraImport} } from ${JSON.stringify(entryImport)};
 
 export async function runVerify(): Promise<void> {
@@ -826,7 +826,7 @@ export async function runVerify(): Promise<void> {
             compilerOptions: {
               types: [],
               paths: {
-                "@defjs/core": [join(repoRoot, "packages/core/src")],
+                "@ecospec/defjs": [join(repoRoot, "packages/core/src")],
               },
             },
             include: ["verify.ts", "generated/**/*.ts"],
@@ -1104,7 +1104,7 @@ export default {
     );
     const bundled = await Bun.build({
       entrypoints: [consumer],
-      external: ["@defjs/core"],
+      external: ["@ecospec/defjs"],
       format: "esm",
       minify: false,
     });
@@ -1204,7 +1204,7 @@ export default {
         compilerOptions: {
           types: [],
           paths: {
-            "@defjs/core": [join(repoRoot, "packages/core/src")],
+            "@ecospec/defjs": [join(repoRoot, "packages/core/src")],
           },
         },
         include: ["generated/**/*.ts"],

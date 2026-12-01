@@ -1,6 +1,6 @@
 # Client Configuration, Load Balancing, Retries, and Interceptors
 
-Contents: [Client creation and `DerivableClient` scope](#1-client-creation-and-derivableclient-scope) · [`RequestOptions` and client helpers](#2-requestoptions-and-client-helpers) · [Browser XSRF protection](#3-browser-xsrf-protection) · [Multiple endpoints and load balancing](#4-multiple-endpoints-and-load-balancing) · [Unified retry policy (`withRetry`)](#5-unified-retry-policy-withretry) · [HTTP interceptors and the 4 standard recipes](#6-http-interceptors-and-the-4-standard-recipes) · [Native `429` / `Retry-After`, outlier gating, built-in middleware, and `@defjs/core/concurrent`](#7-native-429--retry-after-outlier-gating-built-in-middleware-and-defjscoreconcurrent)
+Contents: [Client creation and `DerivableClient` scope](#1-client-creation-and-derivableclient-scope) · [`RequestOptions` and client helpers](#2-requestoptions-and-client-helpers) · [Browser XSRF protection](#3-browser-xsrf-protection) · [Multiple endpoints and load balancing](#4-multiple-endpoints-and-load-balancing) · [Unified retry policy (`withRetry`)](#5-unified-retry-policy-withretry) · [HTTP interceptors and the 4 standard recipes](#6-http-interceptors-and-the-4-standard-recipes) · [Native `429` / `Retry-After`, outlier gating, built-in middleware, and `@ecospec/defjs/concurrent`](#7-native-429--retry-after-outlier-gating-built-in-middleware-and-defjscoreconcurrent)
 
 For full English guide pages on the official site (no locale prefix), fetch `https://defjs.lyz.cloud/llms.mdx/docs/client/content.md`, `https://defjs.lyz.cloud/llms.mdx/docs/load-balancing/content.md`, and `https://defjs.lyz.cloud/llms.mdx/docs/interceptors/content.md`.
 
@@ -45,29 +45,29 @@ await getOrder(client({ signal: AbortSignal.timeout(5_000) }), { id: 2 });
 
 Client configuration helpers passed to `createClient(...)`:
 
-| Helper                           | Purpose                                                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `withEndpoint(...urls)`          | One or more base URLs (pathname is treated as a base directory; query/hash are stripped; `../` traversal is blocked) |
-| `withBalancer(strategy)`         | Endpoint selection strategy (`pickFirstBalancer()` by default)                                                       |
-| `withRetry(options?)`            | Opt-in retries for HTTP, SSE, and WebSocket, plus the client-level HTTP `budget`                                     |
-| `withHeaders(HeadersInit)`       | Static default headers for HTTP and SSE (`builder` headers override)                                                 |
-| `withCredentials(boolean)`       | Sets Fetch `credentials: "include"` for HTTP and SSE when `true`                                                     |
-| `withXSRF(options?)`             | From `@defjs/core/xsrf` (browser-only); copies the XSRF cookie into a header on mutating same-origin HTTP requests   |
-| `withQuerySerializer(fn)`        | Custom `(query) => string` serializer for object queries                                                             |
-| `withInterceptors(...items)`     | Appends HTTP, SSE, WebSocket, and operation interceptors in onion order                                              |
-| `withSSEOnInvalidEvent(fn)`      | Observer for undeclared or struct-invalid SSE events                                                                 |
-| `withWebSocketHeartbeat(policy)` | Default WebSocket heartbeat (`message` required; `timeoutMs` requires `isAck`)                                       |
-| `withWebSocketProtocols(list)`   | Default WebSocket subprotocols                                                                                       |
-| `withWebSocketBeforeConnect(fn)` | Default hook run before each WebSocket handshake                                                                     |
-| `withHTTPHandle(fetch)`          | Custom Fetch implementation for HTTP (used for tests or custom transport options)                                    |
-| `withSSEHandle(fetch)`           | Custom Fetch implementation for SSE                                                                                  |
-| `withWebSocketHandle(WebSocket)` | Custom WebSocket constructor                                                                                         |
+| Helper                           | Purpose                                                                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `withEndpoint(...urls)`          | One or more base URLs (pathname is treated as a base directory; query/hash are stripped; `../` traversal is blocked)  |
+| `withBalancer(strategy)`         | Endpoint selection strategy (`pickFirstBalancer()` by default)                                                        |
+| `withRetry(options?)`            | Opt-in retries for HTTP, SSE, and WebSocket, plus the client-level HTTP `budget`                                      |
+| `withHeaders(HeadersInit)`       | Static default headers for HTTP and SSE (`builder` headers override)                                                  |
+| `withCredentials(boolean)`       | Sets Fetch `credentials: "include"` for HTTP and SSE when `true`                                                      |
+| `withXSRF(options?)`             | From `@ecospec/defjs/xsrf` (browser-only); copies the XSRF cookie into a header on mutating same-origin HTTP requests |
+| `withQuerySerializer(fn)`        | Custom `(query) => string` serializer for object queries                                                              |
+| `withInterceptors(...items)`     | Appends HTTP, SSE, WebSocket, and operation interceptors in onion order                                               |
+| `withSSEOnInvalidEvent(fn)`      | Observer for undeclared or struct-invalid SSE events                                                                  |
+| `withWebSocketHeartbeat(policy)` | Default WebSocket heartbeat (`message` required; `timeoutMs` requires `isAck`)                                        |
+| `withWebSocketProtocols(list)`   | Default WebSocket subprotocols                                                                                        |
+| `withWebSocketBeforeConnect(fn)` | Default hook run before each WebSocket handshake                                                                      |
+| `withHTTPHandle(fetch)`          | Custom Fetch implementation for HTTP (used for tests or custom transport options)                                     |
+| `withSSEHandle(fetch)`           | Custom Fetch implementation for SSE                                                                                   |
+| `withWebSocketHandle(WebSocket)` | Custom WebSocket constructor                                                                                          |
 
 ---
 
 ## 3. Browser XSRF protection
 
-Import `withXSRF` from `@defjs/core/xsrf`. Calling `withXSRF()` throws immediately when `location` or `document` is missing (such as in SSR or a Web Worker), so add it only in browser code.
+Import `withXSRF` from `@ecospec/defjs/xsrf`. Calling `withXSRF()` throws immediately when `location` or `document` is missing (such as in SSR or a Web Worker), so add it only in browser code.
 
 Because Fetch strips only `Authorization` on cross-origin redirects, a redirected same-origin request would carry `X-XSRF-TOKEN` to another origin. To prevent XSRF token leakage across cross-origin redirects while still allowing same-origin redirects, wrap `fetch` with `mode: "same-origin"` when the XSRF header is present:
 
@@ -79,8 +79,8 @@ import {
   withCredentials,
   withEndpoint,
   withHTTPHandle,
-} from "@defjs/core";
-import { withXSRF } from "@defjs/core/xsrf";
+} from "@ecospec/defjs";
+import { withXSRF } from "@ecospec/defjs/xsrf";
 
 export const browserClient = createClient(
   withEndpoint("https://app.example.com/api"),
@@ -124,7 +124,7 @@ import {
   withRetry,
   type AnyFault,
   type Balancer,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 export const balancedClient = createClient(
   withEndpoint(
@@ -169,7 +169,7 @@ Without `withRetry`, every operation runs at most 1 attempt. `withRetry(options?
 ### Best practice: custom `shouldRetry` across HTTP, SSE, and WebSocket
 
 ```ts
-import { createClient, withEndpoint, withRetry } from "@defjs/core";
+import { createClient, withEndpoint, withRetry } from "@ecospec/defjs";
 
 export const resilientClient = createClient(
   withEndpoint("https://api.example.com"),
@@ -198,7 +198,7 @@ Register interceptors with `withInterceptors(...)`. The first registered interce
 - A transport interceptor sees one attempt: input validation runs before it, each `withRetry` attempt reruns it, and `output` / `error` decoding runs after it. To observe a whole call (timing, auditing, telemetry of `REQ_INPUT_INVALID` or `RES_STRUCT_MISMATCH`), use `createOperationInterceptor((call, next) => ...)`. `call` is `{ transport, method, path, meta }`; `next()` takes no arguments, runs the call once and resolves with its tuple, and the interceptor must resolve with that same tuple. It observes; it cannot change the call. A throw resolves the operation with `EXT_INTERCEPTOR_FAILED`.
 
 ```ts
-import { createOperationInterceptor } from "@defjs/core";
+import { createOperationInterceptor } from "@ecospec/defjs";
 
 export const callAudit = createOperationInterceptor(async (call, next) => {
   const result = await next();
@@ -216,7 +216,7 @@ import {
   createHttpInterceptor,
   withEndpoint,
   withInterceptors,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 declare function readAccessToken(): string | undefined;
 
@@ -240,7 +240,7 @@ export const authClient = createClient(
 Share one in-flight `refresh` promise across concurrent 401 responses, recheck whether another caller already rotated the token, and never replay a `ReadableStream` body:
 
 ```ts
-import { createHttpInterceptor } from "@defjs/core";
+import { createHttpInterceptor } from "@ecospec/defjs";
 
 export type Credential = { accessToken: string };
 
@@ -295,7 +295,7 @@ import {
   createHttpInterceptor,
   type HttpRequest,
   type HttpResponse,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 function isReplayable(request: HttpRequest): boolean {
   return (
@@ -359,7 +359,7 @@ import {
   struct,
   type AnyFault,
   type Client,
-} from "@defjs/core";
+} from "@ecospec/defjs";
 
 const getOrderWithEtag = defineRequest({
   method: "GET",
@@ -410,7 +410,7 @@ export const syntheticResponseExample = makeResponse({
 
 ---
 
-## 7. Native `429` / `Retry-After`, outlier gating, built-in middleware, and `@defjs/core/concurrent`
+## 7. Native `429` / `Retry-After`, outlier gating, built-in middleware, and `@ecospec/defjs/concurrent`
 
 - **Native `429` + RFC `Retry-After` & `correlationId`**: `withRetry()` retries status codes `[429, 502, 503, 504]` on safe `methods` by default and honors RFC 9110 `Retry-After` headers on `429` and `503` responses (`retryAfter: true`, bounded by `maxRetryAfterMs`, default `60_000`; a `Retry-After` delay exceeding `maxRetryAfterMs` stops retries immediately before `shouldRetry` runs). Every attempt of one logical call receives a shared `req.correlationId`, and `req.retryAttempt` starts at `0`.
 - **`outlierDetection` production gates**: Enable `{ halfOpen: true, maxEjectionPercent: 50 }` alongside `p2cBalancer()` so expired ejections test one trial probe before restoring full traffic and no more than the configured fraction of upstream nodes can be ejected simultaneously.
@@ -418,6 +418,6 @@ export const syntheticResponseExample = makeResponse({
   - `basicAuthHttpInterceptor` / `basicAuthSSEInterceptor` for HTTP Basic auth headers.
   - `concurrencyLimitHttpInterceptor({ maxConcurrency, maxQueue?, key? })` for FIFO request concurrency bulkheads (rejects overflow with `EXT_INTERCEPTOR_FAILED` carrying `BulkheadOverflowError`).
   - `idempotencyKeyHttpInterceptor({ headerName?, methods?, generate?, respectExisting? })` for `POST`/`PATCH` idempotency keys keyed by `req.correlationId` across retries.
-- **Structured concurrency (`@defjs/core/concurrent`)**:
+- **Structured concurrency (`@ecospec/defjs/concurrent`)**:
   - `concurrentMap(client, op, inputs, { concurrency?, signal? })` and `concurrentMapSettled(...)` fan out one operation across an array of inputs while preserving order and propagating cancellation/fail-fast abort.
   - `concurrentAll(client, tasks, { concurrency?, signal? })` and `concurrentAllSettled(...)` execute heterogeneous tuples or keyed task objects of thunks `(c) => op(c, input)`.
