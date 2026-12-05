@@ -20,6 +20,6 @@ describe("@ecospec/defjs-cli (Node.js entrypoint)", () => {
       encoding: "utf8",
     });
     expect(verProc.status).toBe(0);
-    expect(verProc.stdout.trim()).toBe("0.1.0");
+    expect(verProc.stdout.trim()).toBe("0.1.1");
   });
 });

@@ -897,7 +897,7 @@ export async function runVerify(): Promise<void> {
       stderr: "pipe",
     });
     expect(verProc.exitCode).toBe(0);
-    expect(verProc.stdout.toString().trim()).toBe("0.1.0");
+    expect(verProc.stdout.toString().trim()).toBe("0.1.1");
   });
 
   test("tree-shakes defineConfig from src and emits a single-file zero-dependency dist/index.js bundle", async () => {
@@ -1010,7 +1010,7 @@ export default {
       { cwd: workDir, stdout: "pipe", stderr: "pipe" },
     );
     expect(binProc.exitCode).toBe(0);
-    expect(binProc.stdout.toString().trim()).toBe("0.1.0");
+    expect(binProc.stdout.toString().trim()).toBe("0.1.1");
 
     const importProc = Bun.spawnSync(
       [

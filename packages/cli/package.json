@@ -1,6 +1,6 @@
 {
   "name": "@ecospec/defjs-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Development-time CLI and OpenAPI code generator for Defjs.",
   "bugs": {
     "url": "https://github.com/ecospec/defjs/issues"

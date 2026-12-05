@@ -1,6 +1,6 @@
 {
   "name": "@ecospec/defjs-otel-server",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Append OpenTelemetry interceptors to an application-owned Defjs client.",
   "bugs": {
     "url": "https://github.com/ecospec/defjs/issues"
