@@ -186,6 +186,8 @@ test("attempt timeout fails over while caller deadline covers the whole call", a
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   for (const deadline of [false, true]) {
     let calls = 0;
+    const firstStarted = Promise.withResolvers<void>();
+    const secondStarted = Promise.withResolvers<void>();
     const controller = new AbortController();
     const { client, reports } = fixture(
       policy({
@@ -195,6 +197,8 @@ test("attempt timeout fails over while caller deadline covers the whole call", a
       }),
       withHTTPHandle(async () => {
         calls++;
+        if (calls === 1) firstStarted.resolve();
+        if (calls === 2) secondStarted.resolve();
         if (calls === 1 || deadline) return new Promise<Response>(() => {});
         return new Response("ok");
       }),
@@ -202,9 +206,9 @@ test("attempt timeout fails over while caller deadline covers the whole call", a
     const pending = defineRequest({ method: "GET", path: "/" })(
       client({ signal: controller.signal }),
     );
-    await vi.waitFor(() => expect(calls).toBe(1));
+    await firstStarted.promise;
     await vi.advanceTimersByTimeAsync(100);
-    await vi.waitFor(() => expect(calls).toBe(2), { interval: 1 });
+    await secondStarted.promise;
     if (deadline) controller.abort(ERR_TIMEOUT);
     expect((await pending)[0]?.code ?? null).toBe(
       deadline ? "NET_TIMEOUT" : null,
@@ -218,12 +222,24 @@ test("attempt timeout fails over while caller deadline covers the whole call", a
 test("attempt timeout covers headers followed by a stalled declared body", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   let calls = 0;
+  const bodyReading = Promise.withResolvers<void>();
   const { client, reports } = fixture(
     policy({ maxRetries: 1, attemptTimeoutMs: 100 }),
     withHTTPHandle(() => {
       calls++;
       return Promise.resolve(
-        new Response(calls === 1 ? new ReadableStream() : "ok"),
+        new Response(
+          calls === 1
+            ? new ReadableStream(
+                {
+                  pull() {
+                    bodyReading.resolve();
+                  },
+                },
+                { highWaterMark: 0 },
+              )
+            : "ok",
+        ),
       );
     }),
   );
@@ -232,10 +248,10 @@ test("attempt timeout covers headers followed by a stalled declared body", async
     path: "/",
     output: struct.string(),
   })(client);
-  await vi.waitFor(() => expect(calls).toBe(1));
+  await bodyReading.promise;
   await vi.advanceTimersByTimeAsync(100);
-  await vi.waitFor(() => expect(calls).toBe(2));
   expect((await pending)[1]).toBe("ok");
+  expect(calls).toBe(2);
   expect(reports[0]).toEqual({ attempted: true, code: "NET_TIMEOUT" });
   expect(vi.getTimerCount()).toBe(0);
 });
@@ -819,6 +835,7 @@ test("attempt timeout covers the send but not interceptor work after it", async 
   for (const deadline of [false, true]) {
     let sends = 0;
     let refreshed = false;
+    const afterSend = Promise.withResolvers<void>();
     const controller = new AbortController();
     const { client, reports } = fixture(
       policy({ attemptTimeoutMs: 100 }),
@@ -829,7 +846,10 @@ test("attempt timeout covers the send but not interceptor work after it", async 
       withInterceptors(
         createHttpInterceptor(async (request, next) => {
           const response = await next(request);
-          await new Promise((resolve) => setTimeout(resolve, 150));
+          await new Promise((resolve) => {
+            setTimeout(resolve, 150);
+            afterSend.resolve();
+          });
           refreshed = true;
           if (deadline) controller.abort(ERR_TIMEOUT);
           return response;
@@ -841,7 +861,7 @@ test("attempt timeout covers the send but not interceptor work after it", async 
       path: "/",
       output: struct.string(),
     })(client({ signal: controller.signal }));
-    await vi.waitFor(() => expect(sends).toBe(1));
+    await afterSend.promise;
     await vi.advanceTimersByTimeAsync(150);
     const [fault, data] = await pending;
     expect(refreshed).toBe(true);
@@ -856,20 +876,23 @@ test("attempt timeout covers the send but not interceptor work after it", async 
 test("a retried attempt timeout leaves pick-first on the first endpoint, which the retry tries again", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   const hosts: string[] = [];
+  const firstStarted = Promise.withResolvers<void>();
   const client = createClient(
     withEndpoint(...endpoints),
     withBalancer(pickFirstBalancer({ failbackMs: 1000 })),
     policy({ attemptTimeoutMs: 100 }),
     withHTTPHandle((input) => {
       hosts.push(new URL(new Request(input).url).origin);
-      return hosts.length === 1
-        ? new Promise<Response>(() => {})
-        : Promise.resolve(new Response("ok"));
+      if (hosts.length === 1) {
+        firstStarted.resolve();
+        return new Promise<Response>(() => {});
+      }
+      return Promise.resolve(new Response("ok"));
     }),
   );
   const read = defineRequest({ method: "GET", path: "/" });
   const first = read(client);
-  await vi.waitFor(() => expect(hosts).toHaveLength(1));
+  await firstStarted.promise;
   await vi.advanceTimersByTimeAsync(100);
   expect((await first)[0]).toBeNull();
   expect((await read(client))[0]).toBeNull();

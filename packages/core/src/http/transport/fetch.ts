@@ -435,14 +435,11 @@ export type FetchLifecycle = {
 };
 
 /** Internal raw Fetch boundary used for per-attempt timing. */
-export async function fetchHandlerWithLifecycle(
+export function fetchHandlerWithLifecycle(
   httpRequest: HttpRequest,
   fetchImpl: FetchHandle,
   lifecycle?: FetchLifecycle,
 ): Promise<HttpResponse<unknown>> {
-  if (fetchImpl === DEFAULT_FETCH) {
-    fetchImpl = resolveGlobalFetch();
-  }
   const uploadProgress = httpRequest.uploadProgress;
   if (!uploadProgress) {
     return sendFetchRequest(httpRequest, fetchImpl, lifecycle);
@@ -494,6 +491,9 @@ async function sendFetchRequest(
   fetchImpl: FetchHandle,
   lifecycle: FetchLifecycle | undefined,
 ): Promise<HttpResponse<unknown>> {
+  if (fetchImpl === DEFAULT_FETCH) {
+    fetchImpl = resolveGlobalFetch();
+  }
   const abortSignal = httpRequest.signal;
   const platform = fetchImpl === PLATFORM_FETCH_HANDLE;
   let url: URL;
