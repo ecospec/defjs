@@ -82,27 +82,15 @@ function applyOverrides(
     output: {
       ...target.output,
       dir: flags.output ?? target.output.dir,
-      ...(flags.format !== undefined
-        ? { format: flags.format }
-        : target.output.format !== undefined
-          ? { format: target.output.format }
-          : {}),
+      ...(flags.format !== undefined ? { format: flags.format } : {}),
     },
-    ...(flags.mode !== undefined
-      ? { mode: flags.mode }
-      : target.mode !== undefined
-        ? { mode: target.mode }
-        : {}),
+    ...(flags.mode !== undefined ? { mode: flags.mode } : {}),
     ...(flags.errorStrategy !== undefined
       ? { errorStrategy: flags.errorStrategy }
-      : target.errorStrategy !== undefined
-        ? { errorStrategy: target.errorStrategy }
-        : {}),
+      : {}),
     ...(flags["mixed-2xx"] !== undefined
       ? { mixed2xxStrategy: flags["mixed-2xx"] }
-      : target.mixed2xxStrategy !== undefined
-        ? { mixed2xxStrategy: target.mixed2xxStrategy }
-        : {}),
+      : {}),
   };
 }
 

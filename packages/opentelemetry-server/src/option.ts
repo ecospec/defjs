@@ -292,14 +292,7 @@ function snapshotTransport<TResponse>(
 function snapshotWebSocket(
   block: OpenTelemetryServerWebSocketOptions | undefined,
 ): OpenTelemetryServerWebSocketOptions | undefined {
-  if (block === undefined) return undefined;
-  const enabled = block.enabled;
-  if (enabled === false) return { enabled: false };
-  return {
-    enabled,
-    startSpanHook: block.startSpanHook,
-    requestHook: block.requestHook,
-    responseHook: block.responseHook,
-    queryPropagation: block.queryPropagation,
-  };
+  const base = snapshotTransport(block);
+  if (base === undefined || base.enabled === false) return base;
+  return { ...base, queryPropagation: block?.queryPropagation };
 }

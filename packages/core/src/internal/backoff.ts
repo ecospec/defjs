@@ -10,12 +10,13 @@ export type BackoffConfig = {
 export function computeReconnectDelay(
   config: BackoffConfig,
   attempt: number,
+  baseDelayMs = config.delayMs,
 ): number {
   const exponential =
-    config.delayMs === 0
+    baseDelayMs === 0
       ? 0
       : Math.min(
-          config.delayMs * config.factor ** Math.max(0, attempt - 1),
+          baseDelayMs * config.factor ** Math.max(0, attempt - 1),
           config.maxDelayMs,
           Number.MAX_VALUE,
         );

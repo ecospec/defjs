@@ -1,4 +1,4 @@
-import { statusOutcome } from "../../internal/attempt_outcome";
+import { networkDoneInfo, statusOutcome } from "../../internal/attempt_outcome";
 import type { FetchHandle } from "../../client/config";
 import { ERR_FETCH_UNSUPPORTED } from "../../client/config";
 import type {
@@ -17,7 +17,6 @@ import {
   ERR_TIMEOUT,
   isTimeoutCause,
 } from "../../error";
-import { networkCauseCode } from "../../error/cause";
 import type { DoneInfo } from "../../balancer/balancer";
 import type { pickEndpoint, ResolvedEndpoint } from "../../balancer/runtime";
 import {
@@ -25,7 +24,13 @@ import {
   ERR_STREAMING_REQUEST_UNSUPPORTED,
   isReadableStreamBody,
 } from "../../http/transport/fetch_init";
-import { concatChunks, parseBytesBody } from "../../internal/bytes";
+import {
+  concatChunks,
+  EMPTY_BYTES,
+  encodeUtf8,
+  parseBytesBody,
+  WIRE_NAMES,
+} from "../../internal/bytes";
 import { parseMediaTypeEssence } from "../../internal/media_type";
 import {
   getContentType,
@@ -40,14 +45,21 @@ import {
   stopsUnreadItems,
 } from "../../internal/abort";
 import { AsyncQueue } from "../../internal/async_queue";
-import { computeReconnectDelay, wait } from "../../internal/backoff";
+import { wait } from "../../internal/backoff";
 import type { RetryPolicy } from "../../internal/retry";
-import { isRetryMethod, retryStep } from "../../internal/retry";
 import {
-  computeRetryAfterDelay,
-  parseRetryAfter,
-} from "../../internal/retry_after";
-import { fetchWithSignal, NULL_BODY_STATUSES } from "../../internal/fetch";
+  computeAttemptRetryDelay,
+  isRetryMethod,
+  readRetryAfterDelayMs,
+  retryStep,
+} from "../../internal/retry";
+import {
+  cancelLateResponseBody,
+  discardBody,
+  discardResponseBody,
+  fetchWithSignal,
+  NULL_BODY_STATUSES,
+} from "../../internal/fetch";
 import type { HttpRequest, HttpResponseType } from "../../http/http_request";
 import type { DecodedResponse, HttpResponse } from "../../http/http_response";
 import { makeResponse, toHttpMeta } from "../../http/http_response";
@@ -322,18 +334,6 @@ function newAttempt(endpoint: AttemptEndpoint | undefined): Attempt {
   return { endpoint, fetchStarted: false, outcome: undefined };
 }
 
-/** What a failed fetch or read tells the balancer about the endpoint. */
-function networkOutcome(error: unknown): DoneInfo {
-  switch (networkCauseCode(error)) {
-    case "NET_TIMEOUT":
-      return { attempted: true, code: "NET_TIMEOUT" };
-    case "NET_ABORTED":
-      return { attempted: false };
-    default:
-      return { attempted: true, code: "NET_UNREACHABLE" };
-  }
-}
-
 /** The code the stream's `closed` carries for a failed connection. */
 function faultCode(failure: AttemptFailure): EventStreamFaultCode {
   switch (failure.kind) {
@@ -477,7 +477,7 @@ export async function fetchEventStream<
   }
 
   function noteReadFailure(error: unknown): void {
-    attempt.outcome = networkOutcome(error);
+    attempt.outcome = networkDoneInfo(error);
   }
 
   function close(reason?: unknown): void {
@@ -528,10 +528,12 @@ export async function fetchEventStream<
         }
         const handshakeHeaders = result.response?.headers;
         const retryAfterMs =
-          result.kind === "status" &&
-          policy.retryAfter &&
-          (result.response.status === 429 || result.response.status === 503)
-            ? parseRetryAfter(result.response.headers.get("retry-after"))
+          result.kind === "status"
+            ? readRetryAfterDelayMs(
+                policy,
+                result.response.status,
+                result.response.headers,
+              )
             : undefined;
         if (
           retryAfterMs !== undefined &&
@@ -582,19 +584,12 @@ export async function fetchEventStream<
         // Release this attempt before the backoff so it is not in flight while waiting.
         settleAttempt();
         try {
-          const delay =
-            retryAfterMs !== undefined
-              ? computeRetryAfterDelay(
-                  retryAfterMs,
-                  policy.jitter,
-                  policy.maxRetryAfterMs,
-                )
-              : computeReconnectDelay(
-                  serverRetryMs === undefined
-                    ? policy
-                    : { ...policy, delayMs: serverRetryMs },
-                  retried,
-                );
+          const delay = computeAttemptRetryDelay(
+            policy,
+            retried,
+            retryAfterMs,
+            serverRetryMs,
+          );
           await wait(delay, stop);
         } catch {
           // wait() rejects only when the stream is stopped.
@@ -666,7 +661,7 @@ export async function fetchEventStream<
       ) {
         attempt.outcome = timedOut
           ? { attempted: true, code: "NET_UNREACHABLE" }
-          : networkOutcome(error);
+          : networkDoneInfo(error);
       }
       attempt.endpoint?.end(attemptInfo());
       if (stop.aborted) {
@@ -680,7 +675,7 @@ export async function fetchEventStream<
     try {
       if (lastEventIdDirty) {
         if (lastEventId) {
-          const bytes = new TextEncoder().encode(lastEventId);
+          const bytes = encodeUtf8(lastEventId);
           let value = "";
           for (const byte of bytes) value += String.fromCharCode(byte);
           headers.set(LAST_EVENT_ID_HEADER, value);
@@ -926,21 +921,6 @@ function toTransformFailure(error: unknown, signal: AbortSignal): unknown {
       );
 }
 
-function cancelLateResponseBody(
-  body: ReadableStream<Uint8Array>,
-  signal: AbortSignal,
-): void {
-  discardStreamBody(body, signal.reason);
-}
-
-/** Release a body we will not read, ignoring a cancellation the provider refuses. */
-function discardStreamBody(
-  body: ReadableStream<Uint8Array>,
-  reason?: unknown,
-): void {
-  void body.cancel(reason).catch(() => undefined);
-}
-
 async function createOpenInfo<TError extends AnyStruct | undefined>(
   response: Response,
   unread: EventStreamOpenInfo,
@@ -958,7 +938,7 @@ async function createOpenInfo<TError extends AnyStruct | undefined>(
     // A null body status has no body, though Chromium and Firefox expose an empty stream for some.
     let stream = response.body;
     if (stream && NULL_BODY_STATUSES.has(response.status)) {
-      discardStreamBody(stream);
+      discardBody(stream);
       stream = null;
     }
 
@@ -966,7 +946,7 @@ async function createOpenInfo<TError extends AnyStruct | undefined>(
     // else, an absent body included. A mismatch leaves the body unread.
     if (representation === "json" && !isJsonMediaType(contentType)) {
       if (stream) {
-        discardStreamBody(stream);
+        discardBody(stream);
       }
       return {
         open: unread,
@@ -982,11 +962,11 @@ async function createOpenInfo<TError extends AnyStruct | undefined>(
       // No bytes arrived: every representation reads them as zero bytes, like Fetch. JSON cannot parse them.
       const raw = stream
         ? await readHandshakeBody(stream, representation, signal, contentType)
-        : parseBytesBody(representation, new Uint8Array(0), contentType);
+        : parseBytesBody(representation, EMPTY_BYTES, contentType);
       // JSON uses the same alias-aware decoder as HTTP. Other kinds stay raw values.
       const body =
         representation === "json"
-          ? parseStructValue(handshakeError, raw, { aliases: true })
+          ? parseStructValue(handshakeError, raw, WIRE_NAMES)
           : parseStructValue(handshakeError, raw);
       const open = toOpenInfo(response, body);
       return { open, decoded: { ...toHttpMeta(open.response), body } };
@@ -1007,8 +987,8 @@ async function createOpenInfo<TError extends AnyStruct | undefined>(
     }
   }
 
-  if (!response.ok && response.body) {
-    discardStreamBody(response.body);
+  if (!response.ok) {
+    discardResponseBody(response);
   }
 
   return { open: unread };

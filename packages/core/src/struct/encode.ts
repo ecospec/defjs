@@ -1,6 +1,7 @@
 import type {
   IntersectionDefinition,
   ObjectDefinition,
+  ObjectKeySets,
   ObjectRuntimeStruct,
   ResolvedStructField,
   RuntimeStruct,
@@ -281,25 +282,17 @@ function isPassthroughStruct(struct: RuntimeStruct): boolean {
   return kind === "any" || kind === "unknown";
 }
 
-type ObjectKeySets = {
-  fieldKeys: ReadonlySet<string>;
-  wireKeys: ReadonlySet<string>;
-};
-
-// Keyed by the cached field list, so the sets live exactly as long as the struct that owns them.
-const objectKeySets = new WeakMap<
-  readonly ResolvedStructField[],
-  ObjectKeySets
->();
-
-function keySetsOf(fields: readonly ResolvedStructField[]): ObjectKeySets {
-  let sets = objectKeySets.get(fields);
+function keySetsOf(
+  definition: ObjectDefinition,
+  fields: readonly ResolvedStructField[],
+): ObjectKeySets {
+  let sets = definition.cache.keySets;
   if (!sets) {
     sets = {
       fieldKeys: new Set(fields.map((field) => field.key)),
       wireKeys: new Set(fields.map((field) => field.wireKey)),
     };
-    objectKeySets.set(fields, sets);
+    definition.cache.keySets = sets;
   }
   return sets;
 }
@@ -324,12 +317,19 @@ function encodeSingleObject(
     if (fieldValue === undefined) {
       continue;
     }
+    if (
+      fieldValue === null ||
+      !(typeof fieldValue === "object" || typeof fieldValue === "bigint")
+    ) {
+      output[field.wireKey] = fieldValue;
+      continue;
+    }
     path.push(field.key);
     output[field.wireKey] = encodeGuided(context, fieldValue, field.struct);
     path.pop();
   }
 
-  const { fieldKeys, wireKeys } = keySetsOf(fields);
+  const { fieldKeys, wireKeys } = keySetsOf(definition, fields);
   writeExtras(context, output, value, fieldKeys, wireKeys);
   return output;
 }
@@ -545,17 +545,19 @@ function encodeGuidedArray(
   const item = definition?.kind === "array" ? definition.item : undefined;
   const items = definition?.kind === "tuple" ? definition.items : undefined;
   const path = context.path;
-  return value.map((entry, index) => {
+  const length = value.length;
+  const output = new Array<unknown>(length);
+  for (let index = 0; index < length; index += 1) {
     path.push(index);
     // Items past the declared positions of a tuple have no guide.
-    const encoded = encodeGuided(
+    output[index] = encodeGuided(
       context,
-      entry,
+      value[index],
       items === undefined ? item : items[index],
     );
     path.pop();
-    return encoded;
-  });
+  }
+  return output;
 }
 
 function encodeArrayMembers(
@@ -564,7 +566,10 @@ function encodeArrayMembers(
   members: readonly RuntimeStruct[],
 ): unknown[] {
   const path = context.path;
-  return value.map((entry, index) => {
+  const length = value.length;
+  const output = new Array<unknown>(length);
+  for (let index = 0; index < length; index += 1) {
+    const entry = value[index];
     const children: RuntimeStruct[] = [];
     const passthrough: RuntimeStruct[] = [];
     for (const member of members) {
@@ -603,8 +608,9 @@ function encodeArrayMembers(
       encoded = merged.value;
     }
     path.pop();
-    return encoded;
-  });
+    output[index] = encoded;
+  }
+  return output;
 }
 
 function encodeGuidedObject(
@@ -665,9 +671,9 @@ function encodeRecord(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- PERF: Object.create(null) is typed `any`. The typed `{ __proto__: null }` literal made encodeOutbound of a fresh record under a record guide 1.063x slower for 1 key, 1.082x for 4 keys and 1.064x for 100 records of 4 keys (Bun 1.4.4, 6 process rounds per variant, interleaved, 61 batches each, medians)
   const output: { [key: string]: unknown } = Object.create(null);
   const path = context.path;
-  for (const [key, entry] of Object.entries(value)) {
+  for (const key of Object.keys(value)) {
     path.push(key);
-    output[key] = encodeGuided(context, entry, valueStruct);
+    output[key] = encodeGuided(context, value[key], valueStruct);
     path.pop();
   }
   return output;

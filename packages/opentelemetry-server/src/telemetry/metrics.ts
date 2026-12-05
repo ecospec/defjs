@@ -20,85 +20,88 @@ export interface ConnectionClientMetrics {
   active: UpDownCounter;
 }
 
+function durationHistogram(
+  meter: Meter,
+  name: string,
+  description: string,
+): Histogram {
+  return meter.createHistogram(name, {
+    description,
+    unit: "s",
+    advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
+  });
+}
+
+function createConnectionMetrics(
+  meter: Meter,
+  prefix: string,
+  label: string,
+  activeMetric: string,
+  activeDescription: string,
+  activeUnit: string,
+): ConnectionClientMetrics {
+  return {
+    connectDuration: durationHistogram(
+      meter,
+      `${prefix}.connect.duration`,
+      `Duration of ${label} connection attempts`,
+    ),
+    connectionDuration: durationHistogram(
+      meter,
+      `${prefix}.connection.duration`,
+      `Duration of ${label} ${activeMetric === "active_streams" ? "stream " : ""}connections`,
+    ),
+    active: meter.createUpDownCounter(`${prefix}.${activeMetric}`, {
+      description: activeDescription,
+      unit: activeUnit,
+    }),
+  };
+}
+
 export function createOperationClientMetrics(
   meter: Meter,
 ): OperationClientMetrics {
   return {
-    operationDuration: meter.createHistogram(
+    operationDuration: durationHistogram(
+      meter,
       "defjs.client.operation.duration",
-      {
-        description:
-          "Duration of Defjs operation calls, from the call to its result",
-        unit: "s",
-        advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-      },
+      "Duration of Defjs operation calls, from the call to its result",
     ),
   };
 }
 
 export function createHttpClientMetrics(meter: Meter): HttpClientMetrics {
   return {
-    requestDuration: meter.createHistogram("http.client.request.duration", {
-      description: "Duration of HTTP client requests",
-      unit: "s",
-      advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-    }),
+    requestDuration: durationHistogram(
+      meter,
+      "http.client.request.duration",
+      "Duration of HTTP client requests",
+    ),
   };
 }
 
 export function createSSEClientMetrics(meter: Meter): ConnectionClientMetrics {
-  return {
-    connectDuration: meter.createHistogram(
-      "defjs.client.sse.connect.duration",
-      {
-        description: "Duration of SSE connection attempts",
-        unit: "s",
-        advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-      },
-    ),
-    connectionDuration: meter.createHistogram(
-      "defjs.client.sse.connection.duration",
-      {
-        description: "Duration of SSE stream connections",
-        unit: "s",
-        advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-      },
-    ),
-    active: meter.createUpDownCounter("defjs.client.sse.active_streams", {
-      description: "Number of active SSE streams",
-      unit: "{stream}",
-    }),
-  };
+  return createConnectionMetrics(
+    meter,
+    "defjs.client.sse",
+    "SSE",
+    "active_streams",
+    "Number of active SSE streams",
+    "{stream}",
+  );
 }
 
 export function createWebSocketClientMetrics(
   meter: Meter,
 ): ConnectionClientMetrics {
-  return {
-    connectDuration: meter.createHistogram(
-      "defjs.client.websocket.connect.duration",
-      {
-        description: "Duration of WebSocket connection attempts",
-        unit: "s",
-        advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-      },
-    ),
-    connectionDuration: meter.createHistogram(
-      "defjs.client.websocket.connection.duration",
-      {
-        description: "Duration of WebSocket connections",
-        unit: "s",
-        advice: { explicitBucketBoundaries: [...DURATION_BUCKETS] },
-      },
-    ),
-    active: meter.createUpDownCounter(
-      "defjs.client.websocket.active_connections",
-      {
-        description: "Number of active WebSocket connections",
-        unit: "{connection}",
-      },
-    ),
-  };
+  return createConnectionMetrics(
+    meter,
+    "defjs.client.websocket",
+    "WebSocket",
+    "active_connections",
+    "Number of active WebSocket connections",
+    "{connection}",
+  );
 }
 
 export function durationSeconds(

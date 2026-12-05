@@ -15,11 +15,15 @@ import {
   validatePositiveInt,
 } from "./protocol";
 
-export function normalizeClientOptions(options?: PortClientOptions): {
+export interface NormalizedPortClientOptions {
   readonly mode: PortClientOptions["mode"];
   readonly chunkSize: number;
   readonly creditWindow: number;
-} {
+}
+
+export function normalizeClientOptions(
+  options?: PortClientOptions,
+): NormalizedPortClientOptions {
   return {
     mode: options?.mode,
     chunkSize: validatePositiveInt(
@@ -34,15 +38,27 @@ export function normalizeClientOptions(options?: PortClientOptions): {
   };
 }
 
+function buildPortResponse(
+  body: ReadableStream<Uint8Array> | null,
+  status: number,
+  statusText: string,
+  headers: Headers,
+  url: string,
+): Response {
+  const response = new Response(body, { status, statusText, headers });
+  Object.defineProperty(response, "url", {
+    value: url,
+    configurable: true,
+  });
+  return response;
+}
+
 export function createPortFetch(
   mux: PortMux,
-  options?: PortClientOptions,
+  options: NormalizedPortClientOptions,
 ): FetchHandle {
-  const {
-    mode: optionMode,
-    chunkSize,
-    creditWindow,
-  } = normalizeClientOptions(options);
+  const { mode: optionMode, chunkSize, creditWindow } = options;
+  const pullThreshold = Math.ceil(creditWindow / 2);
   const mode = resolveWireMode(optionMode, mux.defaultMode);
 
   return async (input, init) => {
@@ -129,16 +145,15 @@ export function createPortFetch(
                 request.method.toUpperCase() === "HEAD";
               if (noBody) {
                 cleanup(false);
-                const response = new Response(null, {
-                  status: frame.status,
-                  statusText: frame.statusText,
-                  headers,
-                });
-                Object.defineProperty(response, "url", {
-                  value: frame.url,
-                  configurable: true,
-                });
-                headResolvers.resolve(response);
+                headResolvers.resolve(
+                  buildPortResponse(
+                    null,
+                    frame.status,
+                    frame.statusText,
+                    headers,
+                    frame.url,
+                  ),
+                );
                 return;
               }
 
@@ -147,7 +162,7 @@ export function createPortFetch(
                   streamController = controller;
                 },
                 pull() {
-                  if (settled || unreplenished <= 0) {
+                  if (settled || unreplenished < pullThreshold) {
                     return;
                   }
                   const credits = unreplenished;
@@ -163,16 +178,15 @@ export function createPortFetch(
                   cleanup(true);
                 },
               });
-              const response = new Response(stream, {
-                status: frame.status,
-                statusText: frame.statusText,
-                headers,
-              });
-              Object.defineProperty(response, "url", {
-                value: frame.url,
-                configurable: true,
-              });
-              headResolvers.resolve(response);
+              headResolvers.resolve(
+                buildPortResponse(
+                  stream,
+                  frame.status,
+                  frame.statusText,
+                  headers,
+                  frame.url,
+                ),
+              );
               return;
             }
             case "http.chunk": {

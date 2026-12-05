@@ -11,6 +11,7 @@ import {
   encodeWirePayload,
   parseFrame,
   resolveWireMode,
+  sendWsBinaryFrames,
   sliceChunks,
   toHeaders,
   validatePositiveInt,
@@ -37,6 +38,8 @@ interface HostWsChannel {
   outgoingChunks: Uint8Array[];
   incomingChain: Promise<void>;
 }
+
+const RESOLVED_VOID = Promise.resolve();
 
 function sendErrorFrame(
   send: (frame: PortFrame, transfer?: Transferable[]) => void,
@@ -347,6 +350,24 @@ export function attachPortHost(
     }
   };
 
+  const failWsOpen = (
+    id: number,
+    channel: HostWsChannel,
+    reason: string,
+  ): void => {
+    wsChannels.delete(id);
+    channel.closed = true;
+    trySend({ v: 1, id, kind: "ws.error" });
+    trySend({
+      v: 1,
+      id,
+      kind: "ws.closed",
+      code: 1006,
+      reason,
+      wasClean: false,
+    });
+  };
+
   const handleWsOpen = async (
     frame: Extract<PortFrame, { kind: "ws.open" }>,
   ): Promise<void> => {
@@ -356,7 +377,7 @@ export function attachPortHost(
     const channel: HostWsChannel = {
       closed: false,
       outgoingChunks: [],
-      incomingChain: Promise.resolve(),
+      incomingChain: RESOLVED_VOID,
     };
     wsChannels.set(frame.id, channel);
 
@@ -370,33 +391,17 @@ export function attachPortHost(
       return;
     }
     if (!decision.ok) {
-      wsChannels.delete(frame.id);
-      channel.closed = true;
-      trySend({ v: 1, id: frame.id, kind: "ws.error" });
-      trySend({
-        v: 1,
-        id: frame.id,
-        kind: "ws.closed",
-        code: 1006,
-        reason: decision.reason,
-        wasClean: false,
-      });
+      failWsOpen(frame.id, channel, decision.reason);
       return;
     }
 
     const SocketImpl = customWebSocket ?? globalThis.WebSocket;
     if (typeof SocketImpl !== "function") {
-      wsChannels.delete(frame.id);
-      channel.closed = true;
-      trySend({ v: 1, id: frame.id, kind: "ws.error" });
-      trySend({
-        v: 1,
-        id: frame.id,
-        kind: "ws.closed",
-        code: 1006,
-        reason: "WebSocket is not supported in current runtime",
-        wasClean: false,
-      });
+      failWsOpen(
+        frame.id,
+        channel,
+        "WebSocket is not supported in current runtime",
+      );
       return;
     }
 
@@ -407,38 +412,51 @@ export function attachPortHost(
           ? new SocketImpl(decision.url, [...frame.protocols])
           : new SocketImpl(decision.url);
     } catch (error) {
-      wsChannels.delete(frame.id);
-      channel.closed = true;
-      const reason = error instanceof Error ? error.message : String(error);
-      trySend({ v: 1, id: frame.id, kind: "ws.error" });
-      trySend({
-        v: 1,
-        id: frame.id,
-        kind: "ws.closed",
-        code: 1006,
-        reason,
-        wasClean: false,
-      });
+      failWsOpen(
+        frame.id,
+        channel,
+        error instanceof Error ? error.message : String(error),
+      );
       return;
     }
 
     channel.socket = socket;
 
-    const sendBinaryChunks = (bytes: Uint8Array): void => {
-      const pieces = [...sliceChunks(bytes, chunkSize)];
-      const lastIndex = pieces.length - 1;
-      for (const [index, piece] of pieces.entries()) {
-        const encoded = encodeWirePayload(piece, mode);
-        trySend(
-          {
-            v: 1,
-            id: frame.id,
-            kind: "ws.message",
-            dataType: "binary",
-            data: encoded.payload,
-            done: index === lastIndex,
-          },
-          encoded.transfer,
+    const sendSyncPayload = (payload: unknown): void => {
+      if (typeof payload === "string") {
+        trySend({
+          v: 1,
+          id: frame.id,
+          kind: "ws.message",
+          dataType: "text",
+          data: payload,
+          done: true,
+        });
+        return;
+      }
+      if (ArrayBuffer.isView(payload)) {
+        sendWsBinaryFrames(
+          trySend,
+          frame.id,
+          "ws.message",
+          new Uint8Array(
+            payload.buffer,
+            payload.byteOffset,
+            payload.byteLength,
+          ),
+          chunkSize,
+          mode,
+        );
+        return;
+      }
+      if (payload instanceof ArrayBuffer) {
+        sendWsBinaryFrames(
+          trySend,
+          frame.id,
+          "ws.message",
+          new Uint8Array(payload),
+          chunkSize,
+          mode,
         );
       }
     };
@@ -458,44 +476,42 @@ export function attachPortHost(
 
     const onMessage = (event: MessageEvent): void => {
       const payload: unknown = event.data;
-      channel.incomingChain = channel.incomingChain
+      if (
+        !channel.closed &&
+        channel.incomingChain === RESOLVED_VOID &&
+        !(payload instanceof Blob)
+      ) {
+        sendSyncPayload(payload);
+        return;
+      }
+      const next = channel.incomingChain
         .then(async () => {
           if (channel.closed) {
-            return;
-          }
-          if (typeof payload === "string") {
-            trySend({
-              v: 1,
-              id: frame.id,
-              kind: "ws.message",
-              dataType: "text",
-              data: payload,
-              done: true,
-            });
             return;
           }
           if (payload instanceof Blob) {
             const buffer = await payload.arrayBuffer();
             if (!channel.closed) {
-              sendBinaryChunks(new Uint8Array(buffer));
+              sendWsBinaryFrames(
+                trySend,
+                frame.id,
+                "ws.message",
+                new Uint8Array(buffer),
+                chunkSize,
+                mode,
+              );
             }
             return;
           }
-          if (ArrayBuffer.isView(payload)) {
-            sendBinaryChunks(
-              new Uint8Array(
-                payload.buffer,
-                payload.byteOffset,
-                payload.byteLength,
-              ),
-            );
-            return;
-          }
-          if (payload instanceof ArrayBuffer) {
-            sendBinaryChunks(new Uint8Array(payload));
-          }
+          sendSyncPayload(payload);
         })
         .catch(ignoreError);
+      const tracked = next.then(() => {
+        if (channel.incomingChain === tracked) {
+          channel.incomingChain = RESOLVED_VOID;
+        }
+      });
+      channel.incomingChain = tracked;
     };
 
     const onError = (): void => {

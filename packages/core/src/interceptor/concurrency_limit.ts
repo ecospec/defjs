@@ -70,7 +70,7 @@ interface Waiter {
 
 interface Bucket {
   active: number;
-  readonly queue: Waiter[];
+  readonly queue: Set<Waiter>;
 }
 
 /**
@@ -108,8 +108,9 @@ export function concurrencyLimitHttpInterceptor(
   const buckets = new Map<string, Bucket>();
 
   const release = (bucketKey: string, bucket: Bucket): void => {
-    const nextWaiter = bucket.queue.shift();
+    const nextWaiter = bucket.queue.values().next().value;
     if (nextWaiter !== undefined) {
+      bucket.queue.delete(nextWaiter);
       nextWaiter.grant();
       return;
     }
@@ -127,26 +128,26 @@ export function concurrencyLimitHttpInterceptor(
     const bucketKey = key ? key(req) : "";
     let bucket = buckets.get(bucketKey);
     if (bucket === undefined) {
-      bucket = { active: 0, queue: [] };
+      bucket = { active: 0, queue: new Set() };
       buckets.set(bucketKey, bucket);
     }
 
     if (bucket.active < maxConcurrency) {
       bucket.active += 1;
     } else {
-      if (bucket.queue.length >= maxQueue) {
+      if (bucket.queue.size >= maxQueue) {
         throw new BulkheadOverflowError(bucketKey, maxConcurrency, maxQueue);
       }
 
       const signal = req.signal;
       if (signal === undefined) {
         await new Promise<void>((resolve) => {
-          bucket.queue.push({ grant: resolve });
+          bucket.queue.add({ grant: resolve });
         });
       } else {
         await new Promise<void>((resolve, reject) => {
           const onAbort = (): void => {
-            bucket.queue.splice(bucket.queue.indexOf(waiter), 1);
+            bucket.queue.delete(waiter);
             reject(resolveAbortedCause(signal));
           };
           const waiter: Waiter = {
@@ -155,7 +156,7 @@ export function concurrencyLimitHttpInterceptor(
               resolve();
             },
           };
-          bucket.queue.push(waiter);
+          bucket.queue.add(waiter);
           signal.addEventListener("abort", onAbort, { once: true });
         });
       }

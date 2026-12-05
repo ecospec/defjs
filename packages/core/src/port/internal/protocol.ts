@@ -1,14 +1,14 @@
+import { concatChunks } from "../../internal/bytes";
+import { NULL_BODY_STATUSES } from "../../internal/fetch";
 import type { PortWireMode } from "../types";
+
+export { concatChunks, NULL_BODY_STATUSES };
 
 export const PROTOCOL_VERSION = 1 as const;
 export const DEFAULT_CHUNK_SIZE = 262_144;
 export const MAX_CHUNK_SIZE = 1_048_576;
 export const DEFAULT_CREDIT_WINDOW = 8;
 export const DEFAULT_MAX_REQUEST_BODY_BYTES = 33_554_432;
-
-export const NULL_BODY_STATUSES: ReadonlySet<number> = new Set([
-  101, 103, 204, 205, 304,
-]);
 
 export type HeaderPair = readonly [string, string];
 export type WirePayload = Uint8Array | string;
@@ -174,7 +174,41 @@ export function decodeWirePayload(
       return undefined;
     }
   }
-  return new Uint8Array(payload);
+  return concatChunks([payload]);
+}
+
+export function sendWsBinaryFrames(
+  send: (frame: PortFrame, transfer?: Transferable[]) => void,
+  id: number,
+  kind: "ws.message" | "ws.send",
+  bytes: Uint8Array,
+  chunkSize: number,
+  mode: PortWireMode,
+): void {
+  const total = bytes.byteLength;
+  if (total <= chunkSize) {
+    const encoded = encodeWirePayload(bytes, mode);
+    send(
+      { v: 1, id, kind, dataType: "binary", data: encoded.payload, done: true },
+      encoded.transfer,
+    );
+    return;
+  }
+  for (let offset = 0; offset < total; offset += chunkSize) {
+    const end = offset + chunkSize;
+    const encoded = encodeWirePayload(bytes.subarray(offset, end), mode);
+    send(
+      {
+        v: 1,
+        id,
+        kind,
+        dataType: "binary",
+        data: encoded.payload,
+        done: end >= total,
+      },
+      encoded.transfer,
+    );
+  }
 }
 
 export function* sliceChunks(
@@ -188,22 +222,6 @@ export function* sliceChunks(
   for (let offset = 0; offset < bytes.byteLength; offset += chunkSize) {
     yield bytes.subarray(offset, offset + chunkSize);
   }
-}
-
-export function concatChunks(
-  chunks: readonly Uint8Array[],
-): Uint8Array<ArrayBuffer> {
-  let total = 0;
-  for (const chunk of chunks) {
-    total += chunk.byteLength;
-  }
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return out;
 }
 
 function isRecord(value: unknown): value is { [key: string]: unknown } {

@@ -92,28 +92,57 @@ export function p2cBalancer(options?: P2cOptions): Balancer {
   }
   const child: Balancer = {
     pick(info) {
-      const members = (info.members ?? info.endpoints).length;
-      const remaining = info.endpoints.slice();
+      const endpoints = info.endpoints;
+      const count = endpoints.length;
+      if (count === 0) return [ERR_NO_CANDIDATE, undefined];
+      const members = (info.members ?? endpoints).length;
       const now = monotonicNow();
-      let chosen:
-        { endpoint: string; state: LoadState; cost: number } | undefined;
-      for (let draws = 0; draws < choiceCount; draws += 1) {
-        const index =
-          remaining.length <= 1
-            ? 0
-            : Math.floor(Math.random() * remaining.length);
-        const endpoint = remaining[index];
-        // Fewer candidates than choices: every one of them has been drawn.
-        if (endpoint === undefined) break;
-        remaining.splice(index, 1);
+      let bestEndpoint: string | undefined;
+      let bestState: LoadState | undefined;
+      let bestCost = Infinity;
+
+      const consider = (endpoint: string): void => {
         const state = stateFor(endpoint, now, members);
         const value = cost(state, now);
-        if (chosen === undefined || value < chosen.cost)
-          chosen = { endpoint, state, cost: value };
+        if (bestEndpoint === undefined || value < bestCost) {
+          bestEndpoint = endpoint;
+          bestState = state;
+          bestCost = value;
+        }
+      };
+
+      if (count === 1) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `count === 1` bounds `endpoints[0]`; skips array copy/splice on single-candidate picks.
+        consider(endpoints[0] as string);
+      } else if (choiceCount === 2) {
+        const firstIdx = Math.floor(Math.random() * count);
+        let secondIdx = Math.floor(Math.random() * (count - 1));
+        if (secondIdx >= firstIdx) secondIdx += 1;
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `0 <= firstIdx, secondIdx < count`; O(1) 2-choice draw without copying/splicing `endpoints`.
+        consider(endpoints[firstIdx] as string);
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `0 <= secondIdx < count`; O(1) 2-choice draw without copying/splicing `endpoints`.
+        consider(endpoints[secondIdx] as string);
+      } else {
+        const remaining = endpoints.slice();
+        for (
+          let draws = 0;
+          draws < choiceCount && remaining.length > 0;
+          draws += 1
+        ) {
+          const index =
+            remaining.length === 1
+              ? 0
+              : Math.floor(Math.random() * remaining.length);
+          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `index < remaining.length` bounds this read.
+          const endpoint = remaining[index] as string;
+          remaining.splice(index, 1);
+          consider(endpoint);
+        }
       }
-      if (chosen === undefined) return [ERR_NO_CANDIDATE, undefined];
-      const endpoint = chosen.endpoint;
-      const state = chosen.state;
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `count > 0` guarantees `consider` ran at least once, setting both `bestEndpoint` and `bestState`.
+      const endpoint = bestEndpoint as string;
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: set alongside `bestEndpoint` above.
+      const state = bestState as LoadState;
       // Reserved at selection, as Kratos and go-zero count in-flight picks, so a same-tick burst sees it.
       state.pending += 1;
       let released = false;

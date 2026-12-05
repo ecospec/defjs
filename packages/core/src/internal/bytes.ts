@@ -1,6 +1,15 @@
 import type { HttpRequest } from "../http/http_request";
 
 const textDecoder = new TextDecoder();
+const textEncoder = new TextEncoder();
+
+export const EMPTY_BYTES: Uint8Array<ArrayBuffer> = new Uint8Array(0);
+// A JSON payload reads its wire names. One shared record saves an allocation per message or response.
+export const WIRE_NAMES = { aliases: true } as const;
+
+export function encodeUtf8(value: string): Uint8Array<ArrayBuffer> {
+  return textEncoder.encode(value);
+}
 
 export function decodeBytes(value: ArrayBuffer | ArrayBufferView): string {
   return textDecoder.decode(value);
@@ -49,8 +58,8 @@ export function parseBytesBody(
 }
 
 export function concatChunks(
-  chunks: Uint8Array[],
-  totalLength: number,
+  chunks: readonly Uint8Array[],
+  totalLength?: number,
 ): Uint8Array<ArrayBuffer> {
   // PERF: single ArrayBuffer-backed chunk avoids allocating and copying a second buffer.
   if (chunks.length === 1) {
@@ -60,7 +69,13 @@ export function concatChunks(
       }
     }
   }
-  const chunksAll = new Uint8Array(totalLength);
+  let total = totalLength ?? 0;
+  if (totalLength === undefined) {
+    for (const chunk of chunks) {
+      total += chunk.byteLength;
+    }
+  }
+  const chunksAll = new Uint8Array(total);
   let position = 0;
   for (const chunk of chunks) {
     chunksAll.set(chunk, position);

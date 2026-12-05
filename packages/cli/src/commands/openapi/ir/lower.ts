@@ -15,31 +15,31 @@ function assignSchemaFileKeys(
   operations: readonly OperationIr[],
 ): readonly SchemaDeclIr[] {
   const declById = new Map<string, SchemaDeclIr>();
-  const groupsById = new Map<string, Set<string>>();
   for (const decl of decls) {
     declById.set(decl.id, decl);
-    groupsById.set(decl.id, new Set());
   }
+  const groupsById = new Map<string, Set<string>>();
 
-  const visitDep = (schemaId: string, group: string, visited: Set<string>) => {
-    if (visited.has(schemaId)) {
+  const visitDep = (schemaId: string, group: string) => {
+    let groups = groupsById.get(schemaId);
+    if (groups === undefined) {
+      groups = new Set<string>();
+      groupsById.set(schemaId, groups);
+    } else if (groups.has(group)) {
       return;
     }
-    visited.add(schemaId);
-    groupsById.get(schemaId)?.add(group);
+    groups.add(group);
     const decl = requireSchemaDecl(declById, schemaId);
     for (const depId of decl.references) {
-      visitDep(depId, group, visited);
+      visitDep(depId, group);
     }
   };
 
   const activeGroups = new Set<string>();
   for (const op of operations) {
     activeGroups.add(op.group);
-    const directRefs = collectOperationRefIds(op);
-    const visited = new Set<string>();
-    for (const refId of directRefs) {
-      visitDep(refId, op.group, visited);
+    for (const refId of collectOperationRefIds(op)) {
+      visitDep(refId, op.group);
     }
   }
 
@@ -55,7 +55,7 @@ function assignSchemaFileKeys(
   return decls.map((decl) => {
     const groups = groupsById.get(decl.id);
     let fileKey = "shared";
-    if (groups && groups.size === 1) {
+    if (groups?.size === 1) {
       for (const onlyGroup of groups) {
         fileKey = onlyGroup === "index" ? indexFileKey : onlyGroup;
       }

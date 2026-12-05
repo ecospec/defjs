@@ -1,10 +1,5 @@
 import type { PortHostOptions, PortRequestCheckContext } from "../types";
 
-interface OriginRule {
-  readonly protocol: "http:" | "https:" | "ws:" | "wss:";
-  readonly host: string;
-}
-
 export type PolicyResult =
   | { readonly ok: true; readonly url: URL }
   | { readonly ok: false; readonly reason: string };
@@ -15,32 +10,23 @@ export interface RequestPolicy {
     rawUrl: string,
     method: string,
     headers: Headers,
-  ) => Promise<PolicyResult>;
+  ) => PolicyResult | Promise<PolicyResult>;
 }
 
-function parseRuleProtocol(
-  protocol: string,
-): OriginRule["protocol"] | undefined {
-  if (
-    protocol === "http:" ||
-    protocol === "https:" ||
-    protocol === "ws:" ||
-    protocol === "wss:"
-  ) {
-    return protocol;
-  }
-  return undefined;
-}
-
-function parseOriginRule(origin: string): OriginRule {
+function addAllowedOrigin(allowed: Set<string>, origin: string): void {
   let parsed: URL;
   try {
     parsed = new URL(origin);
   } catch {
     throw new RangeError(`Invalid allowedOrigins entry: "${origin}"`);
   }
-  const protocol = parseRuleProtocol(parsed.protocol);
-  if (protocol === undefined) {
+  const { host, protocol } = parsed;
+  if (
+    protocol !== "http:" &&
+    protocol !== "https:" &&
+    protocol !== "ws:" &&
+    protocol !== "wss:"
+  ) {
     throw new RangeError(
       `Unsupported scheme in allowedOrigins entry: "${origin}"`,
     );
@@ -50,20 +36,11 @@ function parseOriginRule(origin: string): OriginRule {
       `allowedOrigins entry must not contain credentials: "${origin}"`,
     );
   }
-  return { protocol, host: parsed.host };
-}
-
-function allowsProtocol(
-  ruleProtocol: OriginRule["protocol"],
-  targetProtocol: string,
-): boolean {
-  switch (ruleProtocol) {
-    case "http:":
-      return targetProtocol === "http:" || targetProtocol === "ws:";
-    case "https:":
-      return targetProtocol === "https:" || targetProtocol === "wss:";
-    default:
-      return ruleProtocol === targetProtocol;
+  allowed.add(`${protocol}//${host}`);
+  if (protocol === "http:") {
+    allowed.add(`ws://${host}`);
+  } else if (protocol === "https:") {
+    allowed.add(`wss://${host}`);
   }
 }
 
@@ -74,6 +51,25 @@ function isTargetSchemeAllowed(
   return transport === "http"
     ? protocol === "http:" || protocol === "https:"
     : protocol === "ws:" || protocol === "wss:";
+}
+
+async function runAllowRequest(
+  allowRequest: NonNullable<PortHostOptions["allowRequest"]>,
+  context: PortRequestCheckContext,
+): Promise<PolicyResult> {
+  try {
+    const allowed = await allowRequest(context);
+    if (!allowed) {
+      return { ok: false, reason: "Request denied by policy" };
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      reason: message || "Request denied by policy",
+    };
+  }
+  return { ok: true, url: context.url };
 }
 
 export function createRequestPolicy(options: PortHostOptions): RequestPolicy {
@@ -88,11 +84,22 @@ export function createRequestPolicy(options: PortHostOptions): RequestPolicy {
     );
   }
 
-  const rules = options.allowedOrigins?.map(parseOriginRule);
+  let allowedSet: Set<string> | undefined;
+  if (hasAllowedOrigins && options.allowedOrigins !== undefined) {
+    allowedSet = new Set<string>();
+    for (const origin of options.allowedOrigins) {
+      addAllowedOrigin(allowedSet, origin);
+    }
+  }
   const { allowRequest } = options;
 
   return {
-    async check(transport, rawUrl, method, headers): Promise<PolicyResult> {
+    check(
+      transport,
+      rawUrl,
+      method,
+      headers,
+    ): PolicyResult | Promise<PolicyResult> {
       let target: URL;
       try {
         target = new URL(rawUrl);
@@ -111,40 +118,23 @@ export function createRequestPolicy(options: PortHostOptions): RequestPolicy {
         };
       }
 
-      if (rules !== undefined && rules.length > 0) {
-        const matched = rules.some(
-          (rule) =>
-            rule.host === target.host &&
-            allowsProtocol(rule.protocol, target.protocol),
-        );
-        if (!matched) {
-          return {
-            ok: false,
-            reason: `Origin "${target.origin}" is not allowed`,
-          };
-        }
+      if (
+        allowedSet !== undefined &&
+        !allowedSet.has(`${target.protocol}//${target.host}`)
+      ) {
+        return {
+          ok: false,
+          reason: `Origin "${target.origin}" is not allowed`,
+        };
       }
 
       if (allowRequest !== undefined) {
-        const context: PortRequestCheckContext = {
+        return runAllowRequest(allowRequest, {
           transport,
           url: target,
           method,
           headers,
-        };
-        try {
-          const allowed = await allowRequest(context);
-          if (!allowed) {
-            return { ok: false, reason: "Request denied by policy" };
-          }
-        } catch (error) {
-          const message =
-            error instanceof Error ? error.message : String(error);
-          return {
-            ok: false,
-            reason: message || "Request denied by policy",
-          };
-        }
+        });
       }
 
       return { ok: true, url: target };

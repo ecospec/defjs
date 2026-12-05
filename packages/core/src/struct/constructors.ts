@@ -1,10 +1,5 @@
 import { isObjectRuntimeStruct, isStruct } from "./guards";
-import {
-  createPrimitiveStruct,
-  DEFAULT_FLAGS,
-  makeStruct,
-  NULLABLE_FLAGS,
-} from "./runtime";
+import { DEFAULT_FLAGS, makeStruct, NULLABLE_FLAGS } from "./runtime";
 import { DEFINITION, type FAILED } from "./symbols";
 import type {
   ArrayStruct,
@@ -24,9 +19,12 @@ import type {
   UnknownStruct,
 } from "./types";
 import type {
+  AnyDefinition,
   ObjectDefinition,
   ObjectRuntimeStruct,
+  PrimitiveDefinition,
   RuntimeStruct,
+  UnknownDefinition,
 } from "./definition";
 import { describeValue, expectedType } from "./errors";
 
@@ -105,6 +103,72 @@ export function decodeDateValue(
   return invalid;
 }
 
+const STRING_DEF: PrimitiveDefinition<"string", string> = {
+  expected: "string",
+  flags: DEFAULT_FLAGS,
+  is: isStringValue,
+  kind: "string",
+};
+const NUMBER_DEF: PrimitiveDefinition<"number", number> = {
+  expected: "number",
+  flags: DEFAULT_FLAGS,
+  is: isNumberValue,
+  kind: "number",
+};
+const BOOLEAN_DEF: PrimitiveDefinition<"boolean", boolean> = {
+  expected: "boolean",
+  flags: DEFAULT_FLAGS,
+  is: isBooleanValue,
+  kind: "boolean",
+};
+const NULL_DEF: PrimitiveDefinition<"null", null> = {
+  expected: "null",
+  flags: NULLABLE_FLAGS,
+  is: isNullValue,
+  kind: "null",
+};
+const ANY_DEF: AnyDefinition = { flags: DEFAULT_FLAGS, kind: "any" };
+const UNKNOWN_DEF: UnknownDefinition = {
+  flags: DEFAULT_FLAGS,
+  kind: "unknown",
+};
+const BLOB_DEF: PrimitiveDefinition<"blob", Blob> = {
+  expected: "Blob",
+  flags: DEFAULT_FLAGS,
+  is: isBlobValue,
+  kind: "blob",
+  runtimeIs: isBlobRuntime,
+};
+const BIGINT_DEF: PrimitiveDefinition<"bigint", bigint | string, bigint> = {
+  decode: decodeBigIntValue,
+  expected: "bigint",
+  flags: DEFAULT_FLAGS,
+  is: isBigIntRuntime,
+  kind: "bigint",
+  runtimeIs: isBigIntRuntime,
+};
+const DATE_DEF: PrimitiveDefinition<"date", Date | number | string, Date> = {
+  decode: decodeDateValue,
+  expected: "Date",
+  flags: DEFAULT_FLAGS,
+  is: isDateRuntime,
+  kind: "date",
+  runtimeIs: isDateRuntime,
+};
+const FILE_DEF: PrimitiveDefinition<"file", File> = {
+  expected: "File",
+  flags: DEFAULT_FLAGS,
+  is: isFileValue,
+  kind: "file",
+  runtimeIs: isFileRuntime,
+};
+const ARRAY_BUFFER_DEF: PrimitiveDefinition<"arrayBuffer", ArrayBuffer> = {
+  expected: "ArrayBuffer",
+  flags: DEFAULT_FLAGS,
+  is: isArrayBufferValue,
+  kind: "arrayBuffer",
+};
+
 /**
  * Struct that accepts string values.
  *
@@ -115,11 +179,7 @@ export function decodeDateValue(
  * @group struct
  */
 export function createStringStruct(): StringStruct {
-  return createPrimitiveStruct({
-    expected: "string",
-    is: isStringValue,
-    kind: "string",
-  });
+  return makeStruct(STRING_DEF);
 }
 
 /**
@@ -132,11 +192,7 @@ export function createStringStruct(): StringStruct {
  * @group struct
  */
 export function createNumberStruct(): NumberStruct {
-  return createPrimitiveStruct({
-    expected: "number",
-    is: isNumberValue,
-    kind: "number",
-  });
+  return makeStruct(NUMBER_DEF);
 }
 
 /**
@@ -147,11 +203,7 @@ export function createNumberStruct(): NumberStruct {
  * @group struct
  */
 export function createBooleanStruct(): Struct<boolean, boolean> {
-  return createPrimitiveStruct({
-    expected: "boolean",
-    is: isBooleanValue,
-    kind: "boolean",
-  });
+  return makeStruct(BOOLEAN_DEF);
 }
 
 /**
@@ -164,12 +216,7 @@ export function createBooleanStruct(): Struct<boolean, boolean> {
  * @group struct
  */
 export function createNullStruct(): Struct<null, null> {
-  return makeStruct<Struct<null, null>>({
-    expected: "null",
-    flags: NULLABLE_FLAGS,
-    is: isNullValue,
-    kind: "null",
-  });
+  return makeStruct(NULL_DEF);
 }
 
 /**
@@ -185,10 +232,7 @@ export function createNullStruct(): Struct<null, null> {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- INTENT: `any` is the documented output type of struct.any() (TSDoc above; published as `Struct<PresentValue, any>`); struct.unknown() is the `unknown` variant
 export function createAnyStruct(): Struct<PresentValue, any> {
-  return makeStruct({
-    flags: DEFAULT_FLAGS,
-    kind: "any",
-  });
+  return makeStruct(ANY_DEF);
 }
 
 /**
@@ -203,10 +247,7 @@ export function createAnyStruct(): Struct<PresentValue, any> {
  * @group struct
  */
 export function createUnknownStruct(): UnknownStruct {
-  return makeStruct<UnknownStruct>({
-    flags: DEFAULT_FLAGS,
-    kind: "unknown",
-  });
+  return makeStruct(UNKNOWN_DEF);
 }
 
 /**
@@ -231,16 +272,21 @@ export function createLiteralStruct<const T extends LiteralValue>(
   });
 }
 
+function makeEnumStruct<T extends number | string>(
+  values: readonly T[],
+): Struct<T, T> {
+  return makeStruct<Struct<T, T>>({
+    expected: values.map((item) => JSON.stringify(item)).join(" | "),
+    flags: DEFAULT_FLAGS,
+    kind: "enum",
+    values,
+  });
+}
+
 export function createEnumStruct<
   const T extends readonly [string, ...string[]],
 >(values: T): Struct<T[number], T[number]> {
-  const enumValues = [...values];
-  return makeStruct<Struct<T[number], T[number]>>({
-    expected: enumValues.map((item) => JSON.stringify(item)).join(" | "),
-    flags: DEFAULT_FLAGS,
-    kind: "enum",
-    values: enumValues,
-  });
+  return makeEnumStruct([...values]);
 }
 
 export function createObjectEnumStruct<
@@ -257,12 +303,7 @@ export function createObjectEnumStruct<
     );
   }
 
-  return makeStruct<Struct<T[keyof T], T[keyof T]>>({
-    expected: values.map((item) => JSON.stringify(item)).join(" | "),
-    flags: DEFAULT_FLAGS,
-    kind: "enum",
-    values,
-  });
+  return makeEnumStruct(values);
 }
 
 /**
@@ -318,11 +359,15 @@ export function createObjectStruct<T extends ObjectShape>(
   return makeStruct<ObjectStruct<T>>(objectDefinition(shape));
 }
 
-function objectDefinition(shape: ObjectShape): ObjectDefinition {
+function objectDefinition(
+  shape: ObjectShape,
+  codec?: "formData" | "urlencoded",
+): ObjectDefinition {
   return {
     cache: {
       declaredDescriptors: Object.getOwnPropertyDescriptors(shape),
     },
+    ...(codec === undefined ? {} : { codec }),
     flags: DEFAULT_FLAGS,
     kind: "object",
     shape,
@@ -345,7 +390,7 @@ function objectDefinition(shape: ObjectShape): ObjectDefinition {
 export function createUrlencodedBodyStruct<T extends ObjectShape>(
   shape: T,
 ): ObjectStruct<T> {
-  return createCodecObjectStruct(shape, "urlencoded");
+  return makeStruct<ObjectStruct<T>>(objectDefinition(shape, "urlencoded"));
 }
 
 /**
@@ -364,17 +409,7 @@ export function createUrlencodedBodyStruct<T extends ObjectShape>(
 export function createFormDataBodyStruct<T extends ObjectShape>(
   shape: T,
 ): ObjectStruct<T> {
-  return createCodecObjectStruct(shape, "formData");
-}
-
-function createCodecObjectStruct<T extends ObjectShape>(
-  shape: T,
-  codec: "formData" | "urlencoded",
-): ObjectStruct<T> {
-  const definition = objectDefinition(shape);
-  const created = makeStruct<ObjectStruct<T>>(definition);
-  definition.codec = codec;
-  return created;
+  return makeStruct<ObjectStruct<T>>(objectDefinition(shape, "formData"));
 }
 
 /**
@@ -578,12 +613,7 @@ export function createDiscriminatedUnionStruct<
  * @group struct
  */
 export function createBlobStruct(): Struct<Blob, Blob> {
-  return createPrimitiveStruct({
-    expected: "Blob",
-    is: isBlobValue,
-    kind: "blob",
-    runtimeIs: isBlobRuntime,
-  });
+  return makeStruct(BLOB_DEF);
 }
 
 /**
@@ -598,14 +628,7 @@ export function createBlobStruct(): Struct<Blob, Blob> {
  * @group struct
  */
 export function createBigIntStruct(): Struct<bigint | string, bigint> {
-  return makeStruct({
-    decode: decodeBigIntValue,
-    expected: "bigint",
-    flags: DEFAULT_FLAGS,
-    is: isBigIntRuntime,
-    kind: "bigint",
-    runtimeIs: isBigIntRuntime,
-  });
+  return makeStruct(BIGINT_DEF);
 }
 
 /**
@@ -620,14 +643,7 @@ export function createBigIntStruct(): Struct<bigint | string, bigint> {
  * @group struct
  */
 export function createDateStruct(): Struct<Date | number | string, Date> {
-  return makeStruct({
-    decode: decodeDateValue,
-    expected: "Date",
-    flags: DEFAULT_FLAGS,
-    is: isDateRuntime,
-    kind: "date",
-    runtimeIs: isDateRuntime,
-  });
+  return makeStruct(DATE_DEF);
 }
 
 /**
@@ -730,12 +746,7 @@ function objectIntersectionSides(
  * @group struct
  */
 export function createFileStruct(): Struct<File, File> {
-  return createPrimitiveStruct({
-    expected: "File",
-    is: isFileValue,
-    kind: "file",
-    runtimeIs: isFileRuntime,
-  });
+  return makeStruct(FILE_DEF);
 }
 
 /**
@@ -750,9 +761,5 @@ export function createFileStruct(): Struct<File, File> {
  * @group struct
  */
 export function createArrayBufferStruct(): Struct<ArrayBuffer, ArrayBuffer> {
-  return createPrimitiveStruct({
-    expected: "ArrayBuffer",
-    is: isArrayBufferValue,
-    kind: "arrayBuffer",
-  });
+  return makeStruct(ARRAY_BUFFER_DEF);
 }

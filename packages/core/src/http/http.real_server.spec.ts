@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, inject, test } from "vitest";
+import { fixture } from "../../test/fixture/client-auto.ts";
 import { createClient, withEndpoint } from "../client";
 import type { DerivableClient } from "../client";
 import { struct } from "../struct";
@@ -93,5 +94,41 @@ describe("http against the fixture server", () => {
     expect(result).toBeUndefined();
     expect(response).toBeUndefined();
     expect(error?.code).toBe("NET_TIMEOUT");
+  });
+
+  test("should classify credentials URL and refused origin on default GET JSON calls", async () => {
+    const getAccount = defineRequest({
+      method: "GET",
+      output: struct.object({ id: struct.number() }),
+      path: "/json",
+    });
+
+    const [credErr] = await getAccount(
+      createClient(withEndpoint("http://user:pass@127.0.0.1")),
+    );
+    expect(credErr?.code).toBe("REQ_BUILD_FAILED");
+
+    const [netErr] = await getAccount(
+      createClient(withEndpoint(inject("refusedOrigin"))),
+    );
+    expect(netErr?.code).toBe("NET_UNREACHABLE");
+
+    const f = fixture(inject("testServerHost"), inject("fixtureToken"));
+    const dropUrl = await f.endpoint("drop-json", "script", {
+      plan: [
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+          chunks: ['{"id":'],
+          then: "drop",
+        },
+      ],
+    });
+    const [dropErr] = await defineRequest({
+      method: "GET",
+      output: struct.object({ id: struct.number() }),
+      path: "/",
+    })(createClient(withEndpoint(dropUrl)));
+    expect(dropErr?.code).toBe("NET_BODY_INCOMPLETE");
   });
 });

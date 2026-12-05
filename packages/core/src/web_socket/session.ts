@@ -12,6 +12,7 @@ import {
   stopsUnreadItems,
 } from "../internal/abort";
 import { AsyncQueue } from "../internal/async_queue";
+import { encodeUtf8 } from "../internal/bytes";
 import type { RetryPolicy } from "../internal/retry";
 import type { AnyStruct } from "../struct";
 import type { WebSocketCloseSnapshot } from "./codec";
@@ -146,6 +147,9 @@ export function setState(session: Session, next: WebSocketState): void {
 
   session.status = next;
   session.transition += 1;
+  if (session.listeners.stateChange.size === 0) {
+    return;
+  }
   const transition = session.transition;
   for (const listener of [...session.listeners.stateChange]) {
     if (session.transition !== transition) {
@@ -160,6 +164,9 @@ export function setState(session: Session, next: WebSocketState): void {
 }
 
 export function emitRuntimeError(session: Session, error: unknown): void {
+  if (session.listeners.runtimeError.size === 0) {
+    return;
+  }
   for (const listener of [...session.listeners.runtimeError]) {
     try {
       listener(error);
@@ -252,9 +259,13 @@ export function finishFromSignal(
   const fault = resolveAbortedFault(signal);
   finishWithFault(
     session,
-    fault.code === "NET_TIMEOUT"
-      ? toErrorInfo(snapshot, signal.reason)
-      : toAbortedInfo(snapshot, signal.reason),
+    {
+      cause: signal.reason,
+      code: snapshot.code,
+      kind: fault.code === "NET_TIMEOUT" ? "error" : "aborted",
+      reason: snapshot.reason,
+      wasClean: snapshot.wasClean,
+    },
     fault,
   );
 }
@@ -463,10 +474,7 @@ function validateWebSocketClose(
       "InvalidAccessError",
     );
   }
-  if (
-    typeof reason !== "undefined" &&
-    new TextEncoder().encode(reason).byteLength > 123
-  ) {
+  if (typeof reason !== "undefined" && encodeUtf8(reason).byteLength > 123) {
     throw new DOMException(
       "The close reason must not exceed 123 UTF-8 bytes",
       "SyntaxError",
@@ -482,19 +490,6 @@ export function toClosedInfo(
     code: snapshot.code ?? fallback?.code,
     kind: "closed",
     reason: snapshot.reason ?? fallback?.reason,
-    wasClean: snapshot.wasClean,
-  };
-}
-
-function toAbortedInfo(
-  snapshot: WebSocketCloseSnapshot,
-  cause: unknown,
-): WebSocketCloseInfo {
-  return {
-    cause,
-    code: snapshot.code,
-    kind: "aborted",
-    reason: snapshot.reason,
     wasClean: snapshot.wasClean,
   };
 }

@@ -2,6 +2,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { type AnyStruct, StructError, struct } from "./index";
 import { __resetJitSupportForTests, supportsJit } from "./jit";
 import { parseStructTuple as parse, parseStructValue } from "./parse";
+import {
+  __setPreferCreateNullForTests,
+  nullObject,
+  useCreateNull,
+} from "./plain_object";
 import { createPrimitiveStruct } from "./runtime";
 
 afterEach(() => {
@@ -249,6 +254,73 @@ describe("struct JIT parser", () => {
     expect(parse(arr, [3, 4])[1]).toEqual([3, 4]);
     expect(parse(arr, [5, 6], { aliases: true })[1]).toEqual([5, 6]);
     expect(parse(arr, [7, 8], { aliases: true })[1]).toEqual([7, 8]);
+    const [arrErr] = parse(arr, [1, "bad"]);
+    expect(arrErr).toBeInstanceOf(StructError);
+    expect(arrErr?.issues[0]?.path).toEqual([1]);
+
+    const leafArray = struct.array(struct.string());
+    let deep: AnyStruct = leafArray;
+    let deepPayload: unknown = ["leaf"];
+    for (let i = 0; i < 256; i += 1) {
+      deep = struct.array(deep);
+      deepPayload = [deepPayload];
+    }
+    expect(parse(deep, deepPayload)[0]).toBeInstanceOf(StructError);
+  });
+
+  test("covers null-object strategies, special literals, optional containers, and non-inlined child objects", () => {
+    const original = useCreateNull();
+    try {
+      for (const prefer of [true, false]) {
+        __setPreferCreateNullForTests(prefer);
+        expect(Object.getPrototypeOf(nullObject())).toBeNull();
+        const s = struct.object({
+          negZero: struct.literal(-0).optional(),
+          tags: struct.array(struct.string()).optional(),
+        });
+        const [err, out] = parse(s, { negZero: -0, tags: ["a"] });
+        expect(err).toBeNull();
+        expect(Object.getPrototypeOf(out)).toBeNull();
+        expect(out).toEqual({ negZero: -0, tags: ["a"] });
+        expect(parse(s, { negZero: 0 })[0]).toBeInstanceOf(StructError);
+      }
+    } finally {
+      __setPreferCreateNullForTests(original);
+    }
+
+    // Getter-backed child object skips inlining in both object fields and arrays (logical & tagged).
+    const makeGetterChild = () => {
+      const shape: { [key: string]: AnyStruct } = {};
+      Object.defineProperty(shape, "label", {
+        enumerable: true,
+        get: () => struct.string(),
+      });
+      return struct.object(shape);
+    };
+    const parentWithGetter = struct.object({ child: makeGetterChild() });
+    expect(parse(parentWithGetter, { child: { label: "ok" } })[1]).toEqual({
+      child: { label: "ok" },
+    });
+    const arrOfGetter = struct.array(makeGetterChild());
+    expect(parse(arrOfGetter, [{ label: "a" }])[1]).toEqual([{ label: "a" }]);
+    expect(parse(arrOfGetter, [null])[0]).toBeInstanceOf(StructError);
+    expect(parse(arrOfGetter, [{ label: 1 }])[0]).toBeInstanceOf(StructError);
+    const taggedArrOfGetter = struct.array(makeGetterChild());
+    const tagged = parseStructValue(taggedArrOfGetter, [{ label: "b" }], {
+      tagObjects: true,
+    });
+    expect(tagged[0]?.["label"]).toBe("b");
+
+    // Invalid child shape fails resolveStructFields during inline probe and defers TypeError to parse time.
+    const invalidShape: { [key: string]: AnyStruct } = {};
+    Reflect.set(invalidShape, "broken", 123);
+    const invalidChild = struct.object(invalidShape);
+    const parentWithInvalid = struct.object({ child: invalidChild });
+    expect(() => parse(parentWithInvalid, { child: {} })).toThrow(TypeError);
+
+    // Structural foreign copy (not in OWN_STRUCTS WeakMap) still validates and parses via assertStruct fallback.
+    const foreignString = Object.assign({}, struct.string());
+    expect(parse(foreignString, "ok")).toEqual([null, "ok"]);
   });
 
   test("enforces max nesting depth for interpreter arrays and compiled paths", () => {

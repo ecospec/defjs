@@ -22,7 +22,6 @@ import {
   kwType,
   literalExpr,
   literalType,
-  markPure,
   newExpr,
   objExpr,
   printPlannedAstFiles,
@@ -48,22 +47,40 @@ import { requireSchemaDecl, RESERVED_SCHEMA_NAMES } from "../ir/schema.ts";
 import type {
   BuilderPlanIr,
   HeaderParamPlanIr,
-  HttpOperationIr,
   LoweredBundle,
   ObjectFieldIr,
   OperationIr,
   PathParamPlanIr,
-  PrimitiveKind,
   QueryFieldPlanIr,
   SchemaDeclIr,
   SchemaNode,
-  SseOperationIr,
 } from "../ir/types.ts";
 import type { OpenApiGenerationMode, OpenApiOutputFormat } from "../types.ts";
 import {
   collectBundleUtilHelpers,
+  type OpenApiUtilHelperId,
+  PATH_STYLE_HELPER,
+  QUERY_STYLE_HELPER,
   renderOpenApiUtilCode,
 } from "./util_helpers.ts";
+
+export interface BundleEmitOptions {
+  readonly mode: OpenApiGenerationMode;
+  readonly format: OpenApiOutputFormat;
+  readonly coreImport: string;
+}
+
+export interface BundleLayout {
+  readonly declById: ReadonlyMap<string, SchemaDeclIr>;
+  readonly schemaEntries: readonly (readonly [
+    string,
+    readonly SchemaDeclIr[],
+  ])[];
+  readonly schemaKeys: readonly string[];
+  readonly groupEntries: readonly (readonly [string, readonly OperationIr[]])[];
+  readonly groupKeys: readonly string[];
+  readonly bundleUtilHelpers: ReadonlySet<OpenApiUtilHelperId>;
+}
 
 function extForFormat(format: OpenApiOutputFormat): string {
   switch (format) {
@@ -106,24 +123,16 @@ function isTypeScriptFormat(format: OpenApiOutputFormat): boolean {
   return format === "ts" || format === "tsx";
 }
 
-function fieldDocLines(field: ObjectFieldIr): string[] {
+export function declDocLines(item: {
+  readonly description?: string;
+  readonly constraints: readonly string[];
+}): string[] {
   const lines: string[] = [];
-  if (field.description !== undefined) {
-    lines.push(field.description);
+  if (item.description !== undefined) {
+    lines.push(item.description);
   }
-  if (field.constraints.length > 0) {
-    lines.push(`@remarks OpenAPI constraints: ${field.constraints.join(", ")}`);
-  }
-  return lines;
-}
-
-export function declDocLines(decl: SchemaDeclIr): string[] {
-  const lines: string[] = [];
-  if (decl.description !== undefined) {
-    lines.push(decl.description);
-  }
-  if (decl.constraints.length > 0) {
-    lines.push(`@remarks OpenAPI constraints: ${decl.constraints.join(", ")}`);
+  if (item.constraints.length > 0) {
+    lines.push(`@remarks OpenAPI constraints: ${item.constraints.join(", ")}`);
   }
   return lines;
 }
@@ -139,35 +148,84 @@ export function opDocLines(op: OperationIr): string[] {
   return lines;
 }
 
-function buildPrimitiveExpr(kind: PrimitiveKind): AstExpression {
-  let method: string;
-  switch (kind) {
-    case "string":
-      method = "string";
-      break;
-    case "number":
-      method = "number";
-      break;
-    case "boolean":
-      method = "boolean";
-      break;
-    case "date":
-      method = "date";
-      break;
-    case "null":
-      method = "null";
-      break;
-    case "blob":
-      method = "blob";
-      break;
-    case "file":
-      method = "file";
-      break;
-    default:
-      method = "unknown";
-      break;
+export function addToSetBucket(
+  map: Map<string, Set<string>>,
+  key: string,
+  value: string,
+): Set<string> {
+  let bucket = map.get(key);
+  if (!bucket) {
+    bucket = new Set<string>();
+    map.set(key, bucket);
   }
-  return markPure(callExpr(propAccess(id("struct"), method)));
+  bucket.add(value);
+  return bucket;
+}
+
+export function pushGroupedImports(
+  imports: AstStatement[],
+  buckets: ReadonlyMap<string, ReadonlySet<string>>,
+  specifier: (fileKey: string) => string,
+  isTypeOnly: boolean,
+  sortByFile: boolean,
+): void {
+  const entries = sortByFile
+    ? [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b))
+    : buckets.entries();
+  for (const [fileKey, names] of entries) {
+    imports.push(
+      importNamed([...names].sort(), specifier(fileKey), isTypeOnly),
+    );
+  }
+}
+
+function groupAndSort<T>(
+  items: readonly T[],
+  keyOf: (item: T) => string,
+): [string, T[]][] {
+  const map = new Map<string, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(item);
+  }
+  return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
+
+export function prepareBundleLayout(bundle: LoweredBundle): BundleLayout {
+  const declById = new Map<string, SchemaDeclIr>();
+  for (const decl of bundle.schemas) {
+    declById.set(decl.id, decl);
+  }
+  const schemaEntries = groupAndSort(bundle.schemas, (decl) => decl.fileKey);
+  const groupEntries = groupAndSort(bundle.operations, (op) => op.group);
+  return {
+    declById,
+    schemaEntries,
+    schemaKeys: schemaEntries.map(([key]) => key),
+    groupEntries,
+    groupKeys: groupEntries.map(([key]) => key),
+    bundleUtilHelpers: collectBundleUtilHelpers(bundle.operations),
+  };
+}
+
+function pureMethod(
+  target: AstExpression,
+  method: string,
+  args: readonly AstExpression[] = [],
+): AstExpression {
+  return callExpr(propAccess(target, method), args, true);
+}
+
+function structCall(
+  method: string,
+  args: readonly AstExpression[] = [],
+): AstExpression {
+  return pureMethod(id("struct"), method, args);
 }
 
 function makeNullableType(inner: AstTypeNode): AstTypeNode {
@@ -235,7 +293,7 @@ export function buildTsTypeNode(
           field.propName,
           type,
           !field.required,
-          fieldDocLines(field),
+          declDocLines(field),
         );
       });
       return typeLit(members);
@@ -269,47 +327,71 @@ export interface DivergingSchemaInfo {
   readonly inputTypeNames: ReadonlyMap<string, string>;
 }
 
+const EMPTY_DIVERGING_INFO: DivergingSchemaInfo = {
+  divergingIds: new Set(),
+  inputTypeNames: new Map(),
+};
+
+function nodeHasDirectDivergence(node: SchemaNode): boolean {
+  switch (node.kind) {
+    case "primitive":
+      return node.primitive === "date" || node.primitive === "unknown";
+    case "array":
+      return nodeHasDirectDivergence(node.item);
+    case "record":
+      return nodeHasDirectDivergence(node.value);
+    case "nullable":
+      return nodeHasDirectDivergence(node.inner);
+    case "tuple":
+      return node.items.some(nodeHasDirectDivergence);
+    case "object":
+    case "form":
+      return node.fields.some((f) => nodeHasDirectDivergence(f.schema));
+    case "or":
+    case "discriminatedUnion":
+      return node.options.some(nodeHasDirectDivergence);
+    case "intersection":
+      return node.members.some(nodeHasDirectDivergence);
+    default:
+      return false;
+  }
+}
+
 function computeDivergingSchemaIds(
   decls: readonly SchemaDeclIr[],
 ): Set<string> {
   const diverging = new Set<string>();
-  const nodeHasDivergence = (node: SchemaNode): boolean => {
-    switch (node.kind) {
-      case "primitive":
-        return node.primitive === "date" || node.primitive === "unknown";
-      case "array":
-        return nodeHasDivergence(node.item);
-      case "record":
-        return nodeHasDivergence(node.value);
-      case "nullable":
-        return nodeHasDivergence(node.inner);
-      case "tuple":
-        return node.items.some(nodeHasDivergence);
-      case "object":
-      case "form":
-        return node.fields.some((f) => nodeHasDivergence(f.schema));
-      case "or":
-      case "discriminatedUnion":
-        return node.options.some(nodeHasDivergence);
-      case "intersection":
-        return node.members.some(nodeHasDivergence);
-      case "ref":
-        return diverging.has(node.id);
-      default:
-        return false;
-    }
-  };
+  const dependents = new Map<string, string[]>();
+  const worklist: string[] = [];
 
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const decl of decls) {
-      if (!diverging.has(decl.id) && nodeHasDivergence(decl.schema)) {
-        diverging.add(decl.id);
-        changed = true;
+  for (const decl of decls) {
+    for (const refId of decl.references) {
+      let list = dependents.get(refId);
+      if (!list) {
+        list = [];
+        dependents.set(refId, list);
+      }
+      list.push(decl.id);
+    }
+    if (nodeHasDirectDivergence(decl.schema)) {
+      diverging.add(decl.id);
+      worklist.push(decl.id);
+    }
+  }
+
+  for (let cur = worklist.pop(); cur !== undefined; cur = worklist.pop()) {
+    const parents = dependents.get(cur);
+    if (!parents) {
+      continue;
+    }
+    for (const parentId of parents) {
+      if (!diverging.has(parentId)) {
+        diverging.add(parentId);
+        worklist.push(parentId);
       }
     }
   }
+
   return diverging;
 }
 
@@ -339,22 +421,19 @@ function buildObjectFieldsExpr(
   const props = fields.map((field) => {
     let expr = buildSchemaExpr(field.schema);
     if (field.wireName !== field.propName) {
-      expr = markPure(
-        callExpr(propAccess(expr, "alias"), [str(field.wireName)]),
-      );
+      expr = pureMethod(expr, "alias", [str(field.wireName)]);
     }
     if (field.nullable && !field.required) {
-      expr = markPure(callExpr(propAccess(expr, "nullish")));
+      expr = pureMethod(expr, "nullish");
     } else if (field.nullable) {
-      expr = markPure(callExpr(propAccess(expr, "nullable")));
+      expr = pureMethod(expr, "nullable");
     } else if (!field.required) {
-      expr = markPure(callExpr(propAccess(expr, "optional")));
+      expr = pureMethod(expr, "optional");
     }
-    const docs = fieldDocLines(field);
-    if (field.lazyGetter) {
-      return getterProp(id(field.propName), expr, docs);
-    }
-    return propAssign(id(field.propName), expr, docs);
+    const docs = declDocLines(field);
+    return field.lazyGetter
+      ? getterProp(id(field.propName), expr, docs)
+      : propAssign(id(field.propName), expr, docs);
   });
   return objExpr(props, true);
 }
@@ -362,74 +441,34 @@ function buildObjectFieldsExpr(
 function buildSchemaExpr(node: SchemaNode): AstExpression {
   switch (node.kind) {
     case "primitive":
-      return buildPrimitiveExpr(node.primitive);
+      return structCall(node.primitive);
     case "literal":
-      return markPure(
-        callExpr(propAccess(id("struct"), "literal"), [
-          literalExpr(node.value),
-        ]),
-      );
+      return structCall("literal", [literalExpr(node.value)]);
     case "enum":
-      return markPure(
-        callExpr(propAccess(id("struct"), "enum"), [
-          arrExpr(node.values.map(str)),
-        ]),
-      );
+      return structCall("enum", [arrExpr(node.values.map(str))]);
     case "array":
-      return markPure(
-        callExpr(propAccess(id("struct"), "array"), [
-          buildSchemaExpr(node.item),
-        ]),
-      );
+      return structCall("array", [buildSchemaExpr(node.item)]);
     case "tuple":
-      return markPure(
-        callExpr(propAccess(id("struct"), "tuple"), [
-          arrExpr(node.items.map(buildSchemaExpr), true),
-        ]),
-      );
+      return structCall("tuple", [
+        arrExpr(node.items.map(buildSchemaExpr), true),
+      ]);
     case "record":
-      return markPure(
-        callExpr(propAccess(id("struct"), "record"), [
-          buildSchemaExpr(node.value),
-        ]),
-      );
+      return structCall("record", [buildSchemaExpr(node.value)]);
     case "object":
-      return markPure(
-        callExpr(propAccess(id("struct"), "object"), [
-          buildObjectFieldsExpr(node.fields),
-        ]),
-      );
+      return structCall("object", [buildObjectFieldsExpr(node.fields)]);
     case "form":
-      return markPure(
-        callExpr(propAccess(id("struct"), node.codec), [
-          buildObjectFieldsExpr(node.fields),
-        ]),
-      );
+      return structCall(node.codec, [buildObjectFieldsExpr(node.fields)]);
     case "or":
-      return markPure(
-        callExpr(
-          propAccess(id("struct"), "or"),
-          node.options.map(buildSchemaExpr),
-        ),
-      );
+      return structCall("or", node.options.map(buildSchemaExpr));
     case "discriminatedUnion":
-      return markPure(
-        callExpr(propAccess(id("struct"), "discriminatedUnion"), [
-          str(node.tag),
-          arrExpr(node.options.map(buildSchemaExpr), true),
-        ]),
-      );
+      return structCall("discriminatedUnion", [
+        str(node.tag),
+        arrExpr(node.options.map(buildSchemaExpr), true),
+      ]);
     case "intersection":
-      return markPure(
-        callExpr(
-          propAccess(id("struct"), "intersection"),
-          node.members.map(buildSchemaExpr),
-        ),
-      );
+      return structCall("intersection", node.members.map(buildSchemaExpr));
     case "nullable":
-      return markPure(
-        callExpr(propAccess(buildSchemaExpr(node.inner), "nullable")),
-      );
+      return pureMethod(buildSchemaExpr(node.inner), "nullable");
     case "ref":
       return id(node.name);
   }
@@ -446,70 +485,31 @@ function buildPathValueExpr(
   if (!p.needsSerializer) {
     return expr;
   }
-  switch (p.style) {
-    case "label":
-      return callExpr(
-        id("serializeLabelParam"),
-        p.explode ? [expr, literalExpr(true)] : [expr],
-      );
-    case "matrix":
-      return callExpr(
-        id("serializeMatrixParam"),
-        p.explode
-          ? [str(p.rawName), expr, literalExpr(true)]
-          : [str(p.rawName), expr],
-      );
-    default:
-      return callExpr(
-        id("serializeSimpleParam"),
-        p.explode ? [expr, literalExpr(true)] : [expr],
-      );
+  const args = p.style === "matrix" ? [str(p.rawName), expr] : [expr];
+  if (p.explode) {
+    args.push(literalExpr(true));
   }
+  return callExpr(id(PATH_STYLE_HELPER[p.style]), args);
 }
 
 function buildCustomQueryCall(
   target: AstExpression,
   field: QueryFieldPlanIr,
 ): AstStatement {
-  const acc = propAccess(target, field.propName);
-  const wire = str(field.wireName);
-  switch (field.style) {
-    case "deepObject":
-      return exprStmt(
-        callExpr(id("appendDeepObjectQuery"), [id("query"), wire, acc]),
-      );
-    case "pipeDelimited":
-      return exprStmt(
-        callExpr(
-          id("appendPipeDelimitedQuery"),
-          field.explode
-            ? [id("query"), wire, acc, literalExpr(true)]
-            : [id("query"), wire, acc],
-        ),
-      );
-    case "spaceDelimited":
-      return exprStmt(
-        callExpr(
-          id("appendSpaceDelimitedQuery"),
-          field.explode
-            ? [id("query"), wire, acc, literalExpr(true)]
-            : [id("query"), wire, acc],
-        ),
-      );
-    case "json":
-      return exprStmt(
-        callExpr(id("appendJsonQuery"), [id("query"), wire, acc]),
-      );
-    default:
-      return exprStmt(
-        callExpr(
-          id("appendFormQuery"),
-          field.explode
-            ? [id("query"), wire, acc]
-            : [id("query"), wire, acc, literalExpr(false)],
-        ),
-      );
+  const args: AstExpression[] = [
+    id("query"),
+    str(field.wireName),
+    propAccess(target, field.propName),
+  ];
+  if (
+    (field.style === "pipeDelimited" || field.style === "spaceDelimited") &&
+    field.explode
+  ) {
+    args.push(literalExpr(true));
+  } else if (field.style === "form" && !field.explode) {
+    args.push(literalExpr(false));
   }
+  return exprStmt(callExpr(id(QUERY_STYLE_HELPER[field.style]), args));
 }
 
 function buildCustomQueryStatements(
@@ -673,22 +673,13 @@ function buildBuilderExpr(plan: BuilderPlanIr, inputOptional: boolean) {
 function buildSchemaFilePlan(
   fileKey: string,
   decls: readonly SchemaDeclIr[],
-  allDecls: readonly SchemaDeclIr[],
+  declById: ReadonlyMap<string, SchemaDeclIr>,
   divergingInfo: DivergingSchemaInfo,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  options: BundleEmitOptions,
 ): PlannedAstFile {
   const ext = extForFormat(options.format);
   const impExt = importExtForFormat(options.format);
   const tsMode = isTypeScriptFormat(options.format);
-
-  const declMap = new Map<string, SchemaDeclIr>();
-  for (const decl of allDecls) {
-    declMap.set(decl.id, decl);
-  }
 
   const crossRefsByFile = new Map<string, Set<string>>();
   let needsStructType = false;
@@ -706,14 +697,9 @@ function buildSchemaFilePlan(
       }
     }
     for (const refId of decl.references) {
-      const target = requireSchemaDecl(declMap, refId);
+      const target = requireSchemaDecl(declById, refId);
       if (target.fileKey !== fileKey) {
-        let bucket = crossRefsByFile.get(target.fileKey);
-        if (!bucket) {
-          bucket = new Set<string>();
-          crossRefsByFile.set(target.fileKey, bucket);
-        }
-        bucket.add(target.name);
+        addToSetBucket(crossRefsByFile, target.fileKey, target.name);
       }
     }
   }
@@ -732,15 +718,19 @@ function buildSchemaFilePlan(
   if (coreTypes.length > 0) {
     imports.push(importNamed(coreTypes.sort(), options.coreImport, true));
   }
-  for (const [targetFile, bucket] of crossRefsByFile.entries()) {
-    imports.push(importNamed([...bucket].sort(), `./${targetFile}${impExt}`));
-  }
+  pushGroupedImports(
+    imports,
+    crossRefsByFile,
+    (targetFile) => `./${targetFile}${impExt}`,
+    false,
+    false,
+  );
 
   const groups: (readonly AstStatement[])[] = [imports];
 
   for (const decl of decls) {
     const docs = declDocLines(decl);
-    const expr = markPure(buildSchemaExpr(decl.schema));
+    const expr = buildSchemaExpr(decl.schema);
     if (tsMode && decl.recursive) {
       const stmts: AstStatement[] = [
         exportTypeAlias(
@@ -796,74 +786,46 @@ function buildSchemaFilePlan(
   };
 }
 
-function buildInputExpr(op: OperationIr): AstExpression | undefined {
-  if (op.inputSchema === undefined) {
-    return undefined;
-  }
-  const ref = id(op.inputSchema.name);
-  return op.inputOptional
-    ? markPure(callExpr(propAccess(ref, "optional")))
-    : ref;
-}
-
-function buildHttpOpPlan(op: HttpOperationIr): AstStatement {
-  const props: AstObjectMember[] = [
-    propAssign(id("method"), str(op.method)),
-    propAssign(id("path"), str(op.path)),
-  ];
-  const inputExpr = buildInputExpr(op);
-  if (inputExpr !== undefined && op.builder !== undefined) {
-    props.push(propAssign(id("input"), inputExpr));
-    props.push(
-      propAssign(id("builder"), buildBuilderExpr(op.builder, op.inputOptional)),
-    );
-  }
-  if (op.outputSchema !== undefined) {
-    props.push(propAssign(id("output"), id(op.outputSchema.name)));
-  }
-  if (op.errorSchema !== undefined) {
-    props.push(propAssign(id("error"), id(op.errorSchema.name)));
-  }
-  return constDecl(
-    op.name,
-    markPure(callExpr(id("defineRequest"), [objExpr(props, true)])),
-    {
-      isExport: true,
-      jsDoc: opDocLines(op),
-    },
-  );
-}
-
-function buildSseOpPlan(op: SseOperationIr): AstStatement {
+function buildOpPlan(op: OperationIr): AstStatement {
   const props: AstObjectMember[] = [];
-  if (op.method !== "GET") {
+  if (op.kind === "http" || op.method !== "GET") {
     props.push(propAssign(id("method"), str(op.method)));
   }
   props.push(propAssign(id("path"), str(op.path)));
-  const inputExpr = buildInputExpr(op);
-  if (inputExpr !== undefined && op.builder !== undefined) {
-    props.push(propAssign(id("input"), inputExpr));
+  if (op.inputSchema !== undefined && op.builder !== undefined) {
+    const inputRef = id(op.inputSchema.name);
     props.push(
+      propAssign(
+        id("input"),
+        op.inputOptional ? pureMethod(inputRef, "optional") : inputRef,
+      ),
       propAssign(id("builder"), buildBuilderExpr(op.builder, op.inputOptional)),
     );
   }
-  props.push(
-    propAssign(
-      id("events"),
-      objExpr(
-        op.events.map((ev) =>
-          propAssign(str(ev.eventName), id(ev.schema.name)),
+  if (op.kind === "http") {
+    if (op.outputSchema !== undefined) {
+      props.push(propAssign(id("output"), id(op.outputSchema.name)));
+    }
+  } else {
+    props.push(
+      propAssign(
+        id("events"),
+        objExpr(
+          op.events.map((ev) =>
+            propAssign(str(ev.eventName), id(ev.schema.name)),
+          ),
+          true,
         ),
-        true,
       ),
-    ),
-  );
+    );
+  }
   if (op.errorSchema !== undefined) {
     props.push(propAssign(id("error"), id(op.errorSchema.name)));
   }
+  const callee = op.kind === "http" ? "defineRequest" : "defineEventStream";
   return constDecl(
     op.name,
-    markPure(callExpr(id("defineEventStream"), [objExpr(props, true)])),
+    callExpr(id(callee), [objExpr(props, true)], true),
     {
       isExport: true,
       jsDoc: opDocLines(op),
@@ -874,19 +836,11 @@ function buildSseOpPlan(op: SseOperationIr): AstStatement {
 function buildRequestFilePlan(
   group: string,
   operations: readonly OperationIr[],
-  allDecls: readonly SchemaDeclIr[],
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  declById: ReadonlyMap<string, SchemaDeclIr>,
+  options: BundleEmitOptions,
 ): PlannedAstFile {
   const ext = extForFormat(options.format);
   const impExt = importExtForFormat(options.format);
-  const declMap = new Map<string, SchemaDeclIr>();
-  for (const decl of allDecls) {
-    declMap.set(decl.id, decl);
-  }
 
   const coreValues: string[] = [];
   if (operations.some((op) => op.kind === "http")) {
@@ -899,26 +853,21 @@ function buildRequestFilePlan(
   const schemaImports = new Map<string, Set<string>>();
   for (const op of operations) {
     for (const refId of collectOperationRefIds(op)) {
-      const decl = requireSchemaDecl(declMap, refId);
-      let set = schemaImports.get(decl.fileKey);
-      if (!set) {
-        set = new Set<string>();
-        schemaImports.set(decl.fileKey, set);
-      }
-      set.add(decl.name);
+      const decl = requireSchemaDecl(declById, refId);
+      addToSetBucket(schemaImports, decl.fileKey, decl.name);
     }
   }
 
   const imports: AstStatement[] = [
     importNamed(coreValues.sort(), options.coreImport),
   ];
-  for (const [fileKey, namesSet] of [...schemaImports.entries()].sort(
-    ([a], [b]) => a.localeCompare(b),
-  )) {
-    imports.push(
-      importNamed([...namesSet].sort(), `../schema/${fileKey}${impExt}`),
-    );
-  }
+  pushGroupedImports(
+    imports,
+    schemaImports,
+    (fileKey) => `../schema/${fileKey}${impExt}`,
+    false,
+    true,
+  );
   const usedUtilHelpers = collectBundleUtilHelpers(operations);
   if (usedUtilHelpers.size > 0) {
     imports.push(importNamed([...usedUtilHelpers].sort(), `../util${impExt}`));
@@ -926,9 +875,7 @@ function buildRequestFilePlan(
 
   const groups: (readonly AstStatement[])[] = [imports];
   for (const op of operations) {
-    groups.push([
-      op.kind === "http" ? buildHttpOpPlan(op) : buildSseOpPlan(op),
-    ]);
+    groups.push([buildOpPlan(op)]);
   }
 
   return {
@@ -954,80 +901,51 @@ export function buildBarrelFilePlan(
   };
 }
 
-export function renderBundleCodeFiles(
-  bundle: LoweredBundle,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
+export function emitBundleFiles(
+  layout: BundleLayout,
+  ext: string,
+  options: BundleEmitOptions,
+  hooks: {
+    readonly buildSchemaFile: (
+      fileKey: string,
+      decls: readonly SchemaDeclIr[],
+    ) => PlannedAstFile;
+    readonly buildRequestFile: (
+      group: string,
+      ops: readonly OperationIr[],
+    ) => PlannedAstFile;
+    readonly renderUtil: (
+      used: ReadonlySet<OpenApiUtilHelperId>,
+      header: string,
+    ) => string;
   },
 ): GeneratedFile[] {
-  const ext = extForFormat(options.format);
   const impExt = importExtForFormat(options.format);
-  const divergingInfo = computeDivergingSchemaInfo(bundle.schemas);
   const plannedFiles: PlannedAstFile[] = [];
 
-  const schemasByFile = new Map<string, SchemaDeclIr[]>();
-  for (const decl of bundle.schemas) {
-    let list = schemasByFile.get(decl.fileKey);
-    if (!list) {
-      list = [];
-      schemasByFile.set(decl.fileKey, list);
-    }
-    list.push(decl);
+  for (const [fileKey, decls] of layout.schemaEntries) {
+    plannedFiles.push(hooks.buildSchemaFile(fileKey, decls));
   }
 
-  const schemaEntries = [...schemasByFile.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
-  const schemaKeys = schemaEntries.map(([key]) => key);
-  for (const [fileKey, decls] of schemaEntries) {
-    plannedFiles.push(
-      buildSchemaFilePlan(
-        fileKey,
-        decls,
-        bundle.schemas,
-        divergingInfo,
-        options,
-      ),
-    );
-  }
-
-  if (schemaKeys.length > 0) {
+  if (layout.schemaKeys.length > 0) {
     plannedFiles.push(
       buildBarrelFilePlan(
         `schema/index${ext}`,
-        schemaKeys.map((key) => `./${key}${impExt}`),
+        layout.schemaKeys.map((key) => `./${key}${impExt}`),
         options.mode,
       ),
     );
   }
 
-  const opsByGroup = new Map<string, OperationIr[]>();
-  for (const op of bundle.operations) {
-    let list = opsByGroup.get(op.group);
-    if (!list) {
-      list = [];
-      opsByGroup.set(op.group, list);
-    }
-    list.push(op);
-  }
-
-  const groupEntries = [...opsByGroup.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
-  const groupKeys = groupEntries.map(([key]) => key);
-  for (const [group, ops] of groupEntries) {
-    plannedFiles.push(
-      buildRequestFilePlan(group, ops, bundle.schemas, options),
-    );
+  for (const [group, ops] of layout.groupEntries) {
+    plannedFiles.push(hooks.buildRequestFile(group, ops));
   }
 
   const rootExports: string[] = [];
-  if (schemaKeys.length > 0) {
+  if (layout.schemaKeys.length > 0) {
     rootExports.push(`./schema/index${impExt}`);
   }
-  for (const group of groupKeys) {
+  for (const group of layout.groupKeys) {
     rootExports.push(`./request/${group}${impExt}`);
   }
   plannedFiles.push(
@@ -1036,16 +954,42 @@ export function renderBundleCodeFiles(
 
   const files = printPlannedAstFiles(plannedFiles);
 
-  const bundleUtilHelpers = collectBundleUtilHelpers(bundle.operations);
-  if (bundleUtilHelpers.size > 0) {
+  if (layout.bundleUtilHelpers.size > 0) {
     files.push({
       path: `util${ext}`,
-      content: renderOpenApiUtilCode(bundleUtilHelpers, {
-        header: headerForMode(options.mode),
-        format: options.format,
-      }),
+      content: hooks.renderUtil(
+        layout.bundleUtilHelpers,
+        headerForMode(options.mode),
+      ),
     });
   }
 
   return files;
+}
+
+export function renderBundleCodeFiles(
+  bundle: LoweredBundle,
+  options: BundleEmitOptions,
+  layout = prepareBundleLayout(bundle),
+): GeneratedFile[] {
+  const divergingInfo =
+    isTypeScriptFormat(options.format) &&
+    bundle.schemas.some((decl) => decl.recursive)
+      ? computeDivergingSchemaInfo(bundle.schemas)
+      : EMPTY_DIVERGING_INFO;
+
+  return emitBundleFiles(layout, extForFormat(options.format), options, {
+    buildSchemaFile: (fileKey, decls) =>
+      buildSchemaFilePlan(
+        fileKey,
+        decls,
+        layout.declById,
+        divergingInfo,
+        options,
+      ),
+    buildRequestFile: (group, ops) =>
+      buildRequestFilePlan(group, ops, layout.declById, options),
+    renderUtil: (used, header) =>
+      renderOpenApiUtilCode(used, { header, format: options.format }),
+  });
 }

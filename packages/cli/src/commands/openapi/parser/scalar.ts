@@ -144,59 +144,38 @@ export function recordDereferencedRefMeta(
   registerParameterSchema(refMeta, data.schema, meta);
 }
 
-function registerSchemaEntries(
-  container: unknown,
-  prefix: string,
+function registerNamedSchemas(
+  doc: { [key: string]: unknown },
   refMeta: WeakMap<object, SchemaRefMeta>,
 ): void {
-  if (!isRecord(container)) {
-    return;
-  }
-  for (const [key, value] of Object.entries(container)) {
-    if (isRecord(value) && !refMeta.has(value)) {
-      refMeta.set(value, {
+  const components = isRecord(doc["components"])
+    ? doc["components"]
+    : undefined;
+  const containers: readonly (readonly [
+    unknown,
+    string,
+    typeof setRefMetaIfAbsent,
+  ])[] = [
+    [components?.["schemas"], "#/components/schemas", setRefMetaIfAbsent],
+    [
+      components?.["parameters"],
+      "#/components/parameters",
+      registerParameterSchema,
+    ],
+    [doc["definitions"], "#/definitions", setRefMetaIfAbsent],
+    [doc["parameters"], "#/parameters", registerParameterSchema],
+  ];
+  for (const [container, prefix, register] of containers) {
+    if (!isRecord(container)) {
+      continue;
+    }
+    for (const [key, value] of Object.entries(container)) {
+      register(refMeta, value, {
         key: `${prefix}/${escapePointerSegment(key)}`,
         name: key,
       });
     }
   }
-}
-
-function registerParameterEntries(
-  container: unknown,
-  prefix: string,
-  refMeta: WeakMap<object, SchemaRefMeta>,
-): void {
-  if (!isRecord(container)) {
-    return;
-  }
-  for (const [key, value] of Object.entries(container)) {
-    registerParameterSchema(refMeta, value, {
-      key: `${prefix}/${escapePointerSegment(key)}`,
-      name: key,
-    });
-  }
-}
-
-function registerNamedSchemas(
-  doc: { [key: string]: unknown },
-  refMeta: WeakMap<object, SchemaRefMeta>,
-): void {
-  const components = doc["components"];
-  if (isRecord(components)) {
-    registerSchemaEntries(
-      components["schemas"],
-      "#/components/schemas",
-      refMeta,
-    );
-    registerParameterEntries(
-      components["parameters"],
-      "#/components/parameters",
-      refMeta,
-    );
-  }
-  registerSchemaEntries(doc["definitions"], "#/definitions", refMeta);
-  registerParameterEntries(doc["parameters"], "#/parameters", refMeta);
 }
 
 async function resolveInputValue(

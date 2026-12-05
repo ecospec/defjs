@@ -1,4 +1,5 @@
 import type { Client } from "../client/client";
+import { CLIENT } from "../client/client";
 import type { RetryOptions } from "../client/config";
 import type { Fault, FaultOf } from "../error";
 import type { EndpointArgs, EndpointInput } from "../internal/endpoint_input";
@@ -230,7 +231,9 @@ export function defineRequest<
   const call: OperationCall = { transport: "http", method, path, meta };
 
   return (client: Client, input?: EndpointInput<TInput>) =>
-    executeOperation(client, call, () =>
-      executeHttp<TInput, TOutput, TError>(client, endpoint, input),
-    );
+    client[CLIENT].config.interceptors.length === 0
+      ? executeHttp<TInput, TOutput, TError>(client, endpoint, input)
+      : executeOperation(client, call, () =>
+          executeHttp<TInput, TOutput, TError>(client, endpoint, input),
+        );
 }

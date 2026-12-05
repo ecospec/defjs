@@ -2,6 +2,8 @@ import type { RetryContext, RetryOptions } from "../client/config";
 import type { PreflightFault } from "../error";
 import { createPreflightFault } from "../error";
 import { awaitWithSignal, resolveAbortedFault } from "./abort";
+import { computeReconnectDelay } from "./backoff";
+import { computeRetryAfterDelay, parseRetryAfter } from "./retry_after";
 
 const DEFAULT_METHODS: readonly string[] = [
   "GET",
@@ -44,10 +46,14 @@ export function resolveRetryPolicy(
     maxDelayMs: options.maxDelayMs ?? 30_000,
     jitter: options.jitter ?? 0.2,
     attemptTimeoutMs: options.attemptTimeoutMs,
-    methods: (options.methods ?? DEFAULT_METHODS).map((method) =>
-      method.toUpperCase(),
-    ),
-    statusCodes: (options.statusCodes ?? DEFAULT_STATUS_CODES).slice(),
+    methods:
+      options.methods === undefined
+        ? DEFAULT_METHODS
+        : options.methods.map((method) => method.toUpperCase()),
+    statusCodes:
+      options.statusCodes === undefined
+        ? DEFAULT_STATUS_CODES
+        : options.statusCodes.slice(),
     retryAfter: options.retryAfter ?? true,
     maxRetryAfterMs: options.maxRetryAfterMs ?? 60_000,
     shouldRetry: options.shouldRetry,
@@ -56,6 +62,31 @@ export function resolveRetryPolicy(
 
 export function isRetryMethod(policy: RetryPolicy, method: string): boolean {
   return policy.methods.includes(method.toUpperCase());
+}
+
+export function readRetryAfterDelayMs(
+  policy: RetryPolicy,
+  status: number,
+  headers: Headers,
+): number | undefined {
+  return policy.retryAfter && (status === 429 || status === 503)
+    ? parseRetryAfter(headers.get("retry-after"))
+    : undefined;
+}
+
+export function computeAttemptRetryDelay(
+  policy: RetryPolicy,
+  attempt: number,
+  retryAfterMs: number | undefined,
+  baseDelayMs?: number,
+): number {
+  return retryAfterMs !== undefined
+    ? computeRetryAfterDelay(
+        retryAfterMs,
+        policy.jitter,
+        policy.maxRetryAfterMs,
+      )
+    : computeReconnectDelay(policy, attempt, baseDelayMs);
 }
 
 /**

@@ -52,13 +52,14 @@ function recordSpanException(
   span: Span,
   error: unknown,
   includeErrorDiagnostics: boolean,
+  described?: { message: string; stack: string | undefined },
 ): void {
   const name = getExceptionType(error);
   if (!includeErrorDiagnostics) {
     span.recordException({ name });
     return;
   }
-  const { message, stack } = describeError(error);
+  const { message, stack } = described ?? describeError(error);
   span.recordException({ name, message, stack });
 }
 
@@ -67,11 +68,12 @@ export function endSpanWithError(
   error: unknown,
   includeErrorDiagnostics: boolean,
 ): void {
-  recordSpanException(span, error, includeErrorDiagnostics);
+  const described = includeErrorDiagnostics ? describeError(error) : undefined;
+  recordSpanException(span, error, includeErrorDiagnostics, described);
   span.setAttribute("error.type", getErrorType(error));
   span.setStatus(
-    includeErrorDiagnostics
-      ? { code: SpanStatusCode.ERROR, message: describeError(error).message }
+    described !== undefined
+      ? { code: SpanStatusCode.ERROR, message: described.message }
       : { code: SpanStatusCode.ERROR },
   );
   span.end();
@@ -131,9 +133,11 @@ export function runSpanHook(
 ): void {
   try {
     const result = hook();
-    void Promise.resolve(result).catch((error) =>
-      recordSpanHookError(span, hookName, error, includeErrorDiagnostics),
-    );
+    if (result !== undefined) {
+      void Promise.resolve(result).catch((error) =>
+        recordSpanHookError(span, hookName, error, includeErrorDiagnostics),
+      );
+    }
   } catch (error) {
     recordSpanHookError(span, hookName, error, includeErrorDiagnostics);
   }

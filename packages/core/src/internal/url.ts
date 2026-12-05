@@ -334,7 +334,10 @@ function hasC0ControlOrBackslash(path: string): boolean {
 }
 
 function validateEndpointPath(path: string): void {
-  if (URL.canParse(path) || /^ *\/\//.test(path)) {
+  if (
+    (path.charCodeAt(0) !== 0x2f && URL.canParse(path)) ||
+    /^ *\/\//.test(path)
+  ) {
     throw new RequestUrlError("Endpoint path must not be an absolute URL");
   }
 

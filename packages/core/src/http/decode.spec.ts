@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { decodeDirectResponse, decodeResponse } from "./decode";
+import { decodeResponse } from "./decode";
 import { makeResponse } from "./http_response";
 import { struct } from "../struct";
 
-describe("decodeResponse and decodeDirectResponse edge cases", () => {
+describe("decodeResponse edge cases", () => {
   test("decodes a Blob body with struct.blob() through convertBlob", async () => {
     const controller = new AbortController();
     const blob = new Blob([new Uint8Array([1, 2, 3])], {
@@ -46,26 +46,16 @@ describe("decodeResponse and decodeDirectResponse edge cases", () => {
     expect(body).toEqual({ ok: true });
   });
 
-  test("decodeDirectResponse infers representations when omitted and validates empty/error bodies", () => {
-    const okRes = makeResponse({
-      body: "hello",
-      headers: new Headers({ "content-type": "text/plain" }),
-      status: 200,
-    });
-    const [okErr, okBody] = decodeDirectResponse(
-      { output: struct.string() },
-      okRes,
-    );
-    expect(okErr).toBeNull();
-    expect(okBody).toBe("hello");
-
+  test("decodeResponse validates empty and non-JSON error bodies", async () => {
+    const controller = new AbortController();
     const badMediaRes = makeResponse({
       headers: new Headers({ "content-type": "text/plain" }),
       status: 500,
     });
-    const [mediaErr] = decodeDirectResponse(
+    const [mediaErr] = await decodeResponse(
       { error: struct.object({ msg: struct.string() }) },
       badMediaRes,
+      controller.signal,
     );
     expect(mediaErr?.code).toBe("RES_MEDIA_TYPE_INVALID");
 
@@ -73,9 +63,10 @@ describe("decodeResponse and decodeDirectResponse edge cases", () => {
       headers: new Headers({ "content-type": "application/json" }),
       status: 204,
     });
-    const [decodeErr] = decodeDirectResponse(
+    const [decodeErr] = await decodeResponse(
       { output: struct.object({ ok: struct.boolean() }) },
       emptyJsonRes,
+      controller.signal,
     );
     expect(decodeErr?.code).toBe("RES_DECODE_FAILED");
   });

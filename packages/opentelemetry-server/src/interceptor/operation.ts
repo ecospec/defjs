@@ -1,6 +1,6 @@
 import type { OperationCall, OperationInterceptor } from "@ecospec/defjs";
 import { createOperationInterceptor } from "@ecospec/defjs";
-import type { Attributes, Tracer } from "@opentelemetry/api";
+import type { Tracer } from "@opentelemetry/api";
 import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import type { Logger } from "@opentelemetry/api-logs";
 import { emitClientException } from "../telemetry/logs";
@@ -69,23 +69,22 @@ export function createOpenTelemetryOperationInterceptor(
       parent,
     );
     const active = span ? trace.setSpan(parent, span) : parent;
-    const startTime = performance.now();
+    const startTime = metrics ? performance.now() : 0;
 
     // The whole call runs with the operation span active, so the transport spans are its children.
     const result = await (span ? context.with(active, next) : next());
 
-    const durationS = durationSeconds(startTime);
     const fault = result[0];
-    const attributes: Attributes = { "defjs.operation.name": name };
     // Caller cancellation is not a failure: no error status, no `error.type`, no log.
     if (fault === null || fault.code === "NET_ABORTED") {
       if (fault !== null) span?.addEvent(ABORTED_EVENT[call.transport]);
       span?.end();
-      metrics?.operationDuration.record(durationS, attributes);
+      metrics?.operationDuration.record(durationSeconds(startTime), {
+        "defjs.operation.name": name,
+      });
       return result;
     }
 
-    attributes["error.type"] = fault.code;
     if (span) {
       span.setAttribute("error.type", fault.code);
       span.setStatus(
@@ -95,14 +94,25 @@ export function createOpenTelemetryOperationInterceptor(
       );
       span.end();
     }
-    metrics?.operationDuration.record(durationS, attributes);
-    emitClientException(logger, {
-      kind: "operation",
-      context: active,
-      error: fault,
-      attributes: { ...meta, ...attributes },
-      includeErrorDiagnostics,
-    });
+    if (metrics) {
+      metrics.operationDuration.record(durationSeconds(startTime), {
+        "defjs.operation.name": name,
+        "error.type": fault.code,
+      });
+    }
+    if (logger) {
+      emitClientException(logger, {
+        kind: "operation",
+        context: active,
+        error: fault,
+        attributes: {
+          ...meta,
+          "defjs.operation.name": name,
+          "error.type": fault.code,
+        },
+        includeErrorDiagnostics,
+      });
+    }
     return result;
   });
 }

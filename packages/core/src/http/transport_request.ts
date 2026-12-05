@@ -34,8 +34,11 @@ export interface PreparedBaseTransportRequest {
 }
 
 export function assertMethodAllowsBody(method: string, body: unknown): void {
+  if (body === undefined) {
+    return;
+  }
   const upperMethod = method.toUpperCase();
-  if (body !== undefined && (upperMethod === "GET" || upperMethod === "HEAD")) {
+  if (upperMethod === "GET" || upperMethod === "HEAD") {
     throw new TypeError("GET/HEAD requests cannot have a body");
   }
 }

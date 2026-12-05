@@ -1,5 +1,3 @@
-import { awaitWithSignal } from "../../internal/abort";
-
 export interface EventStreamMessage {
   id: string;
   event: string;
@@ -13,6 +11,22 @@ export class SSEParserLimitError extends Error {
   }
 }
 
+function watchSignal(signal: AbortSignal): {
+  readonly signal: AbortSignal;
+  readonly aborted: Promise<never>;
+  readonly release: () => void;
+} {
+  const { promise, reject } = Promise.withResolvers<never>();
+  const onAbort = () => reject(signal.reason);
+  signal.addEventListener("abort", onAbort, { once: true });
+  void promise.catch(() => undefined);
+  return {
+    signal,
+    aborted: promise,
+    release: () => signal.removeEventListener("abort", onAbort),
+  };
+}
+
 export async function readStreamBytes(
   stream: ReadableStream<Uint8Array>,
   onChunk: (chunk: Uint8Array) => void | Promise<void>,
@@ -20,12 +34,20 @@ export async function readStreamBytes(
   onReadError?: (error: unknown) => void,
 ): Promise<void> {
   const reader = stream.getReader();
-  const read = () => reader.read();
+  const abortState = signal ? watchSignal(signal) : undefined;
   try {
     for (;;) {
-      let result: Awaited<ReturnType<typeof read>>;
+      let result: Awaited<ReturnType<typeof reader.read>>;
       try {
-        result = signal ? await awaitWithSignal(read, signal) : await read();
+        if (abortState) {
+          abortState.signal.throwIfAborted();
+          const reading = reader.read();
+          void reading.catch(() => undefined);
+          result = await Promise.race([reading, abortState.aborted]);
+          abortState.signal.throwIfAborted();
+        } else {
+          result = await reader.read();
+        }
       } catch (error) {
         onReadError?.(error);
         throw error;
@@ -37,6 +59,7 @@ export async function readStreamBytes(
     void reader.cancel(error).catch(() => undefined);
     throw error;
   } finally {
+    abortState?.release();
     reader.releaseLock();
   }
 }
@@ -51,7 +74,7 @@ export function createLineParser(
   options?: LineParserOptions,
 ): (chunk: Uint8Array) => Promise<void> {
   const limit = options?.maxBufferSize;
-  let parts: Uint8Array[] = [];
+  const parts: Uint8Array[] = [];
   let byteLength = 0;
   let afterCR = false;
 
@@ -62,9 +85,43 @@ export function createLineParser(
     parts.push(part);
   }
 
+  function finishLine(segment: Uint8Array): Uint8Array {
+    if (parts.length === 0) {
+      if (limit !== undefined && segment.length > limit)
+        throw new SSEParserLimitError();
+      return segment;
+    }
+    append(segment);
+    const line = new Uint8Array(byteLength);
+    let offset = 0;
+    for (const part of parts) {
+      line.set(part, offset);
+      offset += part.length;
+    }
+    parts.length = 0;
+    byteLength = 0;
+    return line;
+  }
+
   return async (chunk) => {
     let start = 0;
-    for (let cursor = 0; cursor < chunk.length; cursor += 1) {
+    const len = chunk.length;
+    if (afterCR && len > 0) {
+      afterCR = false;
+      if (chunk[0] === 10) start = 1;
+    }
+    if (chunk.indexOf(13, start) === -1) {
+      let nl: number;
+      while ((nl = chunk.indexOf(10, start)) !== -1) {
+        const line = finishLine(chunk.subarray(start, nl));
+        start = nl + 1;
+        const pending = onLine(line);
+        if (pending) await pending;
+      }
+      if (start < len) append(chunk.subarray(start));
+      return;
+    }
+    for (let cursor = start; cursor < len; cursor += 1) {
       const byte = chunk[cursor];
       if (afterCR) {
         afterCR = false;
@@ -74,31 +131,26 @@ export function createLineParser(
         }
       }
       if (byte !== 10 && byte !== 13) continue;
-
-      const segment = chunk.subarray(start, cursor);
-      append(segment);
-      let line = segment;
-      if (parts.length > 1) {
-        line = new Uint8Array(byteLength);
-        let offset = 0;
-        for (const part of parts) {
-          line.set(part, offset);
-          offset += part.length;
-        }
-      }
-      parts = [];
-      byteLength = 0;
+      const line = finishLine(chunk.subarray(start, cursor));
       afterCR = byte === 13;
       start = cursor + 1;
       const pending = onLine(line);
       if (pending) await pending;
     }
-    if (start < chunk.length) append(chunk.subarray(start));
+    if (start < len) append(chunk.subarray(start));
   };
 }
 
 export interface MessageParserOptions {
   maxBufferSize?: number;
+}
+
+function matchField(buf: Uint8Array, len: number, target: string): boolean {
+  if (len !== target.length) return false;
+  for (let i = 0; i < len; i += 1) {
+    if (buf[i] !== target.charCodeAt(i)) return false;
+  }
+  return true;
 }
 
 /** Interpret SSE fields and dispatch only when a blank line ends a data-bearing event. */
@@ -115,6 +167,7 @@ export function createMessageParser(
   let idPending = false;
   let event = "";
   let data = "";
+  let hasData = false;
   let dataBytes = 0;
 
   return (line) => {
@@ -129,42 +182,55 @@ export function createMessageParser(
         onId(id);
         idPending = false;
       }
-      const message =
-        data === "" ? undefined : { event, data: data.slice(0, -1) };
+      if (hasData) {
+        const message = { event, data };
+        event = "";
+        data = "";
+        hasData = false;
+        dataBytes = 0;
+        return onMessage?.(message);
+      }
       event = "";
-      data = "";
-      dataBytes = 0;
-      return message ? onMessage?.(message) : undefined;
+      return undefined;
     }
 
     const separator = content.indexOf(58);
-    const field = decoder.decode(
-      separator < 0 ? content : content.subarray(0, separator),
-    );
+    if (separator === 0) return undefined;
+    const fieldLen = separator < 0 ? content.length : separator;
     let valueStart = separator < 0 ? content.length : separator + 1;
     if (content[valueStart] === 32) valueStart += 1;
-    const value = decoder.decode(content.subarray(valueStart));
 
-    switch (field) {
-      case "data":
-        dataBytes += content.length - valueStart + 1;
-        if (limit !== undefined && dataBytes > limit)
-          throw new SSEParserLimitError();
-        data += `${value}\n`;
-        break;
-      case "event":
-        event = value;
-        break;
-      case "id":
-        if (!value.includes("\0")) {
-          id = value;
-          idPending = true;
+    if (matchField(content, fieldLen, "data")) {
+      dataBytes += content.length - valueStart + 1;
+      if (limit !== undefined && dataBytes > limit)
+        throw new SSEParserLimitError();
+      const value = decoder.decode(content.subarray(valueStart));
+      if (hasData) {
+        data += `\n${value}`;
+      } else {
+        data = value;
+        hasData = true;
+      }
+    } else if (matchField(content, fieldLen, "event")) {
+      event = decoder.decode(content.subarray(valueStart));
+    } else if (matchField(content, fieldLen, "id")) {
+      if (content.indexOf(0, valueStart) === -1) {
+        id = decoder.decode(content.subarray(valueStart));
+        idPending = true;
+      }
+    } else if (matchField(content, fieldLen, "retry")) {
+      const valueBytes = content.subarray(valueStart);
+      let retryMs = 0;
+      let valid = valueBytes.length > 0;
+      for (const byte of valueBytes) {
+        if (byte < 48 || byte > 57) {
+          valid = false;
+          break;
         }
-        break;
-      case "retry":
-        if (/^[0-9]+$/.test(value))
-          onRetry(Math.min(Number(value), 2_147_483_647));
-        break;
+        retryMs = Math.min(retryMs * 10 + (byte - 48), 2_147_483_647);
+      }
+      if (valid) onRetry(retryMs);
     }
+    return undefined;
   };
 }

@@ -24,16 +24,31 @@ const SENSITIVE_QUERY_KEYS: ReadonlySet<string> = new Set([
 const AUTHORITY_USERINFO = /^((?:[A-Za-z][A-Za-z0-9+.-]*:)?[/\\]{2})[^/\\?#]+@/;
 
 function redactQuery(query: string): string {
-  return query
-    .split("&")
-    .map((param) => {
-      const separator = param.indexOf("=");
-      const rawKey = separator < 0 ? param : param.slice(0, separator);
+  let result = "";
+  let last = 0;
+  let start = 0;
+  while (start <= query.length) {
+    const amp = query.indexOf("&", start);
+    const end = amp < 0 ? query.length : amp;
+    const sep = query.indexOf("=", start);
+    const keyEnd = sep < 0 || sep > end ? end : sep;
+    const rawKey = query.slice(start, keyEnd);
+    let key = rawKey;
+    if (rawKey.includes("%")) {
       // Match the decoded key, so a percent-encoded `%73ig` is still `sig`.
-      const key = new URLSearchParams(rawKey).keys().next().value ?? "";
-      return SENSITIVE_QUERY_KEYS.has(key) ? `${rawKey}=${REDACTED}` : param;
-    })
-    .join("&");
+      for (const decoded of new URLSearchParams(rawKey).keys()) {
+        key = decoded;
+        break;
+      }
+    }
+    if (SENSITIVE_QUERY_KEYS.has(key)) {
+      result += `${query.slice(last, keyEnd)}=${REDACTED}`;
+      last = end;
+    }
+    if (amp < 0) break;
+    start = amp + 1;
+  }
+  return last === 0 ? query : result + query.slice(last);
 }
 
 function redactUrl(url: URL): URL {
@@ -41,10 +56,12 @@ function redactUrl(url: URL): URL {
     url.username = REDACTED;
     url.password = REDACTED;
   }
-  const query = url.search.slice(1);
-  const redacted = redactQuery(query);
-  if (redacted !== query) {
-    url.search = redacted;
+  if (url.search.length > 1) {
+    const query = url.search.slice(1);
+    const redacted = redactQuery(query);
+    if (redacted !== query) {
+      url.search = redacted;
+    }
   }
   return url;
 }
@@ -70,6 +87,9 @@ function redactEndpointText(endpoint: string): string {
 // A fallback endpoint is returned as written unless redaction changes it, so a credential-free
 // absolute URL keeps its original spelling instead of the parser's normalised form.
 export function redactEndpoint(endpoint: string): string {
+  if (!endpoint.includes("@") && !endpoint.includes("?")) {
+    return endpoint;
+  }
   try {
     const parsed = new URL(endpoint);
     const before = parsed.href;
@@ -91,21 +111,14 @@ export function resolveHttpUrl(
   endpoint: string,
   baseEndpoint?: string,
 ): ResolvedUrl {
-  return resolveUrl(endpoint, baseEndpoint, (parsed) => parsed);
+  return resolveUrl(endpoint, baseEndpoint, false);
 }
 
 export function resolveWebSocketUrl(
   endpoint: string,
   baseEndpoint?: string,
 ): ResolvedUrl {
-  return resolveUrl(endpoint, baseEndpoint, (parsed) => {
-    if (parsed.protocol === "https:") {
-      parsed.protocol = "wss:";
-    } else if (parsed.protocol === "http:") {
-      parsed.protocol = "ws:";
-    }
-    return parsed;
-  });
+  return resolveUrl(endpoint, baseEndpoint, true);
 }
 
 export function serverAttributes({
@@ -121,13 +134,20 @@ export function serverAttributes({
 function resolveUrl(
   endpoint: string,
   baseEndpoint: string | undefined,
-  finalize: (parsed: URL) => URL,
+  toWebSocket: boolean,
 ): ResolvedUrl {
   if (!baseEndpoint) {
     return { url: redactEndpoint(endpoint) };
   }
   try {
-    const parsed = finalize(createResolvedRequestUrl(baseEndpoint, endpoint));
+    const parsed = createResolvedRequestUrl(baseEndpoint, endpoint);
+    if (toWebSocket) {
+      if (parsed.protocol === "https:") {
+        parsed.protocol = "wss:";
+      } else if (parsed.protocol === "http:") {
+        parsed.protocol = "ws:";
+      }
+    }
     return {
       url: redactUrl(parsed).toString(),
       serverAddress: parsed.hostname,

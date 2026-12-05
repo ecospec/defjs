@@ -606,12 +606,12 @@ async function runWebSocketCommand<
       resolveWebSocketInterceptors(clientConfig.interceptors),
     );
     // Only the caller's signal cuts the chain short. The session's own end does not.
-    const chainSignal = config?.signal ?? new AbortController().signal;
+    const callerSignal = config?.signal;
+    const runChain = () => chain(request, (req) => openSession(current, req));
     try {
-      const session = await awaitWithSignal(
-        () => chain(request, (req) => openSession(current, req)),
-        chainSignal,
-      );
+      const session = await (callerSignal
+        ? awaitWithSignal(runChain, callerSignal)
+        : runChain());
       const connection = await deliveredConnection(current, session);
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- INTENT: the published WebSocketInterceptor/WebSocketHandler types carry WebSocketSessionLike, and an interceptor may return its own session, which is delivered by identity, while the published SocketAwaitResult needs the endpoint's WebSocketSession types. Unasserted: TS2322, `WebSocketSessionLike` is not assignable to `WebSocketSession<StructOutput<TIncoming>, WebSocketOutgoingData<TOutgoing>>`. A validating adapter would replace the delivered session
       const typedSession = session as WebSocketSession<
@@ -625,7 +625,8 @@ async function runWebSocketCommand<
       // connection, a bad URL, a rejected hook) crosses unchanged, and only an unclassified throw
       // is attributed to the extension that produced it.
       const requestError =
-        resolveAbortFault(chainSignal) ?? caughtRequestFault(error);
+        (callerSignal ? resolveAbortFault(callerSignal) : undefined) ??
+        caughtRequestFault(error);
       if (current.owned !== undefined) {
         await discardOwned(current.owned, error);
       }

@@ -1,18 +1,15 @@
+import { encodeUtf8 } from "../../internal/bytes";
 import type {
-  PortClientOptions,
   PortWebSocketHandle,
   PortWebSocketHandleConstructor,
 } from "../types";
+import type { NormalizedPortClientOptions } from "./http_client";
 import type { PortMux } from "./mux";
 import {
-  DEFAULT_CHUNK_SIZE,
-  MAX_CHUNK_SIZE,
   concatChunks,
   decodeWirePayload,
-  encodeWirePayload,
   resolveWireMode,
-  sliceChunks,
-  validatePositiveInt,
+  sendWsBinaryFrames,
 } from "./protocol";
 
 const CONNECTING = 0;
@@ -20,20 +17,14 @@ const OPEN = 1;
 const CLOSING = 2;
 const CLOSED = 3;
 
-const textEncoder = new TextEncoder();
-
 function ignoreError(): void {}
 
 export function createPortWebSocketConstructor(
   mux: PortMux,
-  options?: PortClientOptions,
+  options: NormalizedPortClientOptions,
 ): PortWebSocketHandleConstructor {
-  const chunkSize = validatePositiveInt(
-    "chunkSize",
-    options?.chunkSize ?? DEFAULT_CHUNK_SIZE,
-    MAX_CHUNK_SIZE,
-  );
-  const mode = resolveWireMode(options?.mode, mux.defaultMode);
+  const { chunkSize } = options;
+  const mode = resolveWireMode(options.mode, mux.defaultMode);
 
   class PortWebSocket extends EventTarget implements PortWebSocketHandle {
     static readonly CONNECTING = CONNECTING;
@@ -201,7 +192,7 @@ export function createPortWebSocketConstructor(
           "InvalidAccessError",
         );
       }
-      if (reason !== undefined && textEncoder.encode(reason).byteLength > 123) {
+      if (reason !== undefined && encodeUtf8(reason).byteLength > 123) {
         throw new DOMException("The close reason is too long", "SyntaxError");
       }
       if (this.#readyState === CLOSING || this.#readyState === CLOSED) {
@@ -251,22 +242,14 @@ export function createPortWebSocketConstructor(
     }
 
     #sendBinary(channelId: number, bytes: Uint8Array): void {
-      const pieces = [...sliceChunks(bytes, chunkSize)];
-      const lastIndex = pieces.length - 1;
-      for (const [index, piece] of pieces.entries()) {
-        const encoded = encodeWirePayload(piece, mode);
-        mux.send(
-          {
-            v: 1,
-            id: channelId,
-            kind: "ws.send",
-            dataType: "binary",
-            data: encoded.payload,
-            done: index === lastIndex,
-          },
-          encoded.transfer,
-        );
-      }
+      sendWsBinaryFrames(
+        (frame, transfer) => mux.send(frame, transfer),
+        channelId,
+        "ws.send",
+        bytes,
+        chunkSize,
+        mode,
+      );
     }
 
     #failCorruptFrame(channelId: number): void {

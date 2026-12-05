@@ -5,7 +5,12 @@ import {
   createUndecodedHttpStatusFault,
 } from "../error";
 import { awaitWithSignal, resolveAbortFault } from "../internal/abort";
-import { parseBytesBody, readBytesText } from "../internal/bytes";
+import {
+  EMPTY_BYTES,
+  parseBytesBody,
+  readBytesText,
+  WIRE_NAMES,
+} from "../internal/bytes";
 import type { HttpResponseType } from "./http_request";
 import type { DecodedResponse, HttpMeta, HttpResponse } from "./http_response";
 import { failed, toHttpMeta } from "./http_response";
@@ -25,16 +30,11 @@ import {
   jsonMediaTypeError,
 } from "./transport/utils";
 
-const EMPTY_BYTES = new Uint8Array(0);
-
-function finishUndecoded<
+export function finishUndecoded<
   TOutput extends AnyStruct | undefined,
   TError extends AnyStruct | undefined,
->(
-  response: HttpResponse<unknown>,
-  meta: HttpMeta,
-): HttpExecuteAwaitResult<TOutput, TError> {
-  if (response.ok) {
+>(meta: HttpMeta): HttpExecuteAwaitResult<TOutput, TError> {
+  if (meta.ok) {
     return [
       null,
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unnecessary-type-assertion -- INTENT: the published RequestSuccessData<TOutput> is a conditional on the caller's generic TOutput that the runtime `!struct` check cannot narrow. Unasserted: TS2322, `undefined` is not assignable to `DeclaredBody<TOutput>`; the type-aware lint reads the deferred conditional as undefined and calls the assertion unnecessary. Typing the internal result as unknown instead fails at defineRequest's published RequestEndpoint return (TS2322)
@@ -47,22 +47,19 @@ function finishUndecoded<
   return failed(createUndecodedHttpStatusFault(meta) as Fault<TError>);
 }
 
-function finishDecoded<
+export function finishDecoded<
   TOutput extends AnyStruct | undefined,
   TError extends AnyStruct | undefined,
->(
-  response: HttpResponse<unknown>,
-  decoded: unknown,
-): HttpExecuteAwaitResult<TOutput, TError> {
+>(meta: HttpMeta, decoded: unknown): HttpExecuteAwaitResult<TOutput, TError> {
   const decodedResponse: DecodedResponse<unknown> = {
-    headers: response.headers,
-    ok: response.ok,
-    status: response.status,
-    statusText: response.statusText,
-    url: response.url,
+    headers: meta.headers,
+    ok: meta.ok,
+    status: meta.status,
+    statusText: meta.statusText,
+    url: meta.url,
     body: decoded,
   };
-  if (response.ok) {
+  if (meta.ok) {
     return [
       null,
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- INTENT: convertBody parsed `decoded` with definition.output, but the published RequestSuccessData<TOutput> is a conditional on the caller's generic TOutput. Unasserted: TS2322, `unknown` is not assignable to `DeclaredBody<TOutput>`
@@ -77,67 +74,30 @@ function finishDecoded<
   );
 }
 
-/**
- * Synchronously decodes a response returned straight from `parseFetchResponse` with no interceptor in between.
- * Avoids extra `async` Promise wrapping and redundant media-type checks when the body is already parsed.
- */
-export function decodeDirectResponse<
+export function decodeErrorFault<
   TOutput extends AnyStruct | undefined,
   TError extends AnyStruct | undefined,
 >(
-  definition: { readonly output?: TOutput; readonly error?: TError },
-  response: HttpResponse<unknown>,
-  responseType?: HttpResponseType,
-  errorResponseType?: HttpResponseType,
+  error: unknown,
+  meta: HttpMeta,
+  signal?: AbortSignal,
 ): HttpExecuteAwaitResult<TOutput, TError> {
-  const struct = response.ok ? definition.output : definition.error;
-  if (!struct) {
-    return finishUndecoded(response, toHttpMeta(response));
-  }
-
-  const representation =
-    (response.ok ? responseType : errorResponseType) ??
-    resolveInboundRepresentation(struct);
-  const contentType =
-    response.body === undefined ? getContentType(response.headers) : "";
-  if (
-    response.body === undefined &&
-    representation === "json" &&
-    !isJsonMediaType(contentType)
-  ) {
-    return failed(
-      createDecodeFault(
-        "RES_MEDIA_TYPE_INVALID",
-        jsonMediaTypeError(contentType),
-        toHttpMeta(response),
-      ),
-    );
-  }
-
-  try {
-    const raw =
-      response.body === undefined
-        ? parseBytesBody(representation, EMPTY_BYTES, contentType)
-        : response.body;
-    const decoded = parseStructValue(
-      struct,
-      raw,
-      representation === "json" ? WIRE_NAMES : undefined,
-    );
-    return finishDecoded(response, decoded);
-  } catch (error) {
-    return failed(
+  return failed(
+    (signal && resolveAbortFault(signal)) ??
       createDecodeFault(
         error instanceof StructError
           ? "RES_STRUCT_MISMATCH"
           : "RES_DECODE_FAILED",
         error,
-        toHttpMeta(response),
+        meta,
       ),
-    );
-  }
+  );
 }
 
+/**
+ * Synchronously decodes a response returned straight from `parseFetchResponse` with no interceptor in between.
+ * Avoids extra `async` Promise wrapping and redundant media-type checks when the body is already parsed.
+ */
 /**
  * Turns the response the interceptor chain settled with into the call's result tuple.
  *
@@ -145,18 +105,20 @@ export function decodeDirectResponse<
  * nothing declared for that side the body is never read, not even to fail on. A caller abort during a conversion
  * wins over the conversion's own fault.
  */
-export async function decodeResponse<
+export function decodeResponse<
   TOutput extends AnyStruct | undefined,
   TError extends AnyStruct | undefined,
 >(
   definition: { readonly output?: TOutput; readonly error?: TError },
   response: HttpResponse<unknown>,
   signal: AbortSignal,
-): Promise<HttpExecuteAwaitResult<TOutput, TError>> {
+):
+  | HttpExecuteAwaitResult<TOutput, TError>
+  | Promise<HttpExecuteAwaitResult<TOutput, TError>> {
   const struct = response.ok ? definition.output : definition.error;
 
   if (!struct) {
-    return finishUndecoded(response, toHttpMeta(response));
+    return finishUndecoded(toHttpMeta(response));
   }
 
   const representation = resolveInboundRepresentation(struct);
@@ -174,53 +136,42 @@ export async function decodeResponse<
     );
   }
 
-  let decoded: unknown;
+  const body = response.body;
+  if (body !== undefined && isBlob(body)) {
+    return awaitWithSignal(
+      () => convertBlob(struct, representation, body),
+      signal,
+    ).then(
+      (decoded) => finishDecoded<TOutput, TError>(response, decoded),
+      (error: unknown) => decodeErrorFault(error, toHttpMeta(response), signal),
+    );
+  }
+
   try {
-    decoded =
-      response.body === undefined
+    const decoded =
+      body === undefined
         ? parseStructValue(
             struct,
             parseBytesBody(representation, EMPTY_BYTES, contentType),
           )
-        : await convertBody(struct, representation, response.body, signal);
+        : convertSyncBody(struct, representation, body, signal);
+    return finishDecoded(response, decoded);
   } catch (error) {
     // A representation failure is not a struct mismatch, and a failed decode has no body.
-    return failed(
-      resolveAbortFault(signal) ??
-        createDecodeFault(
-          error instanceof StructError
-            ? "RES_STRUCT_MISMATCH"
-            : "RES_DECODE_FAILED",
-          error,
-          toHttpMeta(response),
-        ),
-    );
+    return decodeErrorFault(error, toHttpMeta(response), signal);
   }
-
-  return finishDecoded(response, decoded);
 }
-
-// A JSON body reads its wire names. One shared record saves an allocation per response: parsing only reads it.
-const WIRE_NAMES = { aliases: true };
 
 /**
  * The body as the declared struct reads it. An interceptor's body may already be text, bytes, or a parsed value;
  * the struct kind decides what it is read as.
  */
-function convertBody(
+function convertSyncBody(
   struct: AnyStruct,
   representation: HttpResponseType,
   body: unknown,
   signal: AbortSignal,
 ): unknown {
-  // Only a Blob read is asynchronous and not itself cancellable, so only it races the request signal.
-  // Every other body converts synchronously, and the caller checks cancellation right after.
-  if (isBlob(body)) {
-    return awaitWithSignal(
-      () => convertBlob(struct, representation, body),
-      signal,
-    );
-  }
   signal.throwIfAborted();
   switch (representation) {
     case "json": {

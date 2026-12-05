@@ -1,7 +1,11 @@
-import type { OperationIr } from "../ir/types.ts";
+import type {
+  OperationIr,
+  PathParamStyle,
+  QueryParamStyle,
+} from "../ir/types.ts";
 import type { OpenApiOutputFormat } from "../types.ts";
 
-type OpenApiUtilHelperId =
+export type OpenApiUtilHelperId =
   | "appendDeepObjectQuery"
   | "appendFormQuery"
   | "appendJsonQuery"
@@ -10,6 +14,24 @@ type OpenApiUtilHelperId =
   | "serializeLabelParam"
   | "serializeMatrixParam"
   | "serializeSimpleParam";
+
+export const PATH_STYLE_HELPER: {
+  readonly [K in PathParamStyle]: OpenApiUtilHelperId;
+} = {
+  simple: "serializeSimpleParam",
+  label: "serializeLabelParam",
+  matrix: "serializeMatrixParam",
+};
+
+export const QUERY_STYLE_HELPER: {
+  readonly [K in QueryParamStyle]: OpenApiUtilHelperId;
+} = {
+  form: "appendFormQuery",
+  deepObject: "appendDeepObjectQuery",
+  pipeDelimited: "appendPipeDelimitedQuery",
+  spaceDelimited: "appendSpaceDelimitedQuery",
+  json: "appendJsonQuery",
+};
 
 interface OpenApiUtilParam {
   readonly name: string;
@@ -28,6 +50,80 @@ interface OpenApiUtilFunctionSpec {
 
 function strArrayDecl(varName: string, tsMode: boolean): string {
   return tsMode ? `const ${varName}: string[] = [];` : `const ${varName} = [];`;
+}
+
+function delimitedQuerySpec(
+  name: OpenApiUtilHelperId,
+  delimiter: string,
+  defaultExplode: "true" | "false",
+): [string, OpenApiUtilFunctionSpec] {
+  return [
+    name,
+    {
+      name,
+      exported: true,
+      deps: ["appendDelimited"],
+      params: [
+        { name: "params", type: "URLSearchParams" },
+        { name: "name", type: "string" },
+        { name: "value", type: "unknown" },
+        { name: "explode", type: "boolean", defaultValue: defaultExplode },
+      ],
+      returnType: "void",
+      renderBody: () =>
+        `  appendDelimited(params, name, value, ${JSON.stringify(delimiter)}, explode);`,
+    },
+  ];
+}
+
+const VALUE_EXPLODE_PARAMS: readonly OpenApiUtilParam[] = [
+  { name: "value", type: "unknown" },
+  { name: "explode", type: "boolean", defaultValue: "false" },
+];
+
+function paramSerializerSpec(
+  name: OpenApiUtilHelperId,
+  config: {
+    readonly params: readonly OpenApiUtilParam[];
+    readonly arrayReturn: string;
+    readonly explodeEntry: string;
+    readonly recordReturn: string;
+    readonly fallback: string;
+  },
+): [string, OpenApiUtilFunctionSpec] {
+  return [
+    name,
+    {
+      name,
+      exported: true,
+      deps: ["isParamRecord", "stringifyParam"],
+      params: config.params,
+      returnType: "string",
+      renderBody: (tsMode) => `  if (Array.isArray(value)) {
+    ${strArrayDecl("items", tsMode)}
+    for (const item of value) {
+      if (item !== undefined && item !== null) {
+        items.push(stringifyParam(item));
+      }
+    }
+${config.arrayReturn}
+  }
+  if (isParamRecord(value)) {
+    ${strArrayDecl("parts", tsMode)}
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined && v !== null) {
+        if (explode) {
+          parts.push(${config.explodeEntry});
+        } else {
+          parts.push(k, stringifyParam(v));
+        }
+      }
+    }
+${config.recordReturn}
+  }
+${config.fallback}`,
+    },
+  ];
 }
 
 export const OPENAPI_UTIL_CATALOG: ReadonlyMap<
@@ -128,54 +224,9 @@ export const OPENAPI_UTIL_CATALOG: ReadonlyMap<
   params.set(name, stringifyParam(value));`,
     },
   ],
-  [
-    "appendFormQuery",
-    {
-      name: "appendFormQuery",
-      exported: true,
-      deps: ["appendDelimited"],
-      params: [
-        { name: "params", type: "URLSearchParams" },
-        { name: "name", type: "string" },
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "true" },
-      ],
-      returnType: "void",
-      renderBody: () => `  appendDelimited(params, name, value, ",", explode);`,
-    },
-  ],
-  [
-    "appendSpaceDelimitedQuery",
-    {
-      name: "appendSpaceDelimitedQuery",
-      exported: true,
-      deps: ["appendDelimited"],
-      params: [
-        { name: "params", type: "URLSearchParams" },
-        { name: "name", type: "string" },
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "false" },
-      ],
-      returnType: "void",
-      renderBody: () => `  appendDelimited(params, name, value, " ", explode);`,
-    },
-  ],
-  [
-    "appendPipeDelimitedQuery",
-    {
-      name: "appendPipeDelimitedQuery",
-      exported: true,
-      deps: ["appendDelimited"],
-      params: [
-        { name: "params", type: "URLSearchParams" },
-        { name: "name", type: "string" },
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "false" },
-      ],
-      returnType: "void",
-      renderBody: () => `  appendDelimited(params, name, value, "|", explode);`,
-    },
-  ],
+  delimitedQuerySpec("appendFormQuery", ",", "true"),
+  delimitedQuerySpec("appendSpaceDelimitedQuery", " ", "false"),
+  delimitedQuerySpec("appendPipeDelimitedQuery", "|", "false"),
   [
     "appendDeepObjectQuery",
     {
@@ -227,124 +278,38 @@ export const OPENAPI_UTIL_CATALOG: ReadonlyMap<
   }`,
     },
   ],
-  [
-    "serializeSimpleParam",
-    {
-      name: "serializeSimpleParam",
-      exported: true,
-      deps: ["isParamRecord", "stringifyParam"],
-      params: [
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "false" },
-      ],
-      returnType: "string",
-      renderBody: (tsMode) => `  if (Array.isArray(value)) {
-    ${strArrayDecl("items", tsMode)}
-    for (const item of value) {
-      if (item !== undefined && item !== null) {
-        items.push(stringifyParam(item));
-      }
-    }
-    return items.join(",");
-  }
-  if (isParamRecord(value)) {
-    ${strArrayDecl("parts", tsMode)}
-    for (const [k, v] of Object.entries(value)) {
-      if (v !== undefined && v !== null) {
-        if (explode) {
-          parts.push(\`\${k}=\${stringifyParam(v)}\`);
-        } else {
-          parts.push(k, stringifyParam(v));
-        }
-      }
-    }
-    return parts.join(",");
-  }
-  return stringifyParam(value);`,
-    },
-  ],
-  [
-    "serializeLabelParam",
-    {
-      name: "serializeLabelParam",
-      exported: true,
-      deps: ["isParamRecord", "stringifyParam"],
-      params: [
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "false" },
-      ],
-      returnType: "string",
-      renderBody: (tsMode) => `  if (Array.isArray(value)) {
-    ${strArrayDecl("items", tsMode)}
-    for (const item of value) {
-      if (item !== undefined && item !== null) {
-        items.push(stringifyParam(item));
-      }
-    }
-    return items.length > 0 ? \`.\${items.join(explode ? "." : ",")}\` : ".";
-  }
-  if (isParamRecord(value)) {
-    ${strArrayDecl("parts", tsMode)}
-    for (const [k, v] of Object.entries(value)) {
-      if (v !== undefined && v !== null) {
-        if (explode) {
-          parts.push(\`\${k}=\${stringifyParam(v)}\`);
-        } else {
-          parts.push(k, stringifyParam(v));
-        }
-      }
-    }
-    return parts.length > 0 ? \`.\${parts.join(explode ? "." : ",")}\` : ".";
-  }
-  return \`.\${stringifyParam(value)}\`;`,
-    },
-  ],
-  [
-    "serializeMatrixParam",
-    {
-      name: "serializeMatrixParam",
-      exported: true,
-      deps: ["isParamRecord", "stringifyParam"],
-      params: [
-        { name: "name", type: "string" },
-        { name: "value", type: "unknown" },
-        { name: "explode", type: "boolean", defaultValue: "false" },
-      ],
-      returnType: "string",
-      renderBody: (tsMode) => `  if (Array.isArray(value)) {
-    ${strArrayDecl("items", tsMode)}
-    for (const item of value) {
-      if (item !== undefined && item !== null) {
-        items.push(stringifyParam(item));
-      }
-    }
-    if (items.length === 0) {
+  paramSerializerSpec("serializeSimpleParam", {
+    params: VALUE_EXPLODE_PARAMS,
+    arrayReturn: '    return items.join(",");',
+    explodeEntry: "`${k}=${stringifyParam(v)}`",
+    recordReturn: '    return parts.join(",");',
+    fallback: "  return stringifyParam(value);",
+  }),
+  paramSerializerSpec("serializeLabelParam", {
+    params: VALUE_EXPLODE_PARAMS,
+    arrayReturn:
+      '    return items.length > 0 ? `.${items.join(explode ? "." : ",")}` : ".";',
+    explodeEntry: "`${k}=${stringifyParam(v)}`",
+    recordReturn:
+      '    return parts.length > 0 ? `.${parts.join(explode ? "." : ",")}` : ".";',
+    fallback: "  return `.${stringifyParam(value)}`;",
+  }),
+  paramSerializerSpec("serializeMatrixParam", {
+    params: [{ name: "name", type: "string" }, ...VALUE_EXPLODE_PARAMS],
+    arrayReturn: `    if (items.length === 0) {
       return \`;\${name}\`;
     }
     return explode
       ? items.map((item) => \`;\${name}=\${item}\`).join("")
-      : \`;\${name}=\${items.join(",")}\`;
-  }
-  if (isParamRecord(value)) {
-    ${strArrayDecl("parts", tsMode)}
-    for (const [k, v] of Object.entries(value)) {
-      if (v !== undefined && v !== null) {
-        if (explode) {
-          parts.push(\`;\${k}=\${stringifyParam(v)}\`);
-        } else {
-          parts.push(k, stringifyParam(v));
-        }
-      }
-    }
-    if (parts.length === 0) {
+      : \`;\${name}=\${items.join(",")}\`;`,
+    explodeEntry: "`;${k}=${stringifyParam(v)}`",
+    recordReturn: `    if (parts.length === 0) {
       return \`;\${name}\`;
     }
-    return explode ? parts.join("") : \`;\${name}=\${parts.join(",")}\`;
-  }
-  const str = stringifyParam(value);
+    return explode ? parts.join("") : \`;\${name}=\${parts.join(",")}\`;`,
+    fallback: `  const str = stringifyParam(value);
   return str === "" ? \`;\${name}\` : \`;\${name}=\${str}\`;`,
-    },
-  ],
+  }),
 ]);
 
 export function resolveUtilFunctionClosure(
@@ -373,14 +338,10 @@ export function resolveUtilFunctionClosure(
 }
 
 function formatUtilParam(param: OpenApiUtilParam, tsMode: boolean): string {
-  if (!tsMode) {
-    return param.defaultValue !== undefined
-      ? `${param.name} = ${param.defaultValue}`
-      : param.name;
+  if (param.defaultValue !== undefined) {
+    return `${param.name} = ${param.defaultValue}`;
   }
-  return param.defaultValue !== undefined
-    ? `${param.name} = ${param.defaultValue}`
-    : `${param.name}: ${param.type}`;
+  return tsMode ? `${param.name}: ${param.type}` : param.name;
 }
 
 function renderUtilFunction(
@@ -404,38 +365,12 @@ function collectOperationUtilHelpers(
   }
   for (const p of op.builder.pathParams) {
     if (p.needsSerializer) {
-      switch (p.style) {
-        case "label":
-          target.add("serializeLabelParam");
-          break;
-        case "matrix":
-          target.add("serializeMatrixParam");
-          break;
-        default:
-          target.add("serializeSimpleParam");
-          break;
-      }
+      target.add(PATH_STYLE_HELPER[p.style]);
     }
   }
   if (op.builder.customQueryFields !== undefined) {
     for (const q of op.builder.customQueryFields) {
-      switch (q.style) {
-        case "deepObject":
-          target.add("appendDeepObjectQuery");
-          break;
-        case "pipeDelimited":
-          target.add("appendPipeDelimitedQuery");
-          break;
-        case "spaceDelimited":
-          target.add("appendSpaceDelimitedQuery");
-          break;
-        case "json":
-          target.add("appendJsonQuery");
-          break;
-        default:
-          target.add("appendFormQuery");
-          break;
-      }
+      target.add(QUERY_STYLE_HELPER[q.style]);
     }
   }
   for (const h of op.builder.headers) {

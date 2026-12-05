@@ -49,8 +49,8 @@ export function createPortHTTPHandle(
   port: PortLike,
   options?: PortClientOptions,
 ): FetchHandle {
-  normalizeClientOptions(options);
-  return createPortFetch(getPortMux(port), options);
+  const normalized = normalizeClientOptions(options);
+  return createPortFetch(getPortMux(port), normalized);
 }
 
 /**
@@ -65,8 +65,7 @@ export function createPortSSEHandle(
   port: PortLike,
   options?: PortClientOptions,
 ): FetchHandle {
-  normalizeClientOptions(options);
-  return createPortFetch(getPortMux(port), options);
+  return createPortHTTPHandle(port, options);
 }
 
 /**
@@ -81,6 +80,6 @@ export function createPortWebSocketHandle(
   port: PortLike,
   options?: PortClientOptions,
 ): PortWebSocketHandleConstructor {
-  normalizeClientOptions(options);
-  return createPortWebSocketConstructor(getPortMux(port), options);
+  const normalized = normalizeClientOptions(options);
+  return createPortWebSocketConstructor(getPortMux(port), normalized);
 }

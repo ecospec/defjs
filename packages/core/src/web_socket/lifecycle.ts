@@ -4,11 +4,12 @@ import type { PreflightFault } from "../error";
 import { createNetworkFault, createPreflightFault } from "../error";
 import type { WebSocketSessionLike } from "../interceptor/interceptor";
 import { awaitWithSignal } from "../internal/abort";
+import { networkDoneInfo } from "../internal/attempt_outcome";
 import { computeReconnectDelay, wait } from "../internal/backoff";
 import type { RetryPolicy } from "../internal/retry";
 import { retryStep } from "../internal/retry";
 import type { AttemptOutcome } from "./attempt";
-import { doneInfoForNetworkCause, openSocket, runAttempt } from "./attempt";
+import { openSocket, runAttempt } from "./attempt";
 import type { Session, SessionConfig } from "./session";
 import {
   createSession,
@@ -54,7 +55,7 @@ async function run(session: Session): Promise<void> {
       // A constructor that threw is a local build failure, deterministic like a refused request in HTTP and
       // SSE: retrying it would only wait out the backoff, and the retry function is not asked.
       const { cause } = opened;
-      report(session, doneInfoForNetworkCause(cause));
+      report(session, networkDoneInfo(cause));
       finishWithFault(
         session,
         toErrorInfo(

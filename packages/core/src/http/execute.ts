@@ -1,44 +1,69 @@
+import { isDefaultPickFirstBalancer } from "../balancer/pick_first_default";
 import { isOffline, pickEndpoint } from "../balancer/runtime";
 import { retryBudgetFor } from "../balancer/retry_budget";
 import type { Client } from "../client/client";
 import { CLIENT } from "../client/client";
-import type { ClientConfig } from "../client/config";
+import {
+  resolvePlatformFetch,
+  type ClientConfig,
+  type FetchHandle,
+} from "../client/config";
 import type { AnyFault, PreflightFault } from "../error";
-import { createPreflightFault } from "../error";
-import { makeChain, resolveHttpInterceptors } from "../interceptor/interceptor";
+import { createDecodeFault, createPreflightFault } from "../error";
+import {
+  hasHttpInterceptors,
+  makeChain,
+  resolveHttpInterceptors,
+} from "../interceptor/interceptor";
 import {
   awaitWithSignal,
   resolveAbortedFault,
   resolveAbortFault,
 } from "../internal/abort";
-import { computeReconnectDelay, wait } from "../internal/backoff";
+import { wait } from "../internal/backoff";
+import { WIRE_NAMES } from "../internal/bytes";
 import { generateCorrelationId } from "../internal/correlation_id";
 import type { EndpointInput } from "../internal/endpoint_input";
+import { discardResponseBody } from "../internal/fetch";
 import type { HttpRequest, HttpResponseType } from "./http_request";
-import type { HttpResponse } from "./http_response";
+import type { HttpMeta, HttpResponse } from "./http_response";
 import { failed } from "./http_response";
 import { resolveInboundRepresentation } from "../internal/inbound_representation";
+import {
+  materializeOutboundRequest,
+  runOutboundBuilder,
+  type MaterializedRequest,
+} from "../internal/outbound_request";
 import { preflight, preflightDirect } from "../internal/preflight";
 import type { RetryPolicy } from "../internal/retry";
 import {
+  computeAttemptRetryDelay,
   isRetryMethod,
+  readRetryAfterDelayMs,
   resolveRetryPolicy,
   retryStep,
 } from "../internal/retry";
 import {
-  computeRetryAfterDelay,
-  parseRetryAfter,
-} from "../internal/retry_after";
-import { statusOutcome } from "../internal/attempt_outcome";
-import { RequestUrlError, type CompiledPathTemplate } from "../internal/url";
+  createResolvedRequestUrl,
+  fillCompiledPath,
+  RequestUrlError,
+  resolveDirectQueryString,
+  type CompiledPathTemplate,
+} from "../internal/url";
 import type { AnyStruct } from "../struct";
-import { decodeDirectResponse, decodeResponse } from "./decode";
+import { parseStructValue } from "../struct/parse";
+import {
+  decodeErrorFault,
+  decodeResponse,
+  finishDecoded,
+  finishUndecoded,
+} from "./decode";
 import type {
   HttpExecuteAwaitResult,
   HttpExecuteOptions,
   RequestDefinition,
 } from "./http";
-import { buildDirectHttpRequest, prepareHttpRequest } from "./request";
+import { prepareHttpRequest } from "./request";
 import type { Attempt } from "./send";
 import {
   abortSends,
@@ -47,12 +72,18 @@ import {
   hasSettleableSends,
   isSending,
   NOT_ATTEMPTED,
-  resolveFailureInfo,
   send,
   transportFault,
 } from "./send";
-import { fetchHandlerWithLifecycle } from "./transport/fetch";
+import { GET_ACCEPT_INIT } from "./transport/fetch";
 import { isReadableStreamBody } from "./transport/fetch_init";
+import {
+  getContentType,
+  isJsonMediaType,
+  jsonMediaTypeError,
+} from "./transport/utils";
+
+const EMPTY_BUILT: MaterializedRequest = {};
 
 type HttpExecutionDefinition<
   TInput extends AnyStruct | undefined,
@@ -89,13 +120,6 @@ interface AttemptResult<
   readonly retry: RetryFacts | undefined;
 }
 
-interface DirectRetryState {
-  readonly policy: RetryPolicy;
-  readonly attempt: number;
-  unselected: boolean;
-  facts: RetryFacts | undefined;
-}
-
 function unwrapAttemptResult<
   TOutput extends AnyStruct | undefined,
   TError extends AnyStruct | undefined,
@@ -118,14 +142,31 @@ export function executeHttp<
   const clientConfig = client[CLIENT].config;
   const options = client[CLIENT].options;
   const policy = resolveRetryPolicy(options?.retry ?? clientConfig.retry);
-  const direct =
-    clientConfig.interceptors.length === 0 &&
-    options?.signal === undefined &&
-    clientConfig.finalizeHeaders === undefined;
   // PERF: no policy means one attempt: no loop, no budget, no signal for the waits.
   if (policy === undefined) {
-    if (direct) {
-      return runDirectHttp(clientConfig, definition, input, options);
+    if (
+      options === undefined &&
+      clientConfig.endpoints.length === 1 &&
+      isDefaultPickFirstBalancer(clientConfig.balancer) &&
+      !hasHttpInterceptors(clientConfig.interceptors) &&
+      clientConfig.finalizeHeaders === undefined &&
+      clientConfig.headers === undefined &&
+      !clientConfig.withCredentials &&
+      definition.method === "GET" &&
+      definition.output !== undefined &&
+      definition.error === undefined &&
+      resolveInboundRepresentation(definition.output) === "json"
+    ) {
+      const platformFetch = resolvePlatformFetch(clientConfig.http.handle);
+      if (platformFetch !== undefined) {
+        return runFastPlatformGetJson(
+          platformFetch,
+          clientConfig,
+          definition,
+          definition.output,
+          input,
+        );
+      }
     }
     return attemptHttpGuarded(
       clientConfig,
@@ -133,19 +174,122 @@ export function executeHttp<
       input,
       options,
       undefined,
-      generateCorrelationId(),
+      clientConfig.interceptors.length > 0
+        ? generateCorrelationId()
+        : undefined,
       0,
     ).then(unwrapAttemptResult);
   }
 
-  return executeHttpWithRetry(
-    clientConfig,
-    definition,
-    input,
-    options,
-    policy,
-    direct,
-  );
+  return executeHttpWithRetry(clientConfig, definition, input, options, policy);
+}
+
+/** 2-await fast path for single-endpoint default GET + JSON calls on untouched platform fetch. */
+async function runFastPlatformGetJson<
+  TInput extends AnyStruct | undefined,
+  TOutput extends AnyStruct | undefined,
+  TError extends AnyStruct | undefined,
+>(
+  fetchImpl: FetchHandle,
+  clientConfig: ClientConfig,
+  definition: HttpExecutionDefinition<TInput, TOutput, TError>,
+  outputStruct: AnyStruct,
+  input: EndpointInput<TInput> | undefined,
+): Promise<HttpExecuteAwaitResult<TOutput, TError>> {
+  const scope = preflightDirect(definition.input, input);
+  if (scope instanceof Error) {
+    return failed(scope);
+  }
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: caller verified `endpoints.length === 1`; avoids pickEndpoint allocations on single-endpoint default clients.
+  const baseEndpoint = clientConfig.endpoints[0] as string;
+
+  let url: URL;
+  try {
+    const built =
+      definition.builder === undefined
+        ? EMPTY_BUILT
+        : materializeOutboundRequest(
+            runOutboundBuilder(scope.input, definition.builder),
+            "http",
+            scope.guides,
+          );
+    if (built.body !== undefined || built.headers !== undefined) {
+      return (
+        await attemptHttpGuarded(
+          clientConfig,
+          definition,
+          input,
+          undefined,
+          undefined,
+          undefined,
+          0,
+        )
+      ).result;
+    }
+    const search = resolveDirectQueryString(
+      built.query,
+      clientConfig.querySerializer,
+    );
+    const pathStr = fillCompiledPath(
+      definition.path,
+      definition.pathTemplate,
+      built.params,
+    );
+    url = createResolvedRequestUrl(baseEndpoint, pathStr, search);
+    if (url.username !== "" || url.password !== "") {
+      throw new TypeError("The URL must not include credentials");
+    }
+  } catch (error) {
+    return failed(createPreflightFault("REQ_BUILD_FAILED", error));
+  }
+
+  let raw: Response;
+  try {
+    raw = await fetchImpl(url, GET_ACCEPT_INIT);
+  } catch (error) {
+    return failed(transportFault(error));
+  }
+
+  const status = raw.status;
+  const ok = status >= 200 && status < 300;
+  const meta: HttpMeta = {
+    headers: raw.headers,
+    ok,
+    status,
+    statusText: raw.statusText,
+    url: raw.url,
+  };
+  if (!ok) {
+    discardResponseBody(raw);
+    return finishUndecoded(meta);
+  }
+  const contentType = getContentType(raw.headers);
+  if (!isJsonMediaType(contentType)) {
+    discardResponseBody(raw);
+    return failed(
+      createDecodeFault(
+        "RES_MEDIA_TYPE_INVALID",
+        jsonMediaTypeError(contentType),
+        meta,
+      ),
+    );
+  }
+  let text: string;
+  try {
+    text = await raw.text();
+  } catch (error) {
+    return failed(createPreflightFault("NET_BODY_INCOMPLETE", error, meta));
+  }
+  try {
+    const decoded: unknown = parseStructValue(
+      outputStruct,
+      JSON.parse(text),
+      WIRE_NAMES,
+    );
+    return finishDecoded(meta, decoded);
+  } catch (error) {
+    return decodeErrorFault(error, meta);
+  }
 }
 
 async function executeHttpWithRetry<
@@ -158,45 +302,24 @@ async function executeHttpWithRetry<
   input: EndpointInput<TInput> | undefined,
   options: HttpExecuteOptions | undefined,
   policy: RetryPolicy,
-  direct: boolean,
 ): Promise<HttpExecuteAwaitResult<TOutput, TError>> {
-  const correlationId = direct ? undefined : generateCorrelationId();
+  const correlationId = hasHttpInterceptors(clientConfig.interceptors)
+    ? generateCorrelationId()
+    : undefined;
   const budget = retryBudgetFor(clientConfig);
   budget.deposit();
   const signal = options?.signal ?? new AbortController().signal;
   let previous: HttpExecuteAwaitResult<TOutput, TError> | undefined;
   for (let retried = 0; ; retried++) {
-    let attempt: AttemptResult<TOutput, TError>;
-    if (direct && policy.attemptTimeoutMs === undefined) {
-      const retryState: DirectRetryState = {
-        policy,
-        attempt: retried,
-        unselected: false,
-        facts: undefined,
-      };
-      const result = await runDirectHttp(
-        clientConfig,
-        definition,
-        input,
-        options,
-        retryState,
-      );
-      attempt = {
-        result,
-        unselected: retryState.unselected,
-        retry: retryState.facts,
-      };
-    } else {
-      attempt = await attemptHttpGuarded(
-        clientConfig,
-        definition,
-        input,
-        options,
-        policy,
-        correlationId,
-        retried,
-      );
-    }
+    const attempt = await attemptHttpGuarded(
+      clientConfig,
+      definition,
+      input,
+      options,
+      policy,
+      correlationId,
+      retried,
+    );
     // A retry that could not use any endpoint has nothing new to report; the attempt that failed is the outcome.
     if (previous !== undefined && attempt.unselected) return previous;
     previous = attempt.result;
@@ -227,14 +350,11 @@ async function executeHttpWithRetry<
       return step === "stop" ? attempt.result : failed(step);
     }
     if (!budget.tryWithdraw()) return attempt.result;
-    const delay =
-      facts.retryAfterMs !== undefined
-        ? computeRetryAfterDelay(
-            facts.retryAfterMs,
-            policy.jitter,
-            policy.maxRetryAfterMs,
-          )
-        : computeReconnectDelay(policy, retried + 1);
+    const delay = computeAttemptRetryDelay(
+      policy,
+      retried + 1,
+      facts.retryAfterMs,
+    );
     if (delay > 0) {
       try {
         await wait(delay, signal);
@@ -336,157 +456,6 @@ async function attemptHttpGuarded<
   }
 }
 
-/** Direct single-send HTTP execution bypassing chain allocation, abort listeners, duplicate URL parsing, and extra microtasks. */
-async function runDirectHttp<
-  TInput extends AnyStruct | undefined,
-  TOutput extends AnyStruct | undefined,
-  TError extends AnyStruct | undefined,
->(
-  clientConfig: ClientConfig,
-  definition: HttpExecutionDefinition<TInput, TOutput, TError>,
-  input: EndpointInput<TInput> | undefined,
-  options: HttpExecuteOptions | undefined,
-  retryState?: DirectRetryState,
-): Promise<HttpExecuteAwaitResult<TOutput, TError>> {
-  const scope = preflightDirect(definition.input, input);
-  if (scope instanceof Error) {
-    return failed(scope);
-  }
-  const responseType = definition.output
-    ? resolveInboundRepresentation(definition.output)
-    : undefined;
-  const errorResponseType = definition.error
-    ? resolveInboundRepresentation(definition.error)
-    : undefined;
-
-  const picked = pickEndpoint(clientConfig.balancer, {
-    endpoints: clientConfig.endpoints,
-    meta: definition.meta,
-  });
-  if (picked[0] !== null) {
-    if (retryState !== undefined) {
-      retryState.unselected = true;
-    }
-    return failed(picked[0]);
-  }
-  const endpoint = picked[1];
-  let started = false;
-  let streamed = false;
-  let replayable = true;
-  let bodyFailed = false;
-  let info = NOT_ATTEMPTED;
-  let method = definition.method;
-  const methods: string[] = [];
-
-  try {
-    let request: HttpRequest;
-    let url: URL;
-    try {
-      ({ request, url } = buildDirectHttpRequest(
-        definition.method,
-        definition.path,
-        definition.pathTemplate,
-        scope.input,
-        definition.builder,
-        {
-          baseEndpoint: endpoint.endpoint,
-          defaultHeaders: clientConfig.headers,
-          downloadProgress: options?.onDownloadProgress,
-          inputGuides: scope.guides,
-          errorResponseType,
-          meta: definition.meta,
-          querySerializer: clientConfig.querySerializer,
-          responseType,
-          retryAttempt: retryState?.attempt ?? 0,
-          uploadProgress: options?.onUploadProgress,
-          withCredentials: clientConfig.withCredentials,
-        },
-      ));
-    } catch (error) {
-      if (retryState !== undefined) {
-        retryState.unselected = error instanceof RequestUrlError;
-      }
-      return failed(createPreflightFault("REQ_BUILD_FAILED", error));
-    }
-
-    let uploadController: AbortController | undefined;
-    if (isReadableStreamBody(request.body)) {
-      replayable = false;
-      uploadController = new AbortController();
-      request.signal = uploadController.signal;
-    }
-
-    let result: HttpExecuteAwaitResult<TOutput, TError>;
-    try {
-      let response: HttpResponse<unknown>;
-      try {
-        response = await fetchHandlerWithLifecycle(
-          request,
-          clientConfig.http.handle,
-          {
-            url,
-            ownedHeaders: true,
-            start(isStreamed) {
-              started = true;
-              streamed = isStreamed;
-              methods.push(request.method);
-              method = request.method;
-              endpoint.start();
-            },
-            response(raw) {
-              endpoint.end({
-                attempted: true,
-                status: raw.status,
-                code: statusOutcome(raw.status),
-              });
-            },
-            bodyFailed() {
-              bodyFailed = true;
-            },
-          },
-        );
-      } finally {
-        if (uploadController !== undefined && !bodyFailed) {
-          uploadController.abort(new Error("HTTP interceptor chain settled"));
-        }
-      }
-      info = {
-        attempted: true,
-        status: response.status,
-        code: statusOutcome(response.status),
-      };
-      result = decodeDirectResponse(
-        definition,
-        response,
-        responseType,
-        errorResponseType,
-      );
-    } catch (error) {
-      info = resolveFailureInfo(error, started, streamed);
-      endpoint.end(info);
-      result = failed(transportFault(error));
-    }
-
-    if (retryState !== undefined) {
-      retryState.facts = retryFacts(
-        {
-          endpoint,
-          info,
-          method,
-          methods,
-          replayable,
-          timedOut: false,
-        },
-        result[0],
-        retryState.policy,
-      );
-    }
-    return result;
-  } finally {
-    endpoint.done(info);
-  }
-}
-
 /** The request, or the fault that ends the attempt: a builder or URL failure, or a cancellation. */
 function buildRequest(
   attempt: Attempt,
@@ -562,10 +531,13 @@ async function runChain<
   };
   let response: HttpResponse<unknown>;
   try {
-    const chain = makeChain(resolveHttpInterceptors(clientConfig.interceptors));
+    const interceptors = resolveHttpInterceptors(clientConfig.interceptors);
     // A signal that is already aborted fires nothing here; each send checks it when it starts.
     signal.addEventListener("abort", onAbort, { once: true });
-    const chainPromise = chain(request, (next) => send(attempt, next));
+    const chainPromise =
+      interceptors.length === 0
+        ? send(attempt, request)
+        : makeChain(interceptors)(request, (next) => send(attempt, next));
     void chainPromise.catch(() => undefined);
     response = await awaitWithSignal(() => chainPromise, signal);
   } catch (error) {
@@ -642,9 +614,7 @@ function retryFacts(
     status = info.status;
     retryable = policy.statusCodes.includes(info.status);
     headers = fault.response.headers;
-    if (policy.retryAfter && (info.status === 429 || info.status === 503)) {
-      retryAfterMs = parseRetryAfter(headers.get("retry-after"));
-    }
+    retryAfterMs = readRetryAfterDelayMs(policy, info.status, headers);
   } else {
     return undefined;
   }

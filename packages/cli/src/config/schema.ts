@@ -10,14 +10,12 @@ export const DEFAULT_CONFIG_FILES = [
   "defjs.config.js",
 ] as const;
 
-function createDefjsConfigSchema() {
-  return object({
-    openapi: optional(createOpenApiConfigSchema()),
-  });
-}
+const DEFJS_CONFIG_SCHEMA = object({
+  openapi: optional(createOpenApiConfigSchema()),
+});
 
 export function parseDefjsConfig(raw: unknown): DefjsConfig {
-  const parsed = safeParse(createDefjsConfigSchema(), raw);
+  const parsed = safeParse(DEFJS_CONFIG_SCHEMA, raw);
   if (!parsed.success) {
     const issue = parsed.issues[0];
     const dotPath = getDotPath(issue);

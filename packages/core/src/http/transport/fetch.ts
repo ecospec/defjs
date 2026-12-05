@@ -7,13 +7,17 @@ import {
 import { isAbortCause, isTimeoutCause } from "../../error/cause";
 import { awaitWithSignal, resolveAbortCause } from "../../internal/abort";
 import { concatChunks, parseBytesBody } from "../../internal/bytes";
-import { fetchWithSignal, NULL_BODY_STATUSES } from "../../internal/fetch";
+import {
+  cancelLateResponseBody,
+  discardBody,
+  fetchWithSignal,
+  NULL_BODY_STATUSES,
+} from "../../internal/fetch";
 import type { HttpProgressFn, HttpRequest } from "../http_request";
 import type { HttpMeta, HttpResponse } from "../http_response";
 import { makeResponse } from "../http_response";
-import { isFormData } from "../../internal/type_guards";
 import { resolveRequestUrl } from "../../internal/url";
-import { applyRequestContentType, resolveEffectiveContentType } from "./body";
+import { applyRequestContentType } from "./body";
 import { BodyFailure, isBodyFailure } from "./body_failure";
 import { createFetchInitBase, isReadableStreamBody } from "./fetch_init";
 import {
@@ -27,9 +31,9 @@ const DEFAULT_ACCEPT = "application/json, text/plain, */*";
 const DEFAULT_ACCEPT_HEADERS = Object.freeze<Record<string, string>>({
   Accept: DEFAULT_ACCEPT,
 });
-const DEFAULT_JSON_HEADERS = Object.freeze<Record<string, string>>({
-  Accept: DEFAULT_ACCEPT,
-  "Content-Type": "application/json",
+export const GET_ACCEPT_INIT: RequestInit = Object.freeze({
+  headers: DEFAULT_ACCEPT_HEADERS,
+  method: "GET",
 });
 
 /**
@@ -137,13 +141,6 @@ function cancelWrappedUploadBody(
   }
 }
 
-function cancelLateResponseBody(
-  body: ReadableStream<Uint8Array>,
-  signal: AbortSignal,
-): void {
-  void body.cancel(signal.reason).catch(() => undefined);
-}
-
 const FORBIDDEN_METHODS: ReadonlySet<string> = new Set([
   "CONNECT",
   "TRACE",
@@ -152,20 +149,16 @@ const FORBIDDEN_METHODS: ReadonlySet<string> = new Set([
 
 const METHOD_TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 
-/**
- * The Request constructor throws a TypeError, before any network activity, for a method that is not a token or is forbidden,
- * a GET/HEAD body, and a URL with credentials (Fetch, "new Request"); `fetch()` rejects with that exception as is. Checking
- * here keeps these apart from a network failure. Bun's Request accepts all of them, so the answer does not depend on the runtime.
- */
 function assertRequestShape(request: HttpRequest, url: URL): void {
-  const method = request.method.toUpperCase();
+  const { method } = request;
+  const upper = method.toUpperCase();
   let reason: string | undefined;
-  if (!METHOD_TOKEN.test(request.method)) {
-    reason = `${JSON.stringify(request.method)} is not a valid method`;
-  } else if (FORBIDDEN_METHODS.has(method)) {
-    reason = `${request.method} is a forbidden method`;
+  if (!METHOD_TOKEN.test(method)) {
+    reason = `${JSON.stringify(method)} is not a valid method`;
+  } else if (FORBIDDEN_METHODS.has(upper)) {
+    reason = `${method} is a forbidden method`;
   } else if (
-    (method === "GET" || method === "HEAD") &&
+    (upper === "GET" || upper === "HEAD") &&
     request.body !== undefined
   ) {
     reason = "GET/HEAD requests cannot have a body";
@@ -194,47 +187,30 @@ export function createFetchRequestInit(
   request: HttpRequest,
   url: URL,
   onBodyFailed?: () => void,
-  ownedHeaders?: boolean,
 ): RequestInit & { duplex?: "half" } {
   const uploadProgress = request.uploadProgress;
-  let headers: Headers | Readonly<Record<string, string>> | undefined;
-  let wrapReadableStreamBody:
-    | ((body: ReadableStream<Uint8Array>) => ReadableStream<Uint8Array>)
-    | undefined;
-  if (ownedHeaders && request.headers === undefined) {
-    if (request.body === undefined || isFormData(request.body)) {
-      headers = DEFAULT_ACCEPT_HEADERS;
-    } else if (resolveEffectiveContentType(request) === "application/json") {
-      headers = DEFAULT_JSON_HEADERS;
+  const headers = new Headers(request.headers);
+  applyBodyContentType(request, headers);
+  if (request.finalizeHeaders) {
+    try {
+      request.finalizeHeaders(request, headers, new URL(url));
+    } catch (error) {
+      throw isAbortCause(error) || isTimeoutCause(error)
+        ? error
+        : new BodyFailure("EXT_HOOK_FAILED", error, undefined);
     }
   }
-  if (headers === undefined) {
-    const mutableHeaders =
-      ownedHeaders && request.headers !== undefined
-        ? request.headers
-        : new Headers(request.headers);
-    applyBodyContentType(request, mutableHeaders);
-    if (request.finalizeHeaders) {
-      try {
-        request.finalizeHeaders(request, mutableHeaders, new URL(url));
-      } catch (error) {
-        throw isAbortCause(error) || isTimeoutCause(error)
-          ? error
-          : new BodyFailure("EXT_HOOK_FAILED", error, undefined);
-      }
-    }
-    headers = mutableHeaders;
-    if (uploadProgress || onBodyFailed) {
-      wrapReadableStreamBody = (body) =>
-        wrapUploadStream(
-          body,
-          uploadProgress,
-          getContentLength(mutableHeaders),
-          request.signal,
-          onBodyFailed,
-        );
-    }
-  }
+  const wrapReadableStreamBody =
+    uploadProgress || onBodyFailed
+      ? (body: ReadableStream<Uint8Array>) =>
+          wrapUploadStream(
+            body,
+            uploadProgress,
+            getContentLength(headers),
+            request.signal,
+            onBodyFailed,
+          )
+      : undefined;
 
   return createFetchInitBase(request, {
     defaultAccept: DEFAULT_ACCEPT,
@@ -242,11 +218,6 @@ export function createFetchRequestInit(
     signal: request.signal,
     wrapReadableStreamBody,
   });
-}
-
-/** Release a body we will not read, ignoring a cancellation the provider refuses. */
-function discardBody(body: ReadableStream<Uint8Array>): void {
-  void body.cancel().catch(() => undefined);
 }
 
 /**
@@ -448,7 +419,7 @@ async function parseFetchResponse(
  */
 export function fetchHandler(
   httpRequest: HttpRequest,
-  fetchImpl: FetchHandle = resolveGlobalFetch(),
+  fetchImpl: FetchHandle = DEFAULT_FETCH,
 ): Promise<HttpResponse<unknown>> {
   return fetchHandlerWithLifecycle(httpRequest, fetchImpl);
 }
@@ -456,8 +427,6 @@ export function fetchHandler(
 export type FetchLifecycle = {
   /** The request URL, resolved once by the caller. */
   url: URL;
-  /** Whether `request.headers` is a newly created container owned exclusively by this transport call. */
-  ownedHeaders?: boolean;
   /** `streamedBody` is true when `fetch` is handed a caller-supplied `ReadableStream`. */
   start: (streamedBody: boolean) => void;
   response: (response: Response) => void;
@@ -466,7 +435,7 @@ export type FetchLifecycle = {
 };
 
 /** Internal raw Fetch boundary used for per-attempt timing. */
-export function fetchHandlerWithLifecycle(
+export async function fetchHandlerWithLifecycle(
   httpRequest: HttpRequest,
   fetchImpl: FetchHandle,
   lifecycle?: FetchLifecycle,
@@ -536,12 +505,7 @@ async function sendFetchRequest(
     const streamedBody = isReadableStreamBody(httpRequest.body);
     url = lifecycle?.url ?? resolveRequestUrl(httpRequest);
     assertRequestShape(httpRequest, url);
-    init = createFetchRequestInit(
-      httpRequest,
-      url,
-      lifecycle?.bodyFailed,
-      lifecycle?.ownedHeaders,
-    );
+    init = createFetchRequestInit(httpRequest, url, lifecycle?.bodyFailed);
     // PERF: fetch(url, init) builds the Request itself, so building one here would only do that work twice.
     // Any other handle is given the Request.
     if (!platform) {
@@ -568,9 +532,12 @@ async function sendFetchRequest(
   }
 
   lifecycle?.response(response);
+  if (!abortSignal) {
+    return parseFetchResponse(httpRequest, response, url.href, platform);
+  }
   try {
     return await parseFetchResponse(httpRequest, response, url.href, platform);
   } catch (error) {
-    throw (abortSignal && resolveAbortCause(abortSignal)) ?? error;
+    throw resolveAbortCause(abortSignal) ?? error;
   }
 }

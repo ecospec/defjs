@@ -30,11 +30,6 @@ export const RESERVED_SCHEMA_NAMES = [
   "NonNullable",
 ] as const;
 
-interface LowerState {
-  readonly schema: SchemaNode;
-  readonly references: ReadonlySet<string>;
-}
-
 const VALIDATION_KEYWORDS = [
   "minLength",
   "maxLength",
@@ -251,8 +246,7 @@ export class SchemaRegistry {
   }
 
   lowerSchema(raw: unknown, context: SchemaMediaContext): SchemaNode {
-    const refs = new Set<string>();
-    return this.lowerNode(raw, context, 0, refs, true).schema;
+    return this.lowerNode(raw, context, 0, new Set(), true);
   }
 
   ensureNamedSchema(
@@ -287,7 +281,7 @@ export class SchemaRegistry {
     this.declById.set(id, placeholder);
     this.activeDepthByKey.set(key, objectFieldDepth);
 
-    const lowered = this.lowerUnwrappedObject(
+    const loweredSchema = this.lowerUnwrappedObject(
       raw,
       "json",
       objectFieldDepth,
@@ -298,7 +292,7 @@ export class SchemaRegistry {
 
     const finalized: SchemaDeclIr = {
       ...placeholder,
-      schema: lowered.schema,
+      schema: loweredSchema,
       recursive: this.recursiveCycleIds.has(id) || refs.has(id),
     };
     this.declByKey.set(key, finalized);
@@ -397,7 +391,7 @@ export class SchemaRegistry {
       }
       visited.add(id);
       const decl = requireSchemaDecl(this.declById, id);
-      for (const depId of collectEagerRefIds(decl.schema)) {
+      for (const depId of collectNodeRefIds(decl.schema, undefined, true)) {
         visit(depId);
       }
       ordered.push(decl);
@@ -411,87 +405,87 @@ export class SchemaRegistry {
   private markSccRecursive(sccIds: ReadonlySet<string>): void {
     for (const id of sccIds) {
       const decl = requireSchemaDecl(this.declById, id);
-      const updatedSchema = this.markGettersForScc(decl.schema, sccIds);
-      const updated: SchemaDeclIr = {
+      const [updatedSchema] = this.markGettersForScc(decl.schema, sccIds);
+      this.declById.set(id, {
         ...decl,
         recursive: true,
         schema: updatedSchema,
-      };
-      this.declById.set(id, updated);
-      const idx = this.declOrder.findIndex((item) => item.id === id);
-      this.declOrder[idx] = updated;
+      });
     }
   }
 
   private markGettersForScc(
     node: SchemaNode,
     sccIds: ReadonlySet<string>,
-  ): SchemaNode {
+  ): readonly [SchemaNode, boolean] {
+    const mapNodes = (
+      list: readonly SchemaNode[],
+    ): readonly [SchemaNode[], boolean] => {
+      let reaches = false;
+      const mapped = list.map((item) => {
+        const [next, hit] = this.markGettersForScc(item, sccIds);
+        if (hit) {
+          reaches = true;
+        }
+        return next;
+      });
+      return [mapped, reaches];
+    };
+
     switch (node.kind) {
-      case "object":
-        return {
-          kind: "object",
-          fields: node.fields.map((field) => {
-            const updatedSchema = this.markGettersForScc(field.schema, sccIds);
-            const refs = collectNodeRefIds(updatedSchema);
-            let reachesScc = false;
-            for (const refId of refs) {
-              if (sccIds.has(refId)) {
-                reachesScc = true;
-                break;
-              }
-            }
-            return {
-              ...field,
-              schema: updatedSchema,
-              lazyGetter: field.lazyGetter || reachesScc,
-            };
-          }),
-        };
-      case "nullable":
-        return {
-          kind: "nullable",
-          inner: this.markGettersForScc(node.inner, sccIds),
-        };
-      case "array":
-        return {
-          kind: "array",
-          item: this.markGettersForScc(node.item, sccIds),
-        };
-      case "tuple":
-        return {
-          kind: "tuple",
-          items: node.items.map((item) => this.markGettersForScc(item, sccIds)),
-        };
-      case "record":
-        return {
-          kind: "record",
-          value: this.markGettersForScc(node.value, sccIds),
-        };
-      case "or":
-        return {
-          kind: "or",
-          options: node.options.map((opt) =>
-            this.markGettersForScc(opt, sccIds),
-          ),
-        };
-      case "discriminatedUnion":
-        return {
-          kind: "discriminatedUnion",
-          tag: node.tag,
-          options: node.options.map((opt) =>
-            this.markGettersForScc(opt, sccIds),
-          ),
-        };
-      case "intersection":
-        return {
-          kind: "intersection",
-          members: node.members.map((member) =>
-            this.markGettersForScc(member, sccIds),
-          ),
-        };
+      case "ref":
+        return [node, sccIds.has(node.id)];
+      case "object": {
+        let anyReaches = false;
+        const fields = node.fields.map((field) => {
+          const [updatedSchema, reachesScc] = this.markGettersForScc(
+            field.schema,
+            sccIds,
+          );
+          if (reachesScc) {
+            anyReaches = true;
+          }
+          return {
+            ...field,
+            schema: updatedSchema,
+            lazyGetter: field.lazyGetter || reachesScc,
+          };
+        });
+        return [{ kind: "object", fields }, anyReaches];
+      }
+      case "nullable": {
+        const [inner, reaches] = this.markGettersForScc(node.inner, sccIds);
+        return [{ kind: "nullable", inner }, reaches];
+      }
+      case "array": {
+        const [item, reaches] = this.markGettersForScc(node.item, sccIds);
+        return [{ kind: "array", item }, reaches];
+      }
+      case "tuple": {
+        const [items, reaches] = mapNodes(node.items);
+        return [{ kind: "tuple", items }, reaches];
+      }
+      case "record": {
+        const [value, reaches] = this.markGettersForScc(node.value, sccIds);
+        return [{ kind: "record", value }, reaches];
+      }
+      case "or": {
+        const [options, reaches] = mapNodes(node.options);
+        return [{ kind: "or", options }, reaches];
+      }
+      case "discriminatedUnion": {
+        const [options, reaches] = mapNodes(node.options);
+        return [
+          { kind: "discriminatedUnion", tag: node.tag, options },
+          reaches,
+        ];
+      }
+      case "intersection": {
+        const [members, reaches] = mapNodes(node.members);
+        return [{ kind: "intersection", members }, reaches];
+      }
       default:
-        return node;
+        return [node, false];
     }
   }
 
@@ -501,12 +495,9 @@ export class SchemaRegistry {
     objectFieldDepth: number,
     refs: Set<string>,
     allowNamedRef: boolean,
-  ): LowerState {
+  ): SchemaNode {
     if (!isRecord(raw)) {
-      return {
-        schema: { kind: "primitive", primitive: "unknown" },
-        references: refs,
-      };
+      return { kind: "primitive", primitive: "unknown" };
     }
 
     const meta = this.refMeta.get(raw);
@@ -518,14 +509,7 @@ export class SchemaRegistry {
       if (activeDecl !== undefined && objectFieldDepth > entryDepth) {
         this.recursiveCycleIds.add(activeDecl.id);
         refs.add(activeDecl.id);
-        return {
-          schema: {
-            kind: "ref",
-            id: activeDecl.id,
-            name: activeDecl.name,
-          },
-          references: refs,
-        };
+        return { kind: "ref", id: activeDecl.id, name: activeDecl.name };
       }
       if (!this.warnedNonObjectCycles.has(key)) {
         this.warnedNonObjectCycles.add(key);
@@ -537,19 +521,13 @@ export class SchemaRegistry {
           location: activeDecl?.name,
         });
       }
-      return {
-        schema: { kind: "primitive", primitive: "unknown" },
-        references: refs,
-      };
+      return { kind: "primitive", primitive: "unknown" };
     }
 
     if (allowNamedRef && context === "json" && meta !== undefined) {
       const decl = this.ensureNamedSchema(raw, meta.name, objectFieldDepth);
       refs.add(decl.id);
-      return {
-        schema: { kind: "ref", id: decl.id, name: decl.name },
-        references: refs,
-      };
+      return { kind: "ref", id: decl.id, name: decl.name };
     }
 
     this.activeDepthByKey.set(key, objectFieldDepth);
@@ -568,76 +546,49 @@ export class SchemaRegistry {
     context: SchemaMediaContext,
     objectFieldDepth: number,
     refs: Set<string>,
-  ): LowerState {
+  ): SchemaNode {
     const nullableFlag = raw["nullable"] === true || raw["x-nullable"] === true;
 
     if ("const" in raw) {
       const constVal = raw["const"];
       if (isPrimitiveLiteral(constVal)) {
-        return {
-          schema: wrapNullable(
-            { kind: "literal", value: constVal },
-            nullableFlag,
-          ),
-          references: refs,
-        };
+        return wrapNullable({ kind: "literal", value: constVal }, nullableFlag);
       }
     }
 
     const enumRaw = raw["enum"];
     if (Array.isArray(enumRaw) && enumRaw.length > 0) {
-      return {
-        schema: this.lowerEnum(enumRaw, nullableFlag),
-        references: refs,
-      };
+      return this.lowerEnum(enumRaw, nullableFlag);
     }
 
-    const oneOfRaw = raw["oneOf"];
-    if (
-      Array.isArray(oneOfRaw) &&
-      oneOfRaw.length > 0 &&
-      asConstraintOnlyUnionBranches(raw, oneOfRaw) === undefined
-    ) {
-      return this.lowerUnion(
-        oneOfRaw,
-        readDiscriminatorProperty(raw),
-        nullableFlag,
-        context,
-        objectFieldDepth,
-        refs,
-      );
-    }
-
-    const anyOfRaw = raw["anyOf"];
-    if (
-      Array.isArray(anyOfRaw) &&
-      anyOfRaw.length > 0 &&
-      asConstraintOnlyUnionBranches(raw, anyOfRaw) === undefined
-    ) {
-      return this.lowerUnion(
-        anyOfRaw,
-        readDiscriminatorProperty(raw),
-        nullableFlag,
-        context,
-        objectFieldDepth,
-        refs,
-      );
+    for (const keyword of ["oneOf", "anyOf"] as const) {
+      const unionRaw = raw[keyword];
+      if (
+        Array.isArray(unionRaw) &&
+        unionRaw.length > 0 &&
+        asConstraintOnlyUnionBranches(raw, unionRaw) === undefined
+      ) {
+        return this.lowerUnion(
+          unionRaw,
+          readDiscriminatorProperty(raw),
+          nullableFlag,
+          context,
+          objectFieldDepth,
+          refs,
+        );
+      }
     }
 
     const allOfRaw = raw["allOf"];
     if (Array.isArray(allOfRaw) && allOfRaw.length > 0) {
-      const members = allOfRaw.map(
-        (member) =>
-          this.lowerNode(member, context, objectFieldDepth, refs, true).schema,
+      const members = allOfRaw.map((member) =>
+        this.lowerNode(member, context, objectFieldDepth, refs, true),
       );
       const base: SchemaNode =
         members.length === 1 && members[0] !== undefined
           ? members[0]
           : { kind: "intersection", members };
-      return {
-        schema: wrapNullable(base, nullableFlag),
-        references: refs,
-      };
+      return wrapNullable(base, nullableFlag);
     }
 
     const rawType = raw["type"];
@@ -648,60 +599,35 @@ export class SchemaRegistry {
       );
       const hasNull = nullableFlag || rawType.includes("null");
       if (nonNull.length === 0) {
-        return {
-          schema: { kind: "primitive", primitive: "null" },
-          references: refs,
-        };
+        return { kind: "primitive", primitive: "null" };
       }
       if (nonNull.length === 1 && nonNull[0] !== undefined) {
-        const inner = this.lowerByType(
-          nonNull[0],
-          raw,
-          context,
-          objectFieldDepth,
-          refs,
+        return wrapNullable(
+          this.lowerByType(nonNull[0], raw, context, objectFieldDepth, refs),
+          hasNull,
         );
-        return {
-          schema: wrapNullable(inner, hasNull),
-          references: refs,
-        };
       }
       const variants = nonNull.map((t) =>
         this.lowerByType(t, raw, context, objectFieldDepth, refs),
       );
-      return {
-        schema: wrapNullable({ kind: "or", options: variants }, hasNull),
-        references: refs,
-      };
+      return wrapNullable({ kind: "or", options: variants }, hasNull);
     }
 
     const inferredType =
       typeof rawType === "string" ? rawType : this.inferTypeFromShape(raw);
     if (inferredType === undefined) {
-      return {
-        schema: wrapNullable(
-          {
-            kind: "primitive",
-            primitive: isBinarySchema(raw)
-              ? binaryPrimitive(context)
-              : "unknown",
-          },
-          nullableFlag,
-        ),
-        references: refs,
-      };
+      return wrapNullable(
+        {
+          kind: "primitive",
+          primitive: isBinarySchema(raw) ? binaryPrimitive(context) : "unknown",
+        },
+        nullableFlag,
+      );
     }
-    const base = this.lowerByType(
-      inferredType,
-      raw,
-      context,
-      objectFieldDepth,
-      refs,
+    return wrapNullable(
+      this.lowerByType(inferredType, raw, context, objectFieldDepth, refs),
+      nullableFlag,
     );
-    return {
-      schema: wrapNullable(base, nullableFlag),
-      references: refs,
-    };
   }
 
   private inferTypeFromShape(raw: {
@@ -754,7 +680,7 @@ export class SchemaRegistry {
     context: SchemaMediaContext,
     objectFieldDepth: number,
     refs: Set<string>,
-  ): LowerState {
+  ): SchemaNode {
     let hasNull = nullableFlag;
     const nonNullBranches: unknown[] = [];
     for (const branch of branches) {
@@ -766,50 +692,38 @@ export class SchemaRegistry {
     }
 
     if (nonNullBranches.length === 0) {
-      return {
-        schema: { kind: "primitive", primitive: "null" },
-        references: refs,
-      };
+      return { kind: "primitive", primitive: "null" };
     }
 
-    const loweredOptions = nonNullBranches.map(
-      (branch) =>
-        this.lowerNode(branch, context, objectFieldDepth, refs, true).schema,
+    const loweredOptions = nonNullBranches.map((branch) =>
+      this.lowerNode(branch, context, objectFieldDepth, refs, true),
     );
 
     if (loweredOptions.length === 1 && loweredOptions[0] !== undefined) {
-      return {
-        schema: wrapNullable(loweredOptions[0], hasNull),
-        references: refs,
-      };
+      return wrapNullable(loweredOptions[0], hasNull);
     }
 
     if (
       discriminatorProp !== undefined &&
       this.canUseDiscriminatedUnion(discriminatorProp, loweredOptions)
     ) {
-      return {
-        schema: wrapNullable(
-          {
-            kind: "discriminatedUnion",
-            tag: discriminatorProp,
-            options: loweredOptions,
-          },
-          hasNull,
-        ),
-        references: refs,
-      };
+      return wrapNullable(
+        {
+          kind: "discriminatedUnion",
+          tag: discriminatorProp,
+          options: loweredOptions,
+        },
+        hasNull,
+      );
     }
 
-    return {
-      schema: wrapNullable({ kind: "or", options: loweredOptions }, hasNull),
-      references: refs,
-    };
+    return wrapNullable({ kind: "or", options: loweredOptions }, hasNull);
   }
 
-  private canUseDiscriminatedUnion(
+  canUseDiscriminatedUnion(
     tagWireName: string,
     options: readonly SchemaNode[],
+    wireNameOnly = false,
   ): boolean {
     const seenValues = new Set<string | number | boolean | null>();
     for (const opt of options) {
@@ -820,15 +734,15 @@ export class SchemaRegistry {
       const field = resolved.fields.find(
         (candidate) =>
           candidate.wireName === tagWireName ||
-          candidate.propName === tagWireName,
+          (!wireNameOnly && candidate.propName === tagWireName),
       );
-      if (!field || !field.required || field.nullable) {
-        return false;
-      }
-      if (field.schema.kind !== "literal") {
-        return false;
-      }
-      if (seenValues.has(field.schema.value)) {
+      if (
+        !field ||
+        !field.required ||
+        field.nullable ||
+        field.schema.kind !== "literal" ||
+        seenValues.has(field.schema.value)
+      ) {
         return false;
       }
       seenValues.add(field.schema.value);
@@ -906,9 +820,8 @@ export class SchemaRegistry {
       prefixItems.length > 0 &&
       !hasExtraItems
     ) {
-      const items = prefixItems.map(
-        (item) =>
-          this.lowerNode(item, context, objectFieldDepth, refs, true).schema,
+      const items = prefixItems.map((item) =>
+        this.lowerNode(item, context, objectFieldDepth, refs, true),
       );
       return { kind: "tuple", items };
     }
@@ -919,7 +832,7 @@ export class SchemaRegistry {
         objectFieldDepth,
         refs,
         true,
-      ).schema;
+      );
       return { kind: "array", item };
     }
     return {
@@ -959,7 +872,7 @@ export class SchemaRegistry {
         objectFieldDepth + 1,
         refs,
         true,
-      ).schema;
+      );
       const isNullable = loweredProp.kind === "nullable";
       const innerSchema = unwrapNullableNode(loweredProp);
       const propObj = isRecord(propSchema) ? propSchema : {};
@@ -1000,7 +913,7 @@ export class SchemaRegistry {
         objectFieldDepth,
         refs,
         true,
-      ).schema;
+      );
       return { kind: "record", value: valueSchema };
     }
 
@@ -1011,70 +924,39 @@ export class SchemaRegistry {
   }
 }
 
-function collectEagerRefIds(
+export function collectNodeRefIds(
   node: SchemaNode,
   into = new Set<string>(),
+  eagerOnly = false,
 ): Set<string> {
   switch (node.kind) {
     case "ref":
       into.add(node.id);
       return into;
     case "array":
-      return collectEagerRefIds(node.item, into);
+      return collectNodeRefIds(node.item, into, eagerOnly);
     case "record":
-      return collectEagerRefIds(node.value, into);
+      return collectNodeRefIds(node.value, into, eagerOnly);
     case "nullable":
-      return collectEagerRefIds(node.inner, into);
+      return collectNodeRefIds(node.inner, into, eagerOnly);
     case "tuple":
-      for (const item of node.items) collectEagerRefIds(item, into);
+      for (const item of node.items) collectNodeRefIds(item, into, eagerOnly);
       return into;
     case "object":
     case "form":
       for (const field of node.fields) {
-        if (!field.lazyGetter) {
-          collectEagerRefIds(field.schema, into);
+        if (!eagerOnly || !field.lazyGetter) {
+          collectNodeRefIds(field.schema, into, eagerOnly);
         }
       }
       return into;
     case "or":
     case "discriminatedUnion":
-      for (const opt of node.options) collectEagerRefIds(opt, into);
+      for (const opt of node.options) collectNodeRefIds(opt, into, eagerOnly);
       return into;
     case "intersection":
-      for (const member of node.members) collectEagerRefIds(member, into);
-      return into;
-    default:
-      return into;
-  }
-}
-
-export function collectNodeRefIds(
-  node: SchemaNode,
-  into = new Set<string>(),
-): Set<string> {
-  switch (node.kind) {
-    case "ref":
-      into.add(node.id);
-      return into;
-    case "array":
-      return collectNodeRefIds(node.item, into);
-    case "record":
-      return collectNodeRefIds(node.value, into);
-    case "nullable":
-      return collectNodeRefIds(node.inner, into);
-    case "tuple":
-      for (const item of node.items) collectNodeRefIds(item, into);
-      return into;
-    case "object":
-    case "form":
-      for (const field of node.fields) collectNodeRefIds(field.schema, into);
-      return into;
-    case "or":
-    case "discriminatedUnion":
-      for (const opt of node.options) collectNodeRefIds(opt, into);
-      return into;
-    case "intersection":
-      for (const member of node.members) collectNodeRefIds(member, into);
+      for (const member of node.members)
+        collectNodeRefIds(member, into, eagerOnly);
       return into;
     default:
       return into;

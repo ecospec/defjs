@@ -345,18 +345,6 @@ function classifySend(
   return LANDED;
 }
 
-export function resolveFailureInfo(
-  error: unknown,
-  started: boolean,
-  streamed: boolean,
-): DoneInfo {
-  return reportOf(
-    classifySend(error, { started, streamed }),
-    networkCauseCode(error),
-    false,
-  );
-}
-
 /**
  * Fold the outcome of the last send to the endpoint and the code of the call's final fault into the one `done`
  * report.

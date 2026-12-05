@@ -1,7 +1,8 @@
 import type { DoneInfo } from "../balancer/balancer";
 import type { WebSocketHandle } from "../client/config";
-import { createNetworkFault, ERR_TIMEOUT } from "../error";
+import { ERR_TIMEOUT } from "../error";
 import { awaitWithSignal, resolveAbortFault } from "../internal/abort";
+import { networkDoneInfo } from "../internal/attempt_outcome";
 import { decodeWebSocketMessage, extractCloseInfo } from "./codec";
 import type { HeartbeatRuntime } from "./heartbeat";
 import { startHeartbeat } from "./heartbeat";
@@ -43,8 +44,8 @@ interface Attempt extends ActiveAttempt {
   errorTimer: ReturnType<typeof setTimeout> | undefined;
   /** Whether a Blob read is in flight. Frames that arrive behind it wait in `backlog`. */
   reading: boolean;
-  /** Aborts the Blob read in flight. Every way an attempt ends passes through `detach`. */
-  readonly reads: AbortController;
+  /** Aborts the Blob read in flight. Lazily created when a Blob arrives; every way an attempt ends passes through `settle`. */
+  reads: AbortController | undefined;
   /** Data of the frames that arrived behind a Blob read, in arrival order. */
   readonly backlog: unknown[];
   readonly resolve: (outcome: AttemptOutcome) => void;
@@ -103,7 +104,7 @@ export function runAttempt(
     connectTimer: undefined,
     errorTimer: undefined,
     reading: false,
-    reads: new AbortController(),
+    reads: undefined,
     backlog: [],
     resolve,
     onOpen: () => handleOpen(session, attempt),
@@ -119,7 +120,7 @@ export function runAttempt(
         attempt.closeOutcome ?? localFailure(session, attempt),
       ),
     stop: () => {
-      attempt.reads.abort();
+      attempt.reads?.abort();
       attempt.heartbeat?.stop();
     },
   };
@@ -190,7 +191,7 @@ function settle(
   detachErrorListener(attempt);
   session.signal.removeEventListener("abort", attempt.onAbort);
   attempt.heartbeat?.stop();
-  attempt.reads.abort();
+  attempt.reads?.abort();
   attempt.backlog.length = 0;
   session.socket = undefined;
   session.attempt = undefined;
@@ -274,13 +275,21 @@ function handleOpen(session: Session, attempt: Attempt): void {
 }
 
 function flushSendQueue(session: Session, socket: WebSocketHandle): void {
-  while (socket.readyState === session.openState) {
-    const next = session.sendQueue.shift();
-    if (typeof next === "undefined") {
-      return;
+  const queue = session.sendQueue;
+  let index = 0;
+  try {
+    while (socket.readyState === session.openState) {
+      const next = queue[index];
+      if (next === undefined) {
+        return;
+      }
+      index += 1;
+      socket.send(next);
     }
-
-    socket.send(next);
+  } finally {
+    if (index > 0) {
+      queue.splice(0, index);
+    }
   }
 }
 
@@ -358,28 +367,42 @@ async function drainFrames(
   attempt: Attempt,
   blob: Promise<unknown>,
 ): Promise<void> {
+  const reads = new AbortController();
+  attempt.reads = reads;
   let reading: Promise<unknown> | undefined = blob;
-  while (reading !== undefined) {
-    try {
-      const read = reading;
-      enqueueFrame(
-        session,
-        attempt,
-        await awaitWithSignal(() => read, attempt.reads.signal),
-      );
-    } catch (error) {
-      if (isSettled(attempt) || attempt.reads.signal.aborted) {
-        break;
+  try {
+    while (reading !== undefined) {
+      try {
+        const read = reading;
+        enqueueFrame(
+          session,
+          attempt,
+          await awaitWithSignal(() => read, reads.signal),
+        );
+      } catch (error) {
+        if (isSettled(attempt) || reads.signal.aborted) {
+          break;
+        }
+        emitRuntimeError(session, error);
       }
-      emitRuntimeError(session, error);
+      reading = undefined;
+      let index = 0;
+      try {
+        while (index < attempt.backlog.length && reading === undefined) {
+          const frame = attempt.backlog[index];
+          index += 1;
+          reading = receiveFrame(session, attempt, frame);
+        }
+      } finally {
+        if (index > 0) {
+          attempt.backlog.splice(0, index);
+        }
+      }
     }
-    reading = undefined;
-    // The length guard stays first: shifting an empty queue measured twice as slow. A settled attempt has an empty backlog.
-    while (attempt.backlog.length > 0 && reading === undefined) {
-      reading = receiveFrame(session, attempt, attempt.backlog.shift());
-    }
+  } finally {
+    attempt.reads = undefined;
+    attempt.reading = false;
   }
-  attempt.reading = false;
   if (attempt.closeOutcome !== undefined) {
     settle(session, attempt, attempt.closeOutcome);
   }
@@ -480,18 +503,7 @@ function classifyAttempt(
       ? { attempted: true, code: "NET_UNAVAILABLE" }
       : { attempted: true };
   }
-  return doneInfoForNetworkCause(
+  return networkDoneInfo(
     outcome.cause ?? new Error("WebSocket closed before open"),
   );
-}
-
-export function doneInfoForNetworkCause(cause: unknown): DoneInfo {
-  const code = createNetworkFault(cause).code;
-  if (code === "NET_TIMEOUT") {
-    return { attempted: true, code: "NET_TIMEOUT" };
-  }
-  if (code === "NET_ABORTED") {
-    return { attempted: false };
-  }
-  return { attempted: true, code: "NET_UNREACHABLE" };
 }

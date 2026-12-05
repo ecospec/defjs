@@ -18,6 +18,7 @@ import {
   resolveAbortedFault,
   resolveAbortFault,
 } from "../internal/abort";
+import { WIRE_NAMES } from "../internal/bytes";
 import { resolveInboundRepresentation } from "../internal/inbound_representation";
 import type { EndpointArgs, EndpointInput } from "../internal/endpoint_input";
 import { executeOperation } from "../internal/operation";
@@ -682,9 +683,6 @@ function resolveEventStruct<TEvents extends EventStructs>(
 
   return undefined;
 }
-
-// Every JSON event reads its wire names. One shared record saves an allocation per event: parsing only reads it.
-const WIRE_NAMES = { aliases: true };
 
 function decodeSSEEventData(struct: AnyStruct, data: string): unknown {
   // Only a string struct keeps the raw data field. Every other kind is JSON text.

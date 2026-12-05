@@ -56,6 +56,7 @@ export interface ClientCall {
 type AnyClientCallOptions = ConnectionCallOptions<never, unknown>;
 
 export const NO_ATTRIBUTES: Attributes = Object.freeze({});
+const EMPTY_HEADERS = new Headers();
 
 /**
  * Extracts the parent context and, with a tracer, starts the client span and runs `startSpanHook`
@@ -74,7 +75,7 @@ export function startClientCall(
   const { tracer, startSpanHook, requestHook } = options;
   const parent = options.propagator.extract(
     context.active(),
-    req.headers ?? new Headers(),
+    req.headers ?? EMPTY_HEADERS,
     headersGetter,
   );
   // PERF: a call that no tracer, meter or logger observes only propagates. Resolving its URL
@@ -107,12 +108,19 @@ export function startClientCall(
   }
 
   // PERF: one spread, then assignments. A spread per attribute group took about 57 ns, this 26 ns.
-  const spanAttributes: Attributes = {
-    ...attributes,
-    ...meta,
-    "http.request.method": normalized,
-    "url.full": resolved.url,
-  };
+  const spanAttributes: Attributes =
+    meta === NO_ATTRIBUTES
+      ? {
+          ...attributes,
+          "http.request.method": normalized,
+          "url.full": resolved.url,
+        }
+      : {
+          ...attributes,
+          ...meta,
+          "http.request.method": normalized,
+          "url.full": resolved.url,
+        };
   if (normalized !== method) {
     spanAttributes["http.request.method_original"] = method;
   }
@@ -170,8 +178,10 @@ export function startClientCall(
 export function metaAttributes(meta: {
   readonly [key: string]: unknown;
 }): Attributes {
+  const keys = Object.keys(meta);
+  if (keys.length === 0) return NO_ATTRIBUTES;
   const attributes: Attributes = {};
-  for (const key of Object.keys(meta)) {
+  for (const key of keys) {
     attributes[`defjs.meta.${key}`] = meta[key];
   }
   return attributes;

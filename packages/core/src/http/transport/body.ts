@@ -19,6 +19,9 @@ export function serializeHttpBody(
   | ReadableStream<Uint8Array>
   | string
   | null {
+  if (body === undefined) {
+    return null;
+  }
   switch (true) {
     case isFormData(body):
     case isBlob(body):
@@ -84,6 +87,9 @@ export function applyRequestContentType(
 export function resolveHttpBodyContentType(
   body: HttpRequest["body"],
 ): string | null {
+  if (body === undefined) {
+    return null;
+  }
   switch (true) {
     case isFormData(body):
       return null;

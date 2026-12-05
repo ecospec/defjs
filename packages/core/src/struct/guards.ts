@@ -30,27 +30,42 @@ const KNOWN_KINDS: ReadonlySet<unknown> = new Set(
   } satisfies Record<StructDefinition["kind"], true>),
 );
 
-const OWN_STRUCTS = new WeakMap<object, StructDefinition>();
+const OWN_STRUCTS = new WeakMap<
+  object,
+  { readonly def: StructDefinition; readonly ref: RuntimeStruct }
+>();
 
 /** Records a struct built by this module copy so `isStruct` validates it in O(1) unless mutated. */
 export function registerOwnStruct(
   struct: RuntimeStruct,
   definition: StructDefinition,
 ): void {
-  OWN_STRUCTS.set(struct, definition);
+  OWN_STRUCTS.set(struct, { def: definition, ref: struct });
+}
+
+export function readOwnStruct(
+  value: unknown,
+): { readonly def: StructDefinition; readonly ref: RuntimeStruct } | undefined {
+  if (typeof value !== "object" || value === null) {
+    return undefined;
+  }
+  const own = OWN_STRUCTS.get(value);
+  if (own !== undefined && own.ref[DEFINITION] === own.def) {
+    return own;
+  }
+  return undefined;
 }
 
 export function isStruct(value: unknown): value is RuntimeStruct {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const own = OWN_STRUCTS.get(value);
-  if (own !== undefined && Reflect.get(value, DEFINITION) === own) {
+  if (readOwnStruct(value) !== undefined) {
     return true;
   }
 
-  if (!Object.hasOwn(value, DEFINITION)) {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !Object.hasOwn(value, DEFINITION)
+  ) {
     return false;
   }
 

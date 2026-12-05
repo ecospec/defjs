@@ -22,7 +22,6 @@ import type {
   SchemaNode,
   SchemaRefNode,
   SseEventIr,
-  SseOperationIr,
 } from "./types.ts";
 
 const HTTP_METHODS = [
@@ -38,6 +37,7 @@ const HTTP_METHODS = [
 ] as const;
 
 const EMPTY_STATUS_CODES = new Set(["204", "205"]);
+const RESERVED_TOP_INPUT = new Set(["query", "headers", "body", "path"]);
 
 interface RawParam {
   readonly inLocation: string;
@@ -124,23 +124,16 @@ function extractParamSchema(item: { [key: string]: unknown }): {
         contentMediaType: jsonEntry.mediaType,
       };
     }
-    for (const [mediaType, entry] of Object.entries(content)) {
-      if (isRecord(entry) && "schema" in entry) {
-        return {
-          schema: entry["schema"],
-          isJsonContent: false,
-          contentMediaType: mediaType,
-        };
-      }
-    }
-    for (const [mediaType, entry] of Object.entries(content)) {
-      if (isRecord(entry)) {
-        return {
-          schema: undefined,
-          isJsonContent: false,
-          contentMediaType: mediaType,
-        };
-      }
+    const entries = Object.entries(content).filter(
+      (pair): pair is [string, { [key: string]: unknown }] => isRecord(pair[1]),
+    );
+    const chosen = entries.find(([, entry]) => "schema" in entry) ?? entries[0];
+    if (chosen !== undefined) {
+      return {
+        schema: chosen[1]["schema"],
+        isJsonContent: false,
+        contentMediaType: chosen[0],
+      };
     }
   }
   if (typeof item["type"] === "string") {
@@ -363,26 +356,20 @@ function isIncludedOperation(
   operationId: string | undefined,
   method: string,
   rawPath: string,
-  options: LoweringOptions,
+  includeSet: ReadonlySet<string> | undefined,
+  excludeSet: ReadonlySet<string> | undefined,
 ): boolean {
-  const key = `${method.toUpperCase()} ${rawPath}`;
-  if (options.include && options.include.length > 0) {
-    const matches = options.include.some(
-      (entry) =>
-        entry === key || (operationId !== undefined && entry === operationId),
-    );
-    if (!matches) {
-      return false;
-    }
+  if (includeSet === undefined && excludeSet === undefined) {
+    return true;
   }
-  if (options.exclude && options.exclude.length > 0) {
-    const excluded = options.exclude.some(
-      (entry) =>
-        entry === key || (operationId !== undefined && entry === operationId),
-    );
-    if (excluded) {
-      return false;
-    }
+  const key = `${method.toUpperCase()} ${rawPath}`;
+  const matches = (set: ReadonlySet<string>) =>
+    set.has(key) || (operationId !== undefined && set.has(operationId));
+  if (includeSet !== undefined && !matches(includeSet)) {
+    return false;
+  }
+  if (excludeSet !== undefined && matches(excludeSet)) {
+    return false;
   }
   return true;
 }
@@ -428,31 +415,24 @@ function resolveRequestBodySchema(
         required,
       };
     }
-    const multipart = content["multipart/form-data"];
-    if (isRecord(multipart)) {
-      const schemaRaw = isRecord(multipart["schema"])
-        ? multipart["schema"]
-        : {};
-      const fields = registry.lowerObjectFields(
-        schemaRaw,
-        "formData",
-        new Set(),
-      );
-      return {
-        schema: { kind: "form", codec: "formData", fields },
-        required,
-      };
-    }
-    const urlencoded = content["application/x-www-form-urlencoded"];
-    if (isRecord(urlencoded)) {
-      const schemaRaw = isRecord(urlencoded["schema"])
-        ? urlencoded["schema"]
-        : {};
-      const fields = registry.lowerObjectFields(schemaRaw, "json", new Set());
-      return {
-        schema: { kind: "form", codec: "urlencoded", fields },
-        required,
-      };
+    for (const [mediaType, codec, mediaCtx] of [
+      ["multipart/form-data", "formData", "formData"],
+      ["application/x-www-form-urlencoded", "urlencoded", "json"],
+    ] as const) {
+      const formEntry = content[mediaType];
+      if (isRecord(formEntry)) {
+        const schemaRaw = isRecord(formEntry["schema"])
+          ? formEntry["schema"]
+          : {};
+        return {
+          schema: {
+            kind: "form",
+            codec,
+            fields: registry.lowerObjectFields(schemaRaw, mediaCtx, new Set()),
+          },
+          required,
+        };
+      }
     }
     for (const [mediaType, entry] of Object.entries(content)) {
       if (!isRecord(entry)) {
@@ -621,34 +601,16 @@ function combineSchemas(
   nodes: readonly SchemaNode[],
   registry: SchemaRegistry,
 ): SchemaNode | undefined {
-  const unique = deduplicateSchemas(nodes);
-  if (unique.length === 0) {
-    return undefined;
+  if (nodes.length <= 1) {
+    return nodes[0];
   }
+  const unique = deduplicateSchemas(nodes);
   if (unique.length === 1 && unique[0] !== undefined) {
     return unique[0];
   }
 
-  const tagCandidates = ["code", "type", "kind", "error"];
-  for (const tag of tagCandidates) {
-    const seenTags = new Set<string | number | boolean | null>();
-    let valid = true;
-    for (const opt of unique) {
-      const obj = registry.resolveNonRecursiveObject(opt);
-      const tagField = obj?.fields.find((f) => f.wireName === tag);
-      if (
-        !tagField ||
-        !tagField.required ||
-        tagField.nullable ||
-        tagField.schema.kind !== "literal" ||
-        seenTags.has(tagField.schema.value)
-      ) {
-        valid = false;
-        break;
-      }
-      seenTags.add(tagField.schema.value);
-    }
-    if (valid) {
+  for (const tag of ["code", "type", "kind", "error"]) {
+    if (registry.canUseDiscriminatedUnion(tag, unique, true)) {
       return { kind: "discriminatedUnion", tag, options: unique };
     }
   }
@@ -735,6 +697,15 @@ export function lowerOperations(
     return namer;
   };
 
+  const includeSet =
+    options.include && options.include.length > 0
+      ? new Set(options.include)
+      : undefined;
+  const excludeSet =
+    options.exclude && options.exclude.length > 0
+      ? new Set(options.exclude)
+      : undefined;
+
   const operations: OperationIr[] = [];
 
   for (const [rawPath, pathItem] of Object.entries(pathsObj)) {
@@ -745,7 +716,15 @@ export function lowerOperations(
 
     for (const { method, op } of collectPathOperations(pathItem)) {
       const operationId = readString(op["operationId"]);
-      if (!isIncludedOperation(operationId, method, rawPath, options)) {
+      if (
+        !isIncludedOperation(
+          operationId,
+          method,
+          rawPath,
+          includeSet,
+          excludeSet,
+        )
+      ) {
         continue;
       }
 
@@ -780,23 +759,39 @@ export function lowerOperations(
       }
 
       const mergedParams = mergeParameters(pathLevelParams, op["parameters"]);
-      const pathRawParams = mergedParams.filter((p) => p.inLocation === "path");
-      const queryParams = mergedParams.filter((p) => p.inLocation === "query");
-      const queryStringParams = mergedParams.filter(
-        (p) => p.inLocation === "querystring",
-      );
-      const headerParams = mergedParams.filter(
-        (p) => p.inLocation === "header",
-      );
-      const cookieParams = mergedParams.filter(
-        (p) => p.inLocation === "cookie",
-      );
-      const swaggerBodyParam = mergedParams.find(
-        (p) => p.inLocation === "body",
-      );
-      const swaggerFormParams = mergedParams.filter(
-        (p) => p.inLocation === "formData",
-      );
+      const pathRawByName = new Map<string, RawParam>();
+      const queryParams: RawParam[] = [];
+      const queryStringParams: RawParam[] = [];
+      const headerParams: RawParam[] = [];
+      const cookieParams: RawParam[] = [];
+      let swaggerBodyParam: RawParam | undefined;
+      const swaggerFormParams: RawParam[] = [];
+
+      for (const param of mergedParams) {
+        switch (param.inLocation) {
+          case "path":
+            pathRawByName.set(param.name, param);
+            break;
+          case "query":
+            queryParams.push(param);
+            break;
+          case "querystring":
+            queryStringParams.push(param);
+            break;
+          case "header":
+            headerParams.push(param);
+            break;
+          case "cookie":
+            cookieParams.push(param);
+            break;
+          case "body":
+            swaggerBodyParam = param;
+            break;
+          case "formData":
+            swaggerFormParams.push(param);
+            break;
+        }
+      }
 
       for (const cookie of cookieParams) {
         diagnostics.push({
@@ -863,7 +858,7 @@ export function lowerOperations(
       // Path params
       const pathPlanParams: PathParamPlanIr[] = [];
       const pathEntries = converted.params.map((segment) => {
-        const declared = pathRawParams.find((p) => p.name === segment.rawName);
+        const declared = pathRawByName.get(segment.rawName);
         const schema = registry.lowerSchema(
           declared?.schema ?? { type: "string" },
           "json",
@@ -895,7 +890,6 @@ export function lowerOperations(
         );
       });
 
-      const RESERVED_TOP_INPUT = new Set(["query", "headers", "body", "path"]);
       const wrapPathParams = pathEntries.some((entry) =>
         RESERVED_TOP_INPUT.has(entry.propName),
       );
@@ -1118,21 +1112,24 @@ export function lowerOperations(
       const description =
         readString(op["summary"]) ?? readString(op["description"]);
 
+      const baseOp = {
+        name: opName,
+        group,
+        method,
+        path: converted.path,
+        description,
+        inputSchema,
+        inputOptional,
+        builder,
+        errorSchema,
+      };
+
       if (sseEvents !== undefined) {
-        const sseOp: SseOperationIr = {
+        operations.push({
+          ...baseOp,
           kind: "sse",
-          name: opName,
-          group,
-          method,
-          path: converted.path,
-          description,
-          inputSchema,
-          inputOptional,
-          builder,
           events: sseEvents,
-          errorSchema,
-        };
-        operations.push(sseOp);
+        });
         continue;
       }
 
@@ -1153,21 +1150,12 @@ export function lowerOperations(
         });
 
         if (options.mixed2xxStrategy === "omit") {
-          const omittedOp: HttpOperationIr = {
+          operations.push({
+            ...baseOp,
             kind: "http",
-            name: opName,
-            group,
-            method,
-            path: converted.path,
-            description,
             mixed2xxNote: `Omitted \`output\` because 2xx statuses mix body (${bodyStatuses}) and empty (${emptyStatuses}) responses.`,
-            inputSchema,
-            inputOptional,
-            builder,
             outputSchema: undefined,
-            errorSchema,
-          };
-          operations.push(omittedOp);
+          });
           continue;
         }
       }
@@ -1177,37 +1165,22 @@ export function lowerOperations(
           ? ensureOperationSchemaRef(combined2xx, `${opPascal}Output`, registry)
           : undefined;
       const primaryOp: HttpOperationIr = {
+        ...baseOp,
         kind: "http",
-        name: opName,
-        group,
-        method,
-        path: converted.path,
-        description,
-        inputSchema,
-        inputOptional,
-        builder,
         outputSchema,
-        errorSchema,
       };
 
       if (isMixed2xx) {
         const noContentName = namer(`${opName}NoContent`);
-        const emptyOp: HttpOperationIr = {
+        operations.push(primaryOp, {
+          ...baseOp,
           kind: "http",
           name: noContentName,
-          group,
-          method,
-          path: converted.path,
           description: description
             ? `${description} (empty-body 2xx variant)`
             : "Empty-body 2xx variant",
-          inputSchema,
-          inputOptional,
-          builder,
           outputSchema: undefined,
-          errorSchema,
-        };
-        operations.push(primaryOp, emptyOp);
+        });
         continue;
       }
 

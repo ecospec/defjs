@@ -6,7 +6,6 @@ import {
   kwType,
   literalType,
   namedTupleMember,
-  printPlannedAstFiles,
   propSig,
   tupleType,
   typeLit,
@@ -16,6 +15,7 @@ import {
   type AstTypeNode,
   type PlannedAstFile,
 } from "../../../codegen/ts_ast.ts";
+import { collectOperationRefIds } from "../ir/operation.ts";
 import { requireSchemaDecl } from "../ir/schema.ts";
 import type {
   HttpOperationIr,
@@ -24,51 +24,43 @@ import type {
   SchemaDeclIr,
   SseOperationIr,
 } from "../ir/types.ts";
-import type { OpenApiGenerationMode, OpenApiOutputFormat } from "../types.ts";
 import {
-  buildBarrelFilePlan,
+  addToSetBucket,
   buildTsTypeNode,
   computeDivergingSchemaInfo,
   declDocLines,
-  type DivergingSchemaInfo,
   dtsExtForFormat,
+  emitBundleFiles,
   importExtForFormat,
   opDocLines,
+  prepareBundleLayout,
+  pushGroupedImports,
+  type BundleEmitOptions,
+  type BundleLayout,
+  type DivergingSchemaInfo,
 } from "./render_ts.ts";
-import {
-  collectBundleUtilHelpers,
-  renderOpenApiUtilDts,
-} from "./util_helpers.ts";
+import { renderOpenApiUtilDts } from "./util_helpers.ts";
 
 function buildSchemaDtsPlan(
   fileKey: string,
   decls: readonly SchemaDeclIr[],
-  allDecls: readonly SchemaDeclIr[],
+  declById: ReadonlyMap<string, SchemaDeclIr>,
   divergingInfo: DivergingSchemaInfo,
   dtsExt: string,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  options: BundleEmitOptions,
 ): PlannedAstFile {
-  const declMap = new Map<string, SchemaDeclIr>();
-  for (const decl of allDecls) {
-    declMap.set(decl.id, decl);
-  }
   const impExt = importExtForFormat(options.format);
   const crossTypesByFile = new Map<string, Set<string>>();
 
   for (const decl of decls) {
     for (const refId of decl.references) {
-      const target = requireSchemaDecl(declMap, refId);
+      const target = requireSchemaDecl(declById, refId);
       if (target.fileKey !== fileKey) {
-        let bucket = crossTypesByFile.get(target.fileKey);
-        if (!bucket) {
-          bucket = new Set<string>();
-          crossTypesByFile.set(target.fileKey, bucket);
-        }
-        bucket.add(target.name);
+        const bucket = addToSetBucket(
+          crossTypesByFile,
+          target.fileKey,
+          target.name,
+        );
         const divName = divergingInfo.inputTypeNames.get(target.id);
         if (divName !== undefined) {
           bucket.add(divName);
@@ -80,11 +72,13 @@ function buildSchemaDtsPlan(
   const imports: AstStatement[] = [
     importNamed(["Struct"], options.coreImport, true),
   ];
-  for (const [targetFile, bucket] of crossTypesByFile.entries()) {
-    imports.push(
-      importNamed([...bucket].sort(), `./${targetFile}${impExt}`, true),
-    );
-  }
+  pushGroupedImports(
+    imports,
+    crossTypesByFile,
+    (targetFile) => `./${targetFile}${impExt}`,
+    true,
+    false,
+  );
 
   const groups: (readonly AstStatement[])[] = [imports];
 
@@ -221,19 +215,11 @@ function buildSseOpDts(
 function buildRequestDtsPlan(
   group: string,
   operations: readonly OperationIr[],
-  allDecls: readonly SchemaDeclIr[],
+  declById: ReadonlyMap<string, SchemaDeclIr>,
   divergingInfo: DivergingSchemaInfo,
   dtsExt: string,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  options: BundleEmitOptions,
 ): PlannedAstFile {
-  const declMap = new Map<string, SchemaDeclIr>();
-  for (const decl of allDecls) {
-    declMap.set(decl.id, decl);
-  }
   const impExt = importExtForFormat(options.format);
   const neededCoreTypes = new Set<string>();
   const opStmts = operations.map((op) => {
@@ -244,35 +230,15 @@ function buildRequestDtsPlan(
   });
 
   const schemaTypeImports = new Map<string, Set<string>>();
-  const addTypeImport = (id: string, includeInputType: boolean) => {
-    const decl = requireSchemaDecl(declMap, id);
-    let set = schemaTypeImports.get(decl.fileKey);
-    if (!set) {
-      set = new Set<string>();
-      schemaTypeImports.set(decl.fileKey, set);
-    }
-    set.add(decl.name);
-    if (includeInputType) {
-      const divName = divergingInfo.inputTypeNames.get(decl.id);
-      if (divName !== undefined) {
-        set.add(divName);
-      }
-    }
-  };
-
   for (const op of operations) {
-    if (op.inputSchema !== undefined) {
-      addTypeImport(op.inputSchema.id, false);
-    }
-    if (op.errorSchema !== undefined) {
-      addTypeImport(op.errorSchema.id, op.kind === "sse");
-    }
-    if (op.kind === "http" && op.outputSchema !== undefined) {
-      addTypeImport(op.outputSchema.id, false);
-    }
-    if (op.kind === "sse") {
-      for (const ev of op.events) {
-        addTypeImport(ev.schema.id, false);
+    for (const refId of collectOperationRefIds(op)) {
+      const decl = requireSchemaDecl(declById, refId);
+      const bucket = addToSetBucket(schemaTypeImports, decl.fileKey, decl.name);
+      if (op.kind === "sse" && op.errorSchema?.id === refId) {
+        const divName = divergingInfo.inputTypeNames.get(decl.id);
+        if (divName !== undefined) {
+          bucket.add(divName);
+        }
       }
     }
   }
@@ -280,13 +246,13 @@ function buildRequestDtsPlan(
   const imports: AstStatement[] = [
     importNamed([...neededCoreTypes].sort(), options.coreImport, true),
   ];
-  for (const [fileKey, namesSet] of [...schemaTypeImports.entries()].sort(
-    ([a], [b]) => a.localeCompare(b),
-  )) {
-    imports.push(
-      importNamed([...namesSet].sort(), `../schema/${fileKey}${impExt}`, true),
-    );
-  }
+  pushGroupedImports(
+    imports,
+    schemaTypeImports,
+    (fileKey) => `../schema/${fileKey}${impExt}`,
+    true,
+    true,
+  );
 
   return {
     path: `request/${group}${dtsExt}`,
@@ -297,107 +263,36 @@ function buildRequestDtsPlan(
 
 export function renderBundleDtsFiles(
   bundle: LoweredBundle,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  options: BundleEmitOptions,
+  layout?: BundleLayout,
 ): GeneratedFile[] {
   const dtsExt = dtsExtForFormat(options.format);
   if (dtsExt === undefined) {
     return [];
   }
 
-  const impExt = importExtForFormat(options.format);
+  const resolvedLayout = layout ?? prepareBundleLayout(bundle);
   const divergingInfo = computeDivergingSchemaInfo(bundle.schemas);
-  const plannedFiles: PlannedAstFile[] = [];
 
-  const schemasByFile = new Map<string, SchemaDeclIr[]>();
-  for (const decl of bundle.schemas) {
-    let list = schemasByFile.get(decl.fileKey);
-    if (!list) {
-      list = [];
-      schemasByFile.set(decl.fileKey, list);
-    }
-    list.push(decl);
-  }
-
-  const schemaEntries = [...schemasByFile.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
-  const schemaKeys = schemaEntries.map(([key]) => key);
-  for (const [fileKey, decls] of schemaEntries) {
-    plannedFiles.push(
+  return emitBundleFiles(resolvedLayout, dtsExt, options, {
+    buildSchemaFile: (fileKey, decls) =>
       buildSchemaDtsPlan(
         fileKey,
         decls,
-        bundle.schemas,
+        resolvedLayout.declById,
         divergingInfo,
         dtsExt,
         options,
       ),
-    );
-  }
-
-  if (schemaKeys.length > 0) {
-    plannedFiles.push(
-      buildBarrelFilePlan(
-        `schema/index${dtsExt}`,
-        schemaKeys.map((key) => `./${key}${impExt}`),
-        options.mode,
-      ),
-    );
-  }
-
-  const opsByGroup = new Map<string, OperationIr[]>();
-  for (const op of bundle.operations) {
-    let list = opsByGroup.get(op.group);
-    if (!list) {
-      list = [];
-      opsByGroup.set(op.group, list);
-    }
-    list.push(op);
-  }
-
-  const groupEntries = [...opsByGroup.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
-  const groupKeys = groupEntries.map(([key]) => key);
-  for (const [group, ops] of groupEntries) {
-    plannedFiles.push(
+    buildRequestFile: (group, ops) =>
       buildRequestDtsPlan(
         group,
         ops,
-        bundle.schemas,
+        resolvedLayout.declById,
         divergingInfo,
         dtsExt,
         options,
       ),
-    );
-  }
-
-  const rootExports: string[] = [];
-  if (schemaKeys.length > 0) {
-    rootExports.push(`./schema/index${impExt}`);
-  }
-  for (const group of groupKeys) {
-    rootExports.push(`./request/${group}${impExt}`);
-  }
-  plannedFiles.push(
-    buildBarrelFilePlan(`index${dtsExt}`, rootExports, options.mode),
-  );
-
-  const files = printPlannedAstFiles(plannedFiles);
-
-  const bundleUtilHelpers = collectBundleUtilHelpers(bundle.operations);
-  if (bundleUtilHelpers.size > 0) {
-    files.push({
-      path: `util${dtsExt}`,
-      content: renderOpenApiUtilDts(bundleUtilHelpers, {
-        header: headerForMode(options.mode),
-      }),
-    });
-  }
-
-  return files;
+    renderUtil: (used, header) => renderOpenApiUtilDts(used, { header }),
+  });
 }

@@ -6,10 +6,12 @@ export type CompiledParser = (
   state: ParseState,
   input: unknown,
   depth: number,
+  struct?: RuntimeStruct,
 ) => unknown;
 
 // Bound data-driven recursion independently of the engine's stack size. Opaque any/unknown values are not traversed.
 export const MAX_DEPTH = 256;
+export const MAX_DEPTH_EXPECTED = `value nested at most ${MAX_DEPTH} levels deep`;
 
 export type StructFlags = {
   nullable: boolean;
@@ -72,6 +74,7 @@ export type EnumDefinition<T extends number | string> = BaseDefinition & {
 
 export type ArrayDefinition = BaseDefinition & {
   compiledLogical?: CompiledParser | null;
+  compiledTagged?: CompiledParser | null;
   compiledWire?: CompiledParser | null;
   kind: "array";
   item: RuntimeStruct;
@@ -83,12 +86,19 @@ export interface ResolvedStructField {
   readonly wireKey: string;
 }
 
+export interface ObjectKeySets {
+  readonly fieldKeys: ReadonlySet<string>;
+  readonly wireKeys: ReadonlySet<string>;
+}
+
 export type ObjectDefinitionCache = {
   compiledLogical?: CompiledParser | null;
+  compiledTagged?: CompiledParser | null;
   compiledWire?: CompiledParser | null;
   declaredDescriptors: PropertyDescriptorMap;
   entries?: readonly (readonly [key: string, struct: RuntimeStruct])[];
   fields?: readonly ResolvedStructField[];
+  keySets?: ObjectKeySets;
 };
 
 export type ObjectDefinition = BaseDefinition & {

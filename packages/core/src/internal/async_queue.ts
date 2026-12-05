@@ -12,8 +12,10 @@ export interface AsyncQueueOptions {
 
 export class AsyncQueue<T> implements AsyncIterable<T> {
   // Queued values are stored as the results `next()` hands out, so an `undefined` value is still a queued result.
-  private readonly values: IteratorYieldResult<T>[] = [];
-  private readonly waiting: PendingNext<T>[] = [];
+  // A head cursor keeps dequeue O(1) instead of O(n) `Array.shift()` under bursts.
+  private values: (IteratorYieldResult<T> | undefined)[] = [];
+  private valueHead = 0;
+  private readonly waiting = new Set<PendingNext<T>>();
   // Producers parked by `waitForRoom`. The only caller has a single producer, so this is never long.
   private readonly roomWaiters: (() => void)[] = [];
   private readonly maxSize: number | undefined;
@@ -30,13 +32,17 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
       return;
     }
 
-    const waiting = this.waiting.shift();
-    if (waiting) {
+    const waiting = this.waiting.values().next().value;
+    if (waiting !== undefined) {
+      this.waiting.delete(waiting);
       waiting.resolve({ done: false, value });
       return;
     }
 
-    if (this.maxSize !== undefined && this.values.length >= this.maxSize) {
+    if (
+      this.maxSize !== undefined &&
+      this.values.length - this.valueHead >= this.maxSize
+    ) {
       throw new Error("AsyncQueue overflow");
     }
 
@@ -51,7 +57,7 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
     if (
       this.done ||
       this.maxSize === undefined ||
-      this.values.length < this.maxSize
+      this.values.length - this.valueHead < this.maxSize
     ) {
       return undefined;
     }
@@ -63,6 +69,7 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
   /** Drops the values nobody has taken yet. */
   discard(): void {
     this.values.length = 0;
+    this.valueHead = 0;
   }
 
   close(): void {
@@ -72,9 +79,10 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
 
     this.done = true;
     this.releaseRoom();
-    while (this.waiting.length > 0) {
-      this.waiting.shift()?.resolve({ done: true, value: undefined });
+    for (const waiter of this.waiting) {
+      waiter.resolve({ done: true, value: undefined });
     }
+    this.waiting.clear();
   }
 
   /** Values already queued are still delivered; every pull after them rejects with `error`. */
@@ -86,9 +94,10 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
     this.done = true;
     this.error = error;
     this.releaseRoom();
-    while (this.waiting.length > 0) {
-      this.waiting.shift()?.reject(error);
+    for (const waiter of this.waiting) {
+      waiter.reject(error);
     }
+    this.waiting.clear();
   }
 
   [Symbol.asyncIterator](): AsyncIterator<T> {
@@ -99,8 +108,20 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
 
     return {
       next: () => {
-        const queued = this.values.shift();
-        if (queued) {
+        const queued = this.values[this.valueHead];
+        if (queued !== undefined) {
+          this.values[this.valueHead] = undefined;
+          this.valueHead += 1;
+          if (this.valueHead === this.values.length) {
+            this.values.length = 0;
+            this.valueHead = 0;
+          } else if (
+            this.valueHead >= 64 &&
+            this.valueHead * 2 >= this.values.length
+          ) {
+            this.values = this.values.slice(this.valueHead);
+            this.valueHead = 0;
+          }
           this.releaseRoom();
           return Promise.resolve(queued);
         }
@@ -114,13 +135,16 @@ export class AsyncQueue<T> implements AsyncIterable<T> {
         }
 
         return new Promise<IteratorResult<T>>((resolve, reject) => {
-          this.waiting.push({ resolve, reject });
+          this.waiting.add({ resolve, reject });
         });
       },
     };
   }
 
   private releaseRoom(): void {
+    if (this.roomWaiters.length === 0) {
+      return;
+    }
     for (const resolve of this.roomWaiters.splice(0)) {
       resolve();
     }

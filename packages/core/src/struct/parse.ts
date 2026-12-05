@@ -1,5 +1,6 @@
 import {
   MAX_DEPTH,
+  MAX_DEPTH_EXPECTED,
   type ArrayDefinition,
   type DiscriminatedUnionDefinition,
   type EnumDefinition,
@@ -15,6 +16,7 @@ import {
   type UnionDefinition,
 } from "./definition";
 import { expectedType, type ErrorMap } from "./errors";
+import { readOwnStruct } from "./guards";
 import {
   guideMembers,
   guideTag,
@@ -26,12 +28,17 @@ import {
   isIntersectionIdentity,
   mergeIntersectionValues,
 } from "./intersection";
-import { getCompiledArrayParser, getCompiledObjectParser } from "./jit";
+import {
+  getCompiledArrayParser,
+  getCompiledObjectParser,
+  type CompileMode,
+} from "./jit";
 import { matchesEnum } from "./match";
 import {
   parseState,
   pushReversedSegments,
   reject,
+  scratchParseState,
   toStructError,
   type ParseContext,
   type ParseState,
@@ -56,9 +63,46 @@ import type {
 // With `errorMap`, `state.path` maintains the forward path so `errorMap` sees every candidate failure immediately.
 // Only traversed containers consume depth. Unions and intersections stay at the same depth; scalar and passthrough
 // leaves need no guard. Reject before descending into the next container, including an empty one.
-const MAX_DEPTH_EXPECTED = `value nested at most ${MAX_DEPTH} levels deep`;
-
 type Provenance = { passthrough?: RuntimeStruct };
+
+function compileModeOf(state: ParseState): CompileMode {
+  return state.context !== undefined
+    ? "tagged"
+    : state.aliases
+      ? "wire"
+      : "logical";
+}
+
+function parseFastRoot(
+  state: ParseState,
+  struct: RuntimeStruct,
+  definition: RuntimeStruct[typeof DEFINITION],
+  value: unknown,
+  aliases: boolean,
+): unknown {
+  if (!definition.flags.optional && !definition.flags.nullable) {
+    if (definition.kind === "object") {
+      const compiled = getCompiledObjectParser(
+        definition,
+        aliases ? "wire" : "logical",
+        parseNode,
+      );
+      if (compiled !== undefined) return compiled(state, value, 0);
+    } else if (
+      definition.kind === "array" &&
+      value !== undefined &&
+      value !== null
+    ) {
+      const compiled = getCompiledArrayParser(
+        definition,
+        aliases ? "wire" : "logical",
+        parseNode,
+      );
+      if (compiled !== undefined) return compiled(state, value, 0);
+    }
+  }
+  return parseNode(state, struct, value, "value", true, 0);
+}
 
 /**
  * Parses an unknown value with a struct and returns an error-first tuple.
@@ -104,13 +148,27 @@ export function parseStructTuple<S extends StructLike>(
   value: unknown,
   options?: { aliases?: boolean; errorMap?: ErrorMap },
 ): ParseResult<S["_struct"]["output"]> {
-  assertStruct(struct, "struct");
-  const state = parseState(
-    options?.aliases === true,
-    options?.errorMap,
-    undefined,
-  );
-  const output = parseNode(state, struct, value, "value", true, 0);
+  const own = readOwnStruct(struct);
+  let runtime: RuntimeStruct;
+  let definition: RuntimeStruct[typeof DEFINITION];
+  if (own !== undefined) {
+    runtime = own.ref;
+    definition = own.def;
+  } else {
+    assertStruct(struct, "struct");
+    runtime = struct;
+    definition = struct[DEFINITION];
+  }
+  const aliases = options?.aliases === true;
+  const errorMap = options?.errorMap;
+  const state =
+    errorMap === undefined
+      ? scratchParseState(aliases)
+      : parseState(aliases, errorMap, undefined);
+  const output =
+    errorMap === undefined
+      ? parseFastRoot(state, runtime, definition, value, aliases)
+      : parseNode(state, runtime, value, "value", true, 0);
   return output === FAILED ? [toStructError(state), undefined] : [null, output];
 }
 
@@ -143,21 +201,34 @@ export function parseRuntimeValue(
     guides?: WeakMap<object, Guide>;
   },
 ): unknown {
-  const context: ParseContext | undefined =
-    options?.tagObjects === true
-      ? {
-          owned: undefined,
-          guides: options.guides,
-          changes: undefined,
-        }
-      : undefined;
-  const state = parseState(options?.aliases === true, undefined, context);
+  const aliases = options?.aliases === true;
+  if (options?.tagObjects !== true) {
+    const state = scratchParseState(aliases);
+    const output = parseFastRoot(
+      state,
+      struct,
+      struct[DEFINITION],
+      value,
+      aliases,
+    );
+    if (output === FAILED) {
+      throw toStructError(state);
+    }
+    return output;
+  }
+
+  const context: ParseContext = {
+    owned: undefined,
+    guides: options.guides,
+    changes: undefined,
+  };
+  const state = parseState(aliases, undefined, context);
   let output: unknown = FAILED;
   try {
     output = parseNode(state, struct, value, "value", true, 0);
   } finally {
     // A getter can throw in the middle of a parse. The caller's guide map is left as it was found either way.
-    if (output === FAILED && context?.changes && context.guides) {
+    if (output === FAILED && context.changes && context.guides) {
       restoreGuides(context.changes, context.guides, 0);
     }
   }
@@ -234,10 +305,15 @@ export function parseNode(
       return input;
 
     case "array": {
-      if (report && state.path === undefined && state.context === undefined) {
+      if (
+        report &&
+        state.path === undefined &&
+        provenance === undefined &&
+        !(state.context !== undefined && state.aliases)
+      ) {
         const compiled = getCompiledArrayParser(
           definition,
-          state.aliases,
+          compileModeOf(state),
           parseNode,
         );
         if (compiled !== undefined) {
@@ -255,38 +331,17 @@ export function parseNode(
       return value;
     }
 
-    case "string":
-      if (definition.decode === undefined) {
-        return typeof input === "string"
-          ? input
-          : reject(state, report, "invalid_type", definition.expected, input);
-      }
-      return parsePrimitiveDecode(state, definition, input, report);
-
-    case "number":
-      if (definition.decode === undefined) {
-        return typeof input === "number" && !Number.isNaN(input)
-          ? input
-          : reject(state, report, "invalid_type", definition.expected, input);
-      }
-      return parsePrimitiveDecode(state, definition, input, report);
-
-    case "boolean":
-      if (definition.decode === undefined) {
-        return typeof input === "boolean"
-          ? input
-          : reject(state, report, "invalid_type", definition.expected, input);
-      }
-      return parsePrimitiveDecode(state, definition, input, report);
-
     case "null":
       return reject(state, report, "invalid_type", definition.expected, input);
 
     case "arrayBuffer":
     case "bigint":
     case "blob":
+    case "boolean":
     case "date":
     case "file":
+    case "number":
+    case "string":
       return parsePrimitiveValue(state, definition, input, report);
 
     case "enum":
@@ -299,14 +354,18 @@ export function parseNode(
       return parseLiteralValue(state, definition, input, report);
 
     case "object":
-      if (report && state.path === undefined && state.context === undefined) {
+      if (
+        report &&
+        state.path === undefined &&
+        !(state.context !== undefined && state.aliases)
+      ) {
         const compiled = getCompiledObjectParser(
           definition,
-          state.aliases,
+          compileModeOf(state),
           parseNode,
         );
         if (compiled !== undefined) {
-          return compiled(state, input, depth);
+          return compiled(state, input, depth, struct);
         }
       }
       return parseObjectValue(state, struct, definition, input, report, depth);
@@ -338,20 +397,6 @@ export function parseNode(
   }
 }
 
-function parsePrimitiveDecode(
-  state: ParseState,
-  definition: PrimitiveDefinition<PrimitiveKind, unknown, unknown>,
-  input: unknown,
-  report: boolean,
-): unknown {
-  // The hook checks the value itself and hands back this parser's own sentinel, so a struct built by another copy of
-  // the package cannot return a failure this copy does not recognize. The issue is always built here.
-  const value = definition.decode?.(input, FAILED);
-  return value === FAILED
-    ? reject(state, report, "invalid_type", definition.expected, input)
-    : value;
-}
-
 function parsePrimitiveValue(
   state: ParseState,
   definition: PrimitiveDefinition<PrimitiveKind, unknown, unknown>,
@@ -364,6 +409,8 @@ function parsePrimitiveValue(
       ? input
       : reject(state, report, "invalid_type", definition.expected, input);
   }
+  // The hook checks the value itself and hands back this parser's own sentinel, so a struct built by another copy of
+  // the package cannot return a failure this copy does not recognize. The issue is always built here.
   const value = decode(input, FAILED);
   return value === FAILED
     ? reject(state, report, "invalid_type", definition.expected, input)
@@ -493,21 +540,13 @@ function parseObjectValue(
           context,
         );
         if (!merged.ok) {
-          if (path !== undefined) {
-            path.push(field.key, ...merged.path);
-          }
-          reject(
+          return rejectIntersection(
             state,
             report,
-            "invalid_intersection",
-            "compatible intersection value",
+            merged.path,
             merged.received,
+            field.key,
           );
-          if (report && path === undefined) {
-            pushReversedSegments(state, merged.path);
-            state.issue.path.push(field.key);
-          }
-          return FAILED;
         }
         output[field.key] = merged.value;
       } else {
@@ -597,8 +636,9 @@ function parseTupleValue(
   const path = state.path;
   const output = new Array<unknown>(items.length);
   const childDepth = depth + 1;
-  let index = 0;
-  for (const item of items) {
+  for (let index = 0; index < items.length; index += 1) {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `index < items.length` bounds this read; avoids `for..of` iterator overhead on tuple items.
+    const item = items[index] as RuntimeStruct;
     path?.push(index);
     const value = parseNode(
       state,
@@ -616,7 +656,6 @@ function parseTupleValue(
     }
     path?.pop();
     output[index] = value;
-    index += 1;
   }
   return output;
 }
@@ -798,20 +837,12 @@ function parseIntersectionValue(
       context,
     );
     if (!mergedValue.ok) {
-      if (state.path !== undefined) {
-        state.path.push(...mergedValue.path);
-      }
-      reject(
+      return rejectIntersection(
         state,
         report,
-        "invalid_intersection",
-        "compatible intersection value",
+        mergedValue.path,
         mergedValue.received,
       );
-      if (report && state.path === undefined) {
-        pushReversedSegments(state, mergedValue.path);
-      }
-      return FAILED;
     }
     merged = mergedValue.value;
   }
@@ -828,6 +859,37 @@ function parseIntersectionValue(
     }
   }
   return merged;
+}
+
+function rejectIntersection(
+  state: ParseState,
+  report: boolean,
+  mergedPath: readonly (number | string)[],
+  received: unknown,
+  fieldKey?: string,
+): typeof FAILED {
+  const path = state.path;
+  if (path !== undefined) {
+    if (fieldKey !== undefined) {
+      path.push(fieldKey, ...mergedPath);
+    } else {
+      path.push(...mergedPath);
+    }
+  }
+  reject(
+    state,
+    report,
+    "invalid_intersection",
+    "compatible intersection value",
+    received,
+  );
+  if (report && path === undefined) {
+    pushReversedSegments(state, mergedPath);
+    if (fieldKey !== undefined) {
+      state.issue.path.push(fieldKey);
+    }
+  }
+  return FAILED;
 }
 
 function attachPassthroughGuides(

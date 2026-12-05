@@ -42,6 +42,8 @@ export const DEFAULT_FLAGS: StructFlags = { nullable: false, optional: false };
 
 /** A struct whose own value is null accepts null the same way `.nullable()` does: by this flag. */
 export const NULLABLE_FLAGS: StructFlags = { nullable: true, optional: false };
+const OPTIONAL_FLAGS: StructFlags = { nullable: false, optional: true };
+const NULLISH_FLAGS: StructFlags = { nullable: true, optional: true };
 
 /**
  * Builds the runtime object of a struct and gives it the struct type its constructor declares.
@@ -52,13 +54,10 @@ export const NULLABLE_FLAGS: StructFlags = { nullable: true, optional: false };
 export function makeStruct<TStruct extends StructLike = RuntimeStruct>(
   definition: StructDefinition,
 ): TStruct & RuntimeStruct {
-  const withFlags = (flags: Partial<StructFlags>): RuntimeStruct =>
+  const makeNullable = (): RuntimeStruct =>
     makeStruct({
       ...definition,
-      flags: {
-        ...definition.flags,
-        ...flags,
-      },
+      flags: definition.flags.optional ? NULLISH_FLAGS : NULLABLE_FLAGS,
     });
 
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- INTENT: every constructor returns a published struct type (Struct<I, O>, ObjectStruct<T>, RecordStruct<S>, …) whose `_struct` brand and phantom members exist only in the type system, so no runtime object can be checked into one, and this is the one place a struct object is given that type. Tried: an optional `_struct` in the published StructLike (`readonly _struct?: StructTypes<I, O, OO>`) breaks inference, 385 errors in 55 files; a class with `declare readonly _struct` still cannot declare each constructor's phantom members and moves the methods off Object.prototype; a real `_struct` property adds an own key to every struct
@@ -70,17 +69,19 @@ export function makeStruct<TStruct extends StructLike = RuntimeStruct>(
         alias: name,
       });
     },
-    null() {
-      return withFlags({ nullable: true });
-    },
-    nullable() {
-      return withFlags({ nullable: true });
-    },
+    null: makeNullable,
+    nullable: makeNullable,
     nullish() {
-      return withFlags({ nullable: true, optional: true });
+      return makeStruct({
+        ...definition,
+        flags: NULLISH_FLAGS,
+      });
     },
     optional() {
-      return withFlags({ optional: true });
+      return makeStruct({
+        ...definition,
+        flags: definition.flags.nullable ? NULLISH_FLAGS : OPTIONAL_FLAGS,
+      });
     },
   } as TStruct & RuntimeStruct;
   registerOwnStruct(created, definition);

@@ -154,7 +154,7 @@ export function outlierDetection(
     return state;
   }
   function refresh(state: HealthState, now: number): void {
-    if (now < state.until) return;
+    if (state.level === 0 || now < state.until) return;
     const steps = Math.max(
       0,
       Math.floor((now - state.healthyFrom) / LEVEL_DECAY_MS),
@@ -222,37 +222,42 @@ export function outlierDetection(
     pick(info) {
       const now = monotonicNow();
       const members = info.members ?? info.endpoints;
-      const ejected: Array<{
-        readonly endpoint: string;
-        readonly until: number;
-      }> = [];
+      let ejected:
+        | Array<{ readonly endpoint: string; readonly until: number }>
+        | undefined;
+      let hasProbing = false;
       for (const endpoint of info.endpoints) {
         const state = states.get(endpoint);
         if (state === undefined) continue;
         refresh(state, now);
         if (now < state.until) {
-          ejected.push({ endpoint, until: state.until });
+          (ejected ??= []).push({ endpoint, until: state.until });
+        } else if (state.probing) {
+          hasProbing = true;
         }
       }
-      const cap =
-        maxEjectionPercent >= 100
-          ? info.endpoints.length
-          : Math.floor((info.endpoints.length * maxEjectionPercent) / 100);
-      let excluded: Set<string> | undefined;
-      if (ejected.length > 0 && cap > 0) {
-        if (ejected.length > cap) {
-          ejected.sort((a, b) => b.until - a.until);
-          excluded = new Set(
-            ejected.slice(0, cap).map((item) => item.endpoint),
-          );
-        } else {
-          excluded = new Set(ejected.map((item) => item.endpoint));
+      let available: readonly string[] = info.endpoints;
+      if (ejected !== undefined || hasProbing) {
+        const cap =
+          maxEjectionPercent >= 100
+            ? info.endpoints.length
+            : Math.floor((info.endpoints.length * maxEjectionPercent) / 100);
+        let excluded: Set<string> | undefined;
+        if (ejected !== undefined && cap > 0) {
+          if (ejected.length > cap) {
+            ejected.sort((a, b) => b.until - a.until);
+            excluded = new Set(
+              ejected.slice(0, cap).map((item) => item.endpoint),
+            );
+          } else {
+            excluded = new Set(ejected.map((item) => item.endpoint));
+          }
         }
+        available = info.endpoints.filter(
+          (endpoint) =>
+            !excluded?.has(endpoint) && !states.get(endpoint)?.probing,
+        );
       }
-      const available = info.endpoints.filter(
-        (endpoint) =>
-          !excluded?.has(endpoint) && !states.get(endpoint)?.probing,
-      );
       let candidates: readonly string[] =
         isHealthy === undefined
           ? available

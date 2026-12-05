@@ -35,6 +35,29 @@ const NO_ISSUE: StructIssue = {
   received: undefined,
 };
 
+// Reusable scratch states for parses without `errorMap` or `context`: happy paths never touch `issue`,
+// and `toStructError` immediately reads and resets `issue = NO_ISSUE` before returning to user code,
+// so reentrant getter parses stay isolated and no `received` reference is retained.
+const SCRATCH_LOGICAL: ParseState = {
+  aliases: false,
+  context: undefined,
+  errorMap: undefined,
+  issue: NO_ISSUE,
+  path: undefined,
+};
+
+const SCRATCH_WIRE: ParseState = {
+  aliases: true,
+  context: undefined,
+  errorMap: undefined,
+  issue: NO_ISSUE,
+  path: undefined,
+};
+
+export function scratchParseState(aliases: boolean): ParseState {
+  return aliases ? SCRATCH_WIRE : SCRATCH_LOGICAL;
+}
+
 export function parseState(
   aliases: boolean,
   errorMap: ErrorMap | undefined,
@@ -80,14 +103,15 @@ export function reject(
 
 /** Materializes the final `StructError` after parsing returned `FAILED`. */
 export function toStructError(state: ParseState): StructError {
+  const raw = state.issue;
+  state.issue = NO_ISSUE;
   if (state.path === undefined) {
-    const raw = state.issue;
     raw.path.reverse();
     return new StructError([
       issue(raw.path, raw.code, raw.expected, raw.received),
     ]);
   }
-  return new StructError([state.issue]);
+  return new StructError([raw]);
 }
 
 /** Pushes a forward sub-path (such as an intersection conflict path) in reverse order onto `state.issue.path`. */

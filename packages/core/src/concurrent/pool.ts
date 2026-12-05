@@ -122,6 +122,87 @@ function retainSignalsUntilClosed(
   );
 }
 
+interface PoolContext<TItem> {
+  readonly batchController: AbortController;
+  readonly taskClient: Client;
+  readonly openedSessions: ClosableSession[];
+  readonly runItem: (item: TItem, client: Client) => Promise<OperationResult>;
+  readonly releaseSignals: () => void;
+}
+
+async function runPoolWorkers<TItem>(
+  client: Client,
+  items: readonly TItem[],
+  concurrency: number,
+  runItem: (item: TItem, client: Client) => Promise<OperationResult>,
+  options: ConcurrencyOptions | undefined,
+  step: (
+    ctx: PoolContext<TItem>,
+    index: number,
+    item: TItem,
+    stop: (record: () => void) => void,
+  ) => Promise<void>,
+  shouldContinue: (ctx: PoolContext<TItem>) => boolean,
+): Promise<PoolContext<TItem>> {
+  const batchController = new AbortController();
+  const unfollowClient = followAbort(
+    batchController,
+    client[CLIENT].options?.signal,
+  );
+  const unfollowBatch = followAbort(batchController, options?.signal);
+  const ctx: PoolContext<TItem> = {
+    batchController,
+    taskClient: deriveTaskClient(client, batchController.signal),
+    openedSessions: [],
+    runItem,
+    releaseSignals: () => {
+      unfollowClient();
+      unfollowBatch();
+    },
+  };
+
+  const iterator = items[Symbol.iterator]();
+  let cursor = 0;
+  let stopped = false;
+  let uncaughtError: { readonly value: unknown } | undefined;
+
+  const stop = (record: () => void): void => {
+    if (!stopped) {
+      stopped = true;
+      record();
+      batchController.abort(ERR_ABORTED);
+    }
+  };
+
+  const workerCount = Math.min(concurrency, items.length);
+  const worker = async (): Promise<void> => {
+    while (uncaughtError === undefined && shouldContinue(ctx)) {
+      const next = iterator.next();
+      if (next.done) return;
+      const index = cursor;
+      cursor += 1;
+      try {
+        await step(ctx, index, next.value, stop);
+      } catch (error) {
+        stop(() => {
+          uncaughtError = { value: error };
+        });
+        return;
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  if (uncaughtError !== undefined) {
+    closeSessions(ctx.openedSessions);
+    ctx.releaseSignals();
+    throw uncaughtError.value;
+  }
+
+  return ctx;
+}
+
 /** Runs `items` with bounded parallelism, stopping siblings on the first fault and waiting for started tasks to settle. */
 export async function runFailFastPool<TItem>(
   client: Client,
@@ -145,82 +226,48 @@ export async function runFailFastPool<TItem>(
     return [null, [], []];
   }
 
-  const batchController = new AbortController();
-  const unfollowClient = followAbort(batchController, clientSignal);
-  const unfollowBatch = followAbort(batchController, batchSignal);
-  const releaseSignals = (): void => {
-    unfollowClient();
-    unfollowBatch();
-  };
-
-  const taskClient = deriveTaskClient(client, batchController.signal);
-  const iterator = items.entries();
-  const results: unknown[] = [];
-  const metas: unknown[] = [];
-  const openedSessions: ClosableSession[] = [];
-  let stopped = false;
+  const results = new Array<unknown>(items.length);
+  const metas = new Array<unknown>(items.length);
   let firstFault: AnyFault | undefined;
-  let uncaughtError: { readonly value: unknown } | undefined;
 
-  const triggerStop = (record: () => void): void => {
-    if (!stopped) {
-      stopped = true;
-      record();
-      batchController.abort(ERR_ABORTED);
-    }
-  };
-
-  const workerCount = Math.min(concurrency, items.length);
-  const worker = async (): Promise<void> => {
-    while (!batchController.signal.aborted) {
-      const step = iterator.next();
-      if (step.done) return;
-      const [index, item] = step.value;
-      try {
-        const outcome = await runItem(item, taskClient);
-        const fault = outcome[0];
-        if (fault !== null) {
-          triggerStop(() => {
-            firstFault = fault;
-          });
-          continue;
-        }
-        results[index] = outcome[1];
-        metas[index] = outcome[2];
-        if (isClosableSession(outcome[1])) {
-          openedSessions.push(outcome[1]);
-        }
-      } catch (error) {
-        triggerStop(() => {
-          uncaughtError = { value: error };
+  const ctx = await runPoolWorkers(
+    client,
+    items,
+    concurrency,
+    runItem,
+    options,
+    async (pool, index, item, stop) => {
+      const outcome = await pool.runItem(item, pool.taskClient);
+      const fault = outcome[0];
+      if (fault !== null) {
+        stop(() => {
+          firstFault = fault;
         });
         return;
       }
-    }
-  };
-
-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
-
-  if (uncaughtError !== undefined) {
-    closeSessions(openedSessions);
-    releaseSignals();
-    throw uncaughtError.value;
-  }
+      results[index] = outcome[1];
+      metas[index] = outcome[2];
+      if (isClosableSession(outcome[1])) {
+        pool.openedSessions.push(outcome[1]);
+      }
+    },
+    (pool) => !pool.batchController.signal.aborted,
+  );
 
   const callerAborted = abortedSignal(clientSignal, batchSignal);
   if (callerAborted !== undefined) {
-    closeSessions(openedSessions);
-    releaseSignals();
+    closeSessions(ctx.openedSessions);
+    ctx.releaseSignals();
     return [resolveAbortedFault(callerAborted), undefined, undefined];
   }
 
   if (firstFault !== undefined) {
-    closeSessions(openedSessions);
-    releaseSignals();
+    closeSessions(ctx.openedSessions);
+    ctx.releaseSignals();
     return [firstFault, undefined, undefined];
   }
 
-  retainSignalsUntilClosed(openedSessions, releaseSignals);
+  retainSignalsUntilClosed(ctx.openedSessions, ctx.releaseSignals);
   return [null, results, metas];
 }
 
@@ -236,60 +283,32 @@ export async function runSettledPool<TItem>(
     return [];
   }
 
-  const clientSignal = client[CLIENT].options?.signal;
-  const batchSignal = options?.signal;
-  const batchController = new AbortController();
-  const unfollowClient = followAbort(batchController, clientSignal);
-  const unfollowBatch = followAbort(batchController, batchSignal);
-  const releaseSignals = (): void => {
-    unfollowClient();
-    unfollowBatch();
-  };
+  const results = new Array<OperationResult>(items.length);
 
-  const taskClient = deriveTaskClient(client, batchController.signal);
-  const iterator = items.entries();
-  const results: OperationResult[] = [];
-  const openedSessions: ClosableSession[] = [];
-  let uncaughtError: { readonly value: unknown } | undefined;
-
-  const workerCount = Math.min(concurrency, items.length);
-  const worker = async (): Promise<void> => {
-    while (uncaughtError === undefined) {
-      const step = iterator.next();
-      if (step.done) return;
-      const [index, item] = step.value;
-      if (batchController.signal.aborted) {
+  const ctx = await runPoolWorkers(
+    client,
+    items,
+    concurrency,
+    runItem,
+    options,
+    async (pool, index, item) => {
+      if (pool.batchController.signal.aborted) {
         results[index] = [
-          resolveAbortedFault(batchController.signal),
+          resolveAbortedFault(pool.batchController.signal),
           undefined,
           undefined,
         ];
-        continue;
-      }
-      try {
-        const outcome = await runItem(item, taskClient);
-        results[index] = outcome;
-        if (outcome[0] === null && isClosableSession(outcome[1])) {
-          openedSessions.push(outcome[1]);
-        }
-      } catch (error) {
-        if (uncaughtError === undefined) {
-          uncaughtError = { value: error };
-          batchController.abort(ERR_ABORTED);
-        }
         return;
       }
-    }
-  };
+      const outcome = await pool.runItem(item, pool.taskClient);
+      results[index] = outcome;
+      if (outcome[0] === null && isClosableSession(outcome[1])) {
+        pool.openedSessions.push(outcome[1]);
+      }
+    },
+    () => true,
+  );
 
-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
-
-  if (uncaughtError !== undefined) {
-    closeSessions(openedSessions);
-    releaseSignals();
-    throw uncaughtError.value;
-  }
-
-  retainSignalsUntilClosed(openedSessions, releaseSignals);
+  retainSignalsUntilClosed(ctx.openedSessions, ctx.releaseSignals);
   return results;
 }

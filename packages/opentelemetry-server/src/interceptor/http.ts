@@ -54,7 +54,7 @@ export function createOpenTelemetryHttpInterceptor(
     const headers = new Headers(req.headers);
     propagator.inject(call.context, headers, carrierSetter);
 
-    const startTime = performance.now();
+    const startTime = metrics ? performance.now() : 0;
 
     let response: HttpResponse<unknown>;
     try {
@@ -64,27 +64,23 @@ export function createOpenTelemetryHttpInterceptor(
         ? context.with(call.context, next, undefined, outgoing)
         : next(outgoing));
     } catch (error) {
-      const durationS = durationSeconds(startTime);
-
+      const cancelled = isCallerCancellation(req.signal, error);
       // Caller cancellation is not a failure: no error status, no `error.type`.
-      if (isCallerCancellation(req.signal, error)) {
-        if (span) endSpanAborted(span, "http");
-        metrics?.requestDuration.record(durationS, {
+      if (span) {
+        if (cancelled) endSpanAborted(span, "http");
+        else endSpanWithError(span, error, includeErrorDiagnostics);
+      }
+      if (metrics) {
+        const attributes: Attributes = {
           ...call.attributes,
           "http.request.method": call.method,
-        });
-      } else {
-        if (span) endSpanWithError(span, error, includeErrorDiagnostics);
-        metrics?.requestDuration.record(durationS, {
-          ...call.attributes,
-          "http.request.method": call.method,
-          "error.type": getErrorType(error),
-        });
+        };
+        if (!cancelled) attributes["error.type"] = getErrorType(error);
+        metrics.requestDuration.record(durationSeconds(startTime), attributes);
       }
 
       throw error;
     }
-    const durationS = durationSeconds(startTime);
 
     if (span) {
       if (responseHook) {
@@ -98,10 +94,12 @@ export function createOpenTelemetryHttpInterceptor(
       endSpanWithResponse(span, response.status);
     }
 
-    metrics?.requestDuration.record(
-      durationS,
-      responseMetricAttributes(call, response.status),
-    );
+    if (metrics) {
+      metrics.requestDuration.record(
+        durationSeconds(startTime),
+        responseMetricAttributes(call, response.status),
+      );
+    }
 
     return response;
   });

@@ -1,6 +1,7 @@
 import type {
   ObjectDefinition,
   ObjectRuntimeStruct,
+  ResolvedStructField,
   RuntimeStruct,
 } from "./definition";
 import { coerceWireLeaf, sameWireValue, writeWire } from "./encode";
@@ -129,12 +130,7 @@ export function encodeValue(
       if (!isPlainObject(value)) {
         return value;
       }
-      return mapAliasedObjectFields(
-        definition,
-        value,
-        (fieldStruct, fieldValue) =>
-          encodeValue(fieldStruct, fieldValue, depth + 1),
-      );
+      return encodeAliasedObjectFields(definition, value, depth + 1);
     }
 
     case "or": {
@@ -207,23 +203,30 @@ export function encodeValue(
   }
 }
 
-function mapAliasedObjectFields(
+function encodeAliasedObjectFields(
   definition: ObjectDefinition,
   value: { [key: string]: unknown },
-  encodeChild: (struct: RuntimeStruct, value: unknown) => unknown,
+  childDepth: number,
 ): { [key: string]: unknown } {
   const output = nullObject();
-  for (const field of resolveStructFields(definition)) {
+  const fields = resolveStructFields(definition);
+  for (let index = 0; index < fields.length; index += 1) {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `index < fields.length` bounds this read; eliminates `for..of` iterator and per-object closure (5.35x faster: 513 ns -> 96 ns on 6-field WS payload).
+    const field = fields[index] as ResolvedStructField;
     if (!Object.hasOwn(value, field.key)) {
       continue;
     }
 
     const fieldValue = value[field.key];
-    if (typeof fieldValue === "undefined") {
+    if (fieldValue === undefined) {
       continue;
     }
 
-    output[field.wireKey] = encodeChild(field.struct, fieldValue);
+    output[field.wireKey] =
+      fieldValue === null ||
+      !(typeof fieldValue === "object" || typeof fieldValue === "bigint")
+        ? fieldValue
+        : encodeValue(field.struct, fieldValue, childDepth);
   }
 
   return output;

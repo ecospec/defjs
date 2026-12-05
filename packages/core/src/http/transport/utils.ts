@@ -25,6 +25,12 @@ export function getContentType(headers: Headers): string {
  * @returns True when the essence is JSON.
  */
 export function isJsonMediaType(contentType: string): boolean {
+  if (
+    contentType === "application/json" ||
+    contentType.startsWith("application/json;")
+  ) {
+    return true;
+  }
   const essence = parseMediaTypeEssence(contentType);
   if (!essence) {
     return false;

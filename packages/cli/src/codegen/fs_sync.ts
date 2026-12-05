@@ -85,32 +85,30 @@ export function applyGeneratedFiles(
     readonly check: boolean;
   },
 ): EmitFilesResult {
-  const plannedByPath = new Map<string, string>();
-  for (const file of planned) {
-    plannedByPath.set(file.path, file.content);
-  }
-
   const written: string[] = [];
   const skipped: string[] = [];
   const deleted: string[] = [];
   const unchanged: string[] = [];
   const drifted: string[] = [];
+  const createdDirs = new Set<string>();
 
   for (const file of planned) {
     const absPath = join(outDir, file.path);
-    const exists = existsSync(absPath);
-    if (!exists) {
+    if (!existsSync(absPath)) {
       if (options.check) {
         drifted.push(file.path);
       } else {
-        mkdirSync(dirname(absPath), { recursive: true });
+        const dir = dirname(absPath);
+        if (!createdDirs.has(dir)) {
+          mkdirSync(dir, { recursive: true });
+          createdDirs.add(dir);
+        }
         writeFileSync(absPath, file.content, "utf8");
         written.push(file.path);
       }
       continue;
     }
 
-    const current = readFileSync(absPath, "utf8");
     if (options.mode === "scaffold") {
       if (options.check) {
         unchanged.push(file.path);
@@ -120,26 +118,24 @@ export function applyGeneratedFiles(
       continue;
     }
 
-    if (current === file.content) {
+    if (readFileSync(absPath, "utf8") === file.content) {
       unchanged.push(file.path);
     } else if (options.check) {
       drifted.push(file.path);
     } else {
-      mkdirSync(dirname(absPath), { recursive: true });
       writeFileSync(absPath, file.content, "utf8");
       written.push(file.path);
     }
   }
 
   if (options.mode === "sync") {
-    const existingFiles = listFilesRecursive(outDir);
-    for (const relPath of existingFiles) {
-      if (plannedByPath.has(relPath)) {
+    const plannedPaths = new Set(planned.map((file) => file.path));
+    for (const relPath of listFilesRecursive(outDir)) {
+      if (plannedPaths.has(relPath)) {
         continue;
       }
       const absPath = join(outDir, relPath);
-      const current = readFileSync(absPath, "utf8");
-      if (!isManagedFile(current)) {
+      if (!isManagedFile(readFileSync(absPath, "utf8"))) {
         continue;
       }
       if (options.check) {

@@ -7,7 +7,6 @@ import {
   optional,
   picklist,
   pipe,
-  safeParse,
   string,
   transform,
   union,
@@ -30,33 +29,21 @@ import type {
   OpenApiTargetConfig,
 } from "./types.ts";
 
-function createNonEmptyStringSchema() {
-  return pipe(
-    string(),
-    check((value) => value.trim() !== "", "expected non-empty string"),
-  );
-}
-
-function createDocumentObjectSchema() {
-  return custom<OpenApiDocumentObject>(isRecord, "expected document object");
-}
-
 function validateLoaderResult(value: unknown): string | OpenApiDocumentObject {
-  const parsed = safeParse(
-    union([string(), createDocumentObjectSchema()]),
-    value,
-  );
-  if (!parsed.success) {
-    throw new CliError(
-      "OpenAPI loader function must resolve to a string or document object",
-      1,
-    );
+  if (typeof value === "string" || isRecord(value)) {
+    return value;
   }
-  return parsed.output;
+  throw new CliError(
+    "OpenAPI loader function must resolve to a string or document object",
+    1,
+  );
 }
 
 export function createOpenApiConfigSchema() {
-  const nonEmptyString = createNonEmptyStringSchema();
+  const nonEmptyString = pipe(
+    string(),
+    check((value) => value.trim() !== "", "expected non-empty string"),
+  );
   const loaderSchema = pipe(
     custom<(...args: readonly unknown[]) => unknown>(
       isUnknownFunction,
@@ -69,7 +56,11 @@ export function createOpenApiConfigSchema() {
     ),
   );
   const targetSchema = object({
-    input: union([string(), createDocumentObjectSchema(), loaderSchema]),
+    input: union([
+      string(),
+      custom<OpenApiDocumentObject>(isRecord, "expected document object"),
+      loaderSchema,
+    ]),
     output: object({
       dir: nonEmptyString,
       format: optional(picklist(OPENAPI_OUTPUT_FORMATS)),

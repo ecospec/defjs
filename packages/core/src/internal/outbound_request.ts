@@ -3,7 +3,7 @@ import { isObjectRuntimeStruct } from "../struct/guards";
 import { isGuideSet, readOwnGuide, type Guide } from "../struct/guide";
 import { DEFINITION } from "../struct/symbols";
 import type { ObjectRuntimeStruct } from "../struct/definition";
-import { isPlainObject } from "../struct/plain_object";
+import { isPlainObject, nullObject } from "../struct/plain_object";
 import {
   isBlob,
   isFormData,
@@ -88,9 +88,9 @@ function materializePath(
   }
 
   // Ordinary `{}` assignment treats "__proto__" as the prototype setter and drops the key, so the record has none.
-  const params: { [key: string]: string } = {};
-  Object.setPrototypeOf(params, null);
-  for (const [key, item] of Object.entries(encoded)) {
+  const params = nullObject<string>();
+  for (const key of Object.keys(encoded)) {
+    const item = encoded[key];
     if (item === null) {
       throw new TypeError(`path value for "${key}" must not be null`);
     }
@@ -220,19 +220,11 @@ function encodeCodecBody(
 ): FormData | URLSearchParams {
   // The object struct that selected the codec is the body's own guide.
   const encoded = encodeTaggedObject(body, struct, guides);
-  if (codec === "formData") {
-    const form = new FormData();
-    for (const [key, value] of Object.entries(encoded)) {
-      appendFormValue(form, key, value, codec);
-    }
-    return form;
+  const target = codec === "formData" ? new FormData() : new URLSearchParams();
+  for (const key of Object.keys(encoded)) {
+    appendFormValue(target, key, encoded[key], codec);
   }
-
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(encoded)) {
-    appendFormValue(params, key, value, codec);
-  }
-  return params;
+  return target;
 }
 
 function appendFormValue(
@@ -268,8 +260,8 @@ function rejectNullValues(
   value: { [key: string]: unknown },
   section: string,
 ): void {
-  for (const [key, item] of Object.entries(value)) {
-    rejectNullValue(item, key, section);
+  for (const key of Object.keys(value)) {
+    rejectNullValue(value[key], key, section);
   }
 }
 

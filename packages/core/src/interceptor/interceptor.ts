@@ -375,6 +375,13 @@ export function makeChain<TReq, TResult>(
 // Resolvers – extract typed interceptor fns from the mixed array
 // ---------------------------------------------------------------------------
 
+export function hasHttpInterceptors(interceptors: Interceptor[]): boolean {
+  for (const i of interceptors) {
+    if (i.kind === "http") return true;
+  }
+  return false;
+}
+
 export function resolveHttpInterceptors(
   interceptors: Interceptor[],
 ): InterceptorFn[] {
@@ -386,15 +393,19 @@ export function resolveHttpInterceptors(
 export function resolveSSEInterceptors(
   interceptors: Interceptor[],
 ): SSEInterceptorFn[] {
-  return interceptors
-    .filter((i): i is SSEInterceptor => i.kind === "sse")
-    .map((i) => i.fn);
+  const resolved: SSEInterceptorFn[] = [];
+  for (const i of interceptors) {
+    if (i.kind === "sse") resolved.push(i.fn);
+  }
+  return resolved;
 }
 
 export function resolveWebSocketInterceptors(
   interceptors: Interceptor[],
 ): WebSocketInterceptorFn[] {
-  return interceptors
-    .filter((i): i is WebSocketInterceptor => i.kind === "web-socket")
-    .map((i) => i.fn);
+  const resolved: WebSocketInterceptorFn[] = [];
+  for (const i of interceptors) {
+    if (i.kind === "web-socket") resolved.push(i.fn);
+  }
+  return resolved;
 }

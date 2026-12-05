@@ -1,10 +1,13 @@
 import type { AnyStruct, Infer } from "../struct";
 import type { RuntimeStruct } from "../struct/definition";
 import type { StructLike } from "../struct/types";
-import { decodeBytes, readBytesText } from "../internal/bytes";
+import { decodeBytes, readBytesText, WIRE_NAMES } from "../internal/bytes";
 import { rejectNonJson } from "../internal/outbound_request";
 import { encodeValue } from "../struct/encode_by_struct";
 import { parseRuntimeValue, parseStructValue } from "../struct/parse";
+
+const rejectNonJsonOutgoing = (key: string, value: unknown): unknown =>
+  rejectNonJson(key, value, "Outgoing WebSocket message");
 
 export function serializeOutgoingWebSocketMessage(
   outgoing: AnyStruct | undefined,
@@ -23,8 +26,7 @@ export function serializeOutgoingWebSocketMessage(
   // Same guard as an HTTP JSON body: non-finite numbers, functions, symbols and non-plain objects throw.
   const wire = JSON.stringify(
     encodeValue(runtime, parseRuntimeValue(runtime, message)),
-    (key, value: unknown) =>
-      rejectNonJson(key, value, "Outgoing WebSocket message"),
+    rejectNonJsonOutgoing,
   );
   // JSON.stringify(undefined) is undefined, and the socket would send the text "undefined".
   if (typeof wire !== "string") {
@@ -54,7 +56,7 @@ function decodeWebSocketText<S extends StructLike>(
 ): Infer<S> | undefined {
   return text === undefined
     ? undefined
-    : parseStructValue(incoming, JSON.parse(text), { aliases: true });
+    : parseStructValue(incoming, JSON.parse(text), WIRE_NAMES);
 }
 
 export interface WebSocketCloseSnapshot {

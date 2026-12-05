@@ -372,6 +372,17 @@ export const ERR_FETCH_UNSUPPORTED = new Error(
 export const DEFAULT_FETCH: FetchHandle = (input, init) =>
   resolveGlobalFetch()(input, init);
 
+/** Returns the bound platform fetch when `handle` is the default and `globalThis.fetch` is untouched. */
+export function resolvePlatformFetch(
+  handle: FetchHandle,
+): FetchHandle | undefined {
+  return handle === DEFAULT_FETCH &&
+    globalThis.fetch === PLATFORM_FETCH &&
+    PLATFORM_FETCH_HANDLE !== undefined
+    ? PLATFORM_FETCH_HANDLE
+    : undefined;
+}
+
 /** The bound platform fast path while global fetch is untouched; a replaced global is an ordinary custom handle. */
 export function resolveGlobalFetch(): FetchHandle {
   if (typeof globalThis.fetch !== "function") {

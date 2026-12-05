@@ -43,20 +43,26 @@ export function createOpenTelemetryWebSocketInterceptor(
       "WebSocket",
     );
 
-    let query = req.query;
+    let outgoing = req;
 
     if (queryPropagation) {
       // Every caller pair with an injected name is removed and the injected pairs are appended, so the receiver sees
       // only the injected value. The caller's own query is left as it was.
       const injected = new URLSearchParams();
       propagator.inject(call.context, injected, carrierSetter);
-      query = new URLSearchParams(req.query);
-      for (const name of injected.keys()) {
-        query.delete(name);
+      let query: URLSearchParams;
+      if (injected.size === 0) {
+        query = req.query ?? injected;
+      } else {
+        query = new URLSearchParams(req.query);
+        for (const name of injected.keys()) {
+          query.delete(name);
+        }
+        for (const [name, value] of injected) {
+          query.append(name, value);
+        }
       }
-      for (const [name, value] of injected) {
-        query.append(name, value);
-      }
+      outgoing = { ...req, query };
     }
 
     return observeConnection(
@@ -64,7 +70,7 @@ export function createOpenTelemetryWebSocketInterceptor(
       options,
       call,
       req,
-      () => next({ ...req, query }),
+      () => next(outgoing),
       webSocketOutcome,
     );
   });

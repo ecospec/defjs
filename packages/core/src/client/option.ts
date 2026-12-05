@@ -39,15 +39,7 @@ export type ClientOption = (config: ClientConfig) => void;
  */
 export function withEndpoint(...endpoints: string[]): ClientOption {
   return (config) => {
-    const unique: string[] = [];
-    const seen = new Set<string>();
-    for (const endpoint of endpoints) {
-      if (!seen.has(endpoint)) {
-        seen.add(endpoint);
-        unique.push(endpoint);
-      }
-    }
-    config.endpoints = unique;
+    config.endpoints = [...new Set(endpoints)];
   };
 }
 

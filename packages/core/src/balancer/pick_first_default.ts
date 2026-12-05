@@ -11,12 +11,22 @@ export interface StickyPickerOptions {
   readonly orderMembers?: (members: readonly string[]) => readonly string[];
 }
 
+const DEFAULT_PICK_FIRST = Symbol("defjs.defaultPickFirst");
+const NOOP_DONE = (): void => {};
+
+/** True when `balancer` is an unmodified default `pickFirstBalancer` created by `createClientConfig()`. */
+export function isDefaultPickFirstBalancer(balancer: Balancer): boolean {
+  return Reflect.get(balancer, DEFAULT_PICK_FIRST) === true;
+}
+
 /**
  * Default sticky failover balancer without shuffle, failback, or outlier detection.
  * Kept separate from `balancer.ts` so default clients do not bundle health-filter code.
  */
 export function defaultPickFirstBalancer(): Balancer {
-  return createStickyPicker();
+  const balancer = createStickyPicker();
+  Reflect.set(balancer, DEFAULT_PICK_FIRST, true);
+  return balancer;
 }
 
 export function createStickyPicker(options?: StickyPickerOptions): Balancer {
@@ -28,8 +38,19 @@ export function createStickyPicker(options?: StickyPickerOptions): Balancer {
   return {
     pick(info) {
       const candidates = info.endpoints;
-      if (candidates.length === 0) {
+      const candidateCount = candidates.length;
+      if (candidateCount === 0) {
         return [ERR_NO_CANDIDATE, undefined];
+      }
+      if (
+        candidateCount === 1 &&
+        info.members === undefined &&
+        orderMembers === undefined
+      ) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- PERF: `candidateCount === 1` guarantees `candidates[0]` is a string; avoids includes/indexOf/find closure allocations on single-endpoint picks.
+        const sole = candidates[0] as string;
+        sticky = sole;
+        return [null, { endpoint: sole, done: NOOP_DONE }];
       }
       const members = info.members ?? candidates;
       const order = orderMembers ? orderMembers(members) : members;

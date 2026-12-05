@@ -74,21 +74,27 @@ function finishConnection(
   const failed = outcome.end === "error";
   let attributes = outcome.attributes;
   if (failed) {
-    emitClientException(logger, {
-      kind: transport,
-      context: call.context,
-      error: outcome.error,
-      attributes: { ...call.meta, ...call.attributes, ...outcome.extra },
-      includeErrorDiagnostics,
-    });
-    attributes = { ...attributes, "error.type": getErrorType(outcome.error) };
+    if (logger) {
+      emitClientException(logger, {
+        kind: transport,
+        context: call.context,
+        error: outcome.error,
+        attributes: { ...call.meta, ...call.attributes, ...outcome.extra },
+        includeErrorDiagnostics,
+      });
+    }
+    if (span || metrics) {
+      attributes = { ...attributes, "error.type": getErrorType(outcome.error) };
+    }
   }
   span?.addEvent(`${transport}.${outcome.end}`, attributes);
-  metrics?.connectionDuration.record(durationSeconds(connectedAtMs), {
-    ...call.attributes,
-    "defjs.result": RESULT[outcome.end],
-    ...attributes,
-  });
+  if (metrics) {
+    metrics.connectionDuration.record(durationSeconds(connectedAtMs), {
+      ...call.attributes,
+      "defjs.result": RESULT[outcome.end],
+      ...attributes,
+    });
+  }
   if (!span) return;
   if (failed) endSpanWithError(span, outcome.error, includeErrorDiagnostics);
   else span.end();
@@ -118,12 +124,12 @@ export function observeConnection<
     responseHook,
     includeErrorDiagnostics = false,
   } = options;
-  const connectStartMs = performance.now();
+  const connectStartMs = metrics ? performance.now() : 0;
 
   // With a client span, the rest of the chain runs with it active.
   return (span ? context.with(call.context, connect) : connect()).then(
     (handle) => {
-      const connectedAtMs = performance.now();
+      const connectedAtMs = metrics ? performance.now() : 0;
 
       if (span) {
         if (responseHook) {
@@ -136,11 +142,13 @@ export function observeConnection<
         }
         span.addEvent(`${transport}.connected`);
       }
-      metrics?.connectDuration.record(
-        durationSeconds(connectStartMs, connectedAtMs),
-        { ...call.attributes, "defjs.result": "success" },
-      );
-      metrics?.active.add(1, call.attributes);
+      if (metrics) {
+        metrics.connectDuration.record(
+          durationSeconds(connectStartMs, connectedAtMs),
+          { ...call.attributes, "defjs.result": "success" },
+        );
+        metrics.active.add(1, call.attributes);
+      }
 
       const record: ConnectionRecord = {
         transport,
@@ -158,18 +166,23 @@ export function observeConnection<
       return handle;
     },
     (error: unknown): never => {
-      const durationS = durationSeconds(connectStartMs);
-      const attributes: Attributes = { ...call.attributes };
-      if (isCallerCancellation(req.signal, error)) {
-        attributes["defjs.result"] = "aborted";
-        if (span) endSpanAborted(span, transport);
-      } else {
-        // The operation call reports this failure; its log is the one log of the call.
-        attributes["defjs.result"] = "error";
-        attributes["error.type"] = getErrorType(error);
-        if (span) endSpanWithError(span, error, includeErrorDiagnostics);
+      const cancelled = isCallerCancellation(req.signal, error);
+      if (span) {
+        if (cancelled) endSpanAborted(span, transport);
+        else endSpanWithError(span, error, includeErrorDiagnostics);
       }
-      metrics?.connectDuration.record(durationS, attributes);
+      if (metrics) {
+        const attributes: Attributes = {
+          ...call.attributes,
+          "defjs.result": cancelled ? "aborted" : "error",
+        };
+        // The operation call reports this failure; its log is the one log of the call.
+        if (!cancelled) attributes["error.type"] = getErrorType(error);
+        metrics.connectDuration.record(
+          durationSeconds(connectStartMs),
+          attributes,
+        );
+      }
       throw error;
     },
   );

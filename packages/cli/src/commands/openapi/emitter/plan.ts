@@ -4,21 +4,21 @@ import type {
 } from "../../../codegen/fs_sync.ts";
 import type { CliDiagnostic } from "../../../runtime/types.ts";
 import type { LoweredBundle } from "../ir/types.ts";
-import type { OpenApiGenerationMode, OpenApiOutputFormat } from "../types.ts";
 import { renderBundleDtsFiles } from "./render_dts.ts";
-import { renderBundleCodeFiles } from "./render_ts.ts";
+import {
+  type BundleEmitOptions,
+  prepareBundleLayout,
+  renderBundleCodeFiles,
+} from "./render_ts.ts";
 
 export function planGeneratedFiles(
   bundle: LoweredBundle,
-  options: {
-    readonly mode: OpenApiGenerationMode;
-    readonly format: OpenApiOutputFormat;
-    readonly coreImport: string;
-  },
+  options: BundleEmitOptions,
 ): GeneratedFile[] {
+  const layout = prepareBundleLayout(bundle);
   return [
-    ...renderBundleCodeFiles(bundle, options),
-    ...renderBundleDtsFiles(bundle, options),
+    ...renderBundleCodeFiles(bundle, options, layout),
+    ...renderBundleDtsFiles(bundle, options, layout),
   ];
 }
 

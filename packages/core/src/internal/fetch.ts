@@ -13,7 +13,26 @@ export type LateResponseBodyHandler = (
   signal: AbortSignal,
 ) => void;
 
-export async function fetchWithSignal(
+/** Release a body we will not read, ignoring a cancellation the provider refuses. */
+export function discardBody(body: ReadableStream<Uint8Array>): void {
+  void body.cancel().catch(() => undefined);
+}
+
+/** Release a Response's body stream if present, ignoring provider cancellation failures. */
+export function discardResponseBody(response: Response): void {
+  if (response.body) {
+    discardBody(response.body);
+  }
+}
+
+export function cancelLateResponseBody(
+  body: ReadableStream<Uint8Array>,
+  signal: AbortSignal,
+): void {
+  void body.cancel(signal.reason).catch(() => undefined);
+}
+
+export function fetchWithSignal(
   send: () => Promise<Response>,
   signal: AbortSignal | undefined,
   onLateResponseBody: LateResponseBodyHandler,

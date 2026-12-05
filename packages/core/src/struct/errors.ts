@@ -116,10 +116,7 @@ export class StructError extends Error {
       return "Struct parse failed";
     }
     return this.issues
-      .map((item) => {
-        const where = item.path.length === 0 ? "<root>" : formatPath(item.path);
-        return `× ${where}: ${item.message}`;
-      })
+      .map((item) => `× ${formatPath(item.path)}: ${item.message}`)
       .join("\n");
   }
 }
@@ -214,41 +211,18 @@ export function describeValue(value: unknown): string {
 export function expectedType(definition: StructDefinition): string {
   switch (definition.kind) {
     case "any":
-      return "any";
+    case "object":
+    case "tuple":
+    case "unknown":
+      return definition.kind;
 
     case "array":
       return `array<${expectedType(definition.item[DEFINITION])}>`;
 
-    case "arrayBuffer":
-      return "ArrayBuffer";
-
-    case "blob":
-      return "Blob";
-
-    case "object":
-      return "object";
-
     case "record":
       return `record<${expectedType(definition.value[DEFINITION])}>`;
 
-    case "tuple":
-      return "tuple";
-
-    case "unknown":
-      return "unknown";
-
-    case "bigint":
-    case "boolean":
-    case "date":
-    case "discriminatedUnion":
-    case "enum":
-    case "file":
-    case "intersection":
-    case "literal":
-    case "null":
-    case "number":
-    case "or":
-    case "string":
+    default:
       return definition.expected;
   }
 }
