@@ -24,11 +24,11 @@
   },
   "devDependencies": {
     "@opentelemetry/api": "1.10.0",
-    "@opentelemetry/core": "3.1.1",
+    "@opentelemetry/core": "3.1.2",
     "@vitest/coverage-istanbul": "^5.1.0",
-    "hono": "^4.13.17",
+    "hono": "^5.0.0",
     "tsdown": "^0.23.7",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.1.0-dev.20261202.1",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
   },
